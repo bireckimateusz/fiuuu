@@ -4,6 +4,8 @@ import Observation
 enum ServerLibraryError: Error {
     case ftpConsentRequired
     case persistenceUnavailable
+    case credentialUnavailable
+    case profileUnavailable
 }
 
 @MainActor
@@ -24,8 +26,6 @@ final class ServerLibrary {
             loadFailed = true
         }
     }
-
-    var canAddAccount: Bool { !loadFailed }
 
     func add(_ profile: ServerProfile, password: String) throws {
         guard !loadFailed else { throw ServerLibraryError.persistenceUnavailable }
@@ -58,5 +58,22 @@ final class ServerLibrary {
             }
             throw error
         }
+    }
+
+    func password(for profile: ServerProfile) throws -> String {
+        guard let password = try secretStore.password(for: profile.id) else {
+            throw ServerLibraryError.credentialUnavailable
+        }
+        return password
+    }
+
+    func pinHostKey(_ fingerprint: String, for profile: ServerProfile) throws {
+        guard !loadFailed, let index = profiles.firstIndex(where: { $0.id == profile.id }) else {
+            throw ServerLibraryError.profileUnavailable
+        }
+        var updated = profiles
+        updated[index].pinnedHostKeyFingerprint = fingerprint
+        try repository.save(updated)
+        profiles = updated
     }
 }

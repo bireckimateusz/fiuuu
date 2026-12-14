@@ -3,5 +3,7 @@
 sources/
 DerivedData/
 .build/
+core/target/
+core/build/
 *.xcuserstate
 xcuserdata/

@@ -34,6 +34,7 @@ private enum FiuuuTab: Hashable {
 struct FiuuuRootView: View {
     let library: ServerLibrary
     let localFiles: LocalFileLibrary
+    let transfers: TransferLibrary
 
     @State private var selection: FiuuuTab = .files
 
@@ -43,11 +44,11 @@ struct FiuuuRootView: View {
                 .tabItem { Label(Copy.servers, systemImage: "externaldrive") }
                 .tag(FiuuuTab.servers)
 
-            FileWorkspaceView(library: library, localFiles: localFiles)
+            FileWorkspaceView(library: library, localFiles: localFiles, transfers: transfers)
                 .tabItem { Label(Copy.files, systemImage: "folder") }
                 .tag(FiuuuTab.files)
 
-            TransferListView()
+            TransferListView(transfers: transfers)
                 .tabItem { Label(Copy.transfers, systemImage: "arrow.up.arrow.down") }
                 .tag(FiuuuTab.transfers)
 
@@ -62,6 +63,7 @@ struct FiuuuRootView: View {
 struct FileWorkspaceView: View {
     let library: ServerLibrary
     let localFiles: LocalFileLibrary
+    let transfers: TransferLibrary
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedProfileID: UUID?
@@ -240,12 +242,7 @@ struct FileWorkspaceView: View {
                         .foregroundStyle(.red)
                 }
 
-                ContentUnavailableView {
-                    Label(Copy.connectPrompt, systemImage: "network")
-                } description: {
-                    Text(Copy.text("Połączenie z serwerem wymaga modułu transferu.", "A server connection requires the transfer engine."))
-                }
-                .padding(.top, 14)
+                RemoteBrowserView(library: library, profile: selectedProfile, localFiles: localFiles, transfers: transfers)
             }
             .padding(.vertical, 8)
         } else {
@@ -393,7 +390,8 @@ final class LocalFileLibrary {
         directoryURL.appendingPathComponent(record.storedName)
     }
 
-    func importFiles(_ urls: [URL]) throws {
+    @discardableResult
+    func importFiles(_ urls: [URL]) throws -> [LocalFileRecord] {
         try prepareDirectory()
         var newRecords: [LocalFileRecord] = []
         var copiedURLs: [URL] = []
@@ -426,8 +424,36 @@ final class LocalFileLibrary {
             let updated = newRecords + files
             try save(updated)
             files = updated
+            return newRecords
         } catch {
             for url in copiedURLs { try? fileManager.removeItem(at: url) }
+            throw error
+        }
+    }
+
+    func newDownloadDestination(named name: String) throws -> URL {
+        try prepareDirectory()
+        let suffix = URL(filePath: name).pathExtension
+        let storedName = suffix.isEmpty ? UUID().uuidString : "\(UUID().uuidString).\(suffix)"
+        return directoryURL.appendingPathComponent(storedName)
+    }
+
+    func registerDownloadedFile(named name: String, at url: URL) throws {
+        let attributes = try fileManager.attributesOfItem(atPath: url.path)
+        let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+        try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        let record = LocalFileRecord(
+            id: UUID(),
+            name: name,
+            storedName: url.lastPathComponent,
+            byteCount: byteCount
+        )
+        let updated = [record] + files
+        do {
+            try save(updated)
+            files = updated
+        } catch {
+            try? fileManager.removeItem(at: url)
             throw error
         }
     }
@@ -464,12 +490,46 @@ final class LocalFileLibrary {
 }
 
 struct TransferListView: View {
+    let transfers: TransferLibrary
+
     var body: some View {
         NavigationStack {
-            ContentUnavailableView {
-                Label(Copy.noTransfersTitle, systemImage: "arrow.up.arrow.down")
-            } description: {
-                Text(Copy.noTransfersMessage)
+            Group {
+                if transfers.records.isEmpty {
+                    ContentUnavailableView {
+                        Label(Copy.noTransfersTitle, systemImage: "arrow.up.arrow.down")
+                    } description: {
+                        Text(Copy.noTransfersMessage)
+                    }
+                } else {
+                    List {
+                        ForEach(transfers.records) { record in
+                            HStack(spacing: 12) {
+                                Image(systemName: record.direction.symbol)
+                                    .foregroundStyle(FiuuuStyle.control)
+                                    .frame(width: 30)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(record.fileName).lineLimit(1)
+                                    Text(record.detail ?? record.direction.title)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 8)
+                                Text(record.status.title)
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(record.status.tint)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(Copy.text("Wyczyść", "Clear")) { transfers.clearFinished() }
+                                .disabled(transfers.records.allSatisfy { $0.status == .running })
+                        }
+                    }
+                }
             }
             .navigationTitle(Copy.transfers)
         }
@@ -510,9 +570,11 @@ struct SettingsView: View {
                             .frame(width: 38, height: 38)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityHidden(true)
-                        LabeledContent(Copy.appName, value: "1.0")
+                        LabeledContent(Copy.appName, value: "0.1")
                     }
-                    LabeledContent(Copy.text("Cena", "Price"), value: "$9 · \(Copy.text("jednorazowo", "once"))")
+                    Text(Copy.oneTimeAppPurchase)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle(Copy.settings)

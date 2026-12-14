@@ -21,6 +21,30 @@ enum Copy {
     static var noServerMessage: String { text("Dodaj profil serwera, aby zachować go obok plików z urządzenia. Pliki możesz już teraz dodać z aplikacji Pliki.", "Add a server profile to keep it beside your on-device files. You can already import files from the Files app.") }
     static var noLocalFiles: String { text("Pliki dodane z aplikacji Pliki pojawią się tutaj.", "Files you add from the Files app will appear here.") }
     static var connectPrompt: String { text("Połączenia zdalne nie są jeszcze podłączone.", "Remote connections are not wired up yet.") }
+    static var sftpOnlyStatus: String { text("Połączenie SFTP", "SFTP connection") }
+    static var protocolNotReady: String { text("Obsługa FTP i FTPS nie jest jeszcze gotowa.", "FTP and FTPS connections are not available yet.") }
+    static var connectToServer: String { text("Połącz z serwerem", "Connect to server") }
+    static var refresh: String { text("Odśwież", "Refresh") }
+    static var parentFolder: String { text("Folder nadrzędny", "Parent folder") }
+    static var emptyRemoteFolder: String { text("Ten folder jest pusty.", "This folder is empty.") }
+    static var folder: String { text("Folder", "Folder") }
+    static var loading: String { text("Łączenie…", "Connecting…") }
+    static var trustHostTitle: String { text("Sprawdź klucz serwera", "Check the server key") }
+    static var trustHostMessage: String { text("Przed logowaniem Fiuuu pokazuje klucz hosta bez wysyłania hasła. Potwierdź odcisk z administratorem serwera.", "Fiuuu reads the host key before logging in and sends no password. Verify this fingerprint with the server administrator.") }
+    static var trustHostAction: String { text("Zaufaj i połącz", "Trust and connect") }
+    static var hostKeyChangedTitle: String { text("Klucz serwera się zmienił", "The server key changed") }
+    static var hostKeyChangedMessage: String { text("Nie łączymy się automatycznie. Sprawdź nowy odcisk z administratorem przed aktualizacją zaufanego klucza.", "Fiuuu stopped the connection. Verify the new fingerprint with the server administrator before updating the trusted key.") }
+    static var updateTrustedKey: String { text("Potwierdzam zmianę klucza", "I verified the change") }
+    static var newFolder: String { text("Nowy folder", "New folder") }
+    static var folderName: String { text("Nazwa folderu", "Folder name") }
+    static var upload: String { text("Wyślij", "Upload") }
+    static var download: String { text("Pobierz", "Download") }
+    static var rename: String { text("Zmień nazwę", "Rename") }
+    static var newName: String { text("Nowa nazwa", "New name") }
+    static var deleteRemote: String { text("Usuń z serwera", "Delete from server") }
+    static var deleteRemoteConfirmation: String { text("Usunąć ten element z serwera?", "Delete this item from the server?") }
+    static var operationFailedTitle: String { text("Nie udało się wykonać operacji", "Operation failed") }
+    static var operationSucceeded: String { text("Gotowe", "Done") }
     static var noTransfersTitle: String { text("Brak transferów", "No transfers") }
     static var noTransfersMessage: String { text("Rozpoczęte wysyłanie i pobieranie będzie widoczne w tym miejscu.", "Uploads and downloads will appear here when started.") }
     static var photographersTitle: String { text("Dla fotografów sportowych", "For sports photographers") }
@@ -29,6 +53,7 @@ enum Copy {
     static var openFinishot: String { text("Odwiedź finishot.win", "Visit finishot.win") }
     static var privacyTitle: String { text("Prywatność i bezpieczeństwo", "Privacy and security") }
     static var noAccountService: String { text("Bez konta Fiuuu i serwera pośredniczącego.", "No Fiuuu account or relay server.") }
+    static var oneTimeAppPurchase: String { text("$9 · jednorazowy zakup w App Store · bez subskrypcji", "$9 · one-time App Store purchase · no subscription") }
     static var addServer: String { text("Dodaj serwer", "Add server") }
     static var noServersTitle: String { text("Twoje serwery w jednym miejscu", "Your servers, in one place") }
     static var noServersMessage: String { text("Zapisz połączenie, aby szybko wracać do swoich plików.", "Save a connection to get back to your files quickly.") }

@@ -24,6 +24,12 @@
 		A1000000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Fiuuu/Info.plist; sourceTree = "<group>"; };
 		A1000000000000000000000C /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
 		A1000000000000000000000D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Fiuuu/Assets.xcassets; sourceTree = "<group>"; };
+		A1000000000000000000000E /* RemoteBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowserView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* fiuuu_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fiuuu_core.swift; sourceTree = "<group>"; };
+		A10000000000000000000010 /* fiuuu_coreFFI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = fiuuu_coreFFI.h; sourceTree = "<group>"; };
+		A10000000000000000000011 /* fiuuu_coreFFI.modulemap */ = {isa = PBXFileReference; lastKnownFileType = text; path = fiuuu_coreFFI.modulemap; sourceTree = "<group>"; };
+		A10000000000000000000012 /* build-rust.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = core/build-rust.sh; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000013 /* TransferLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferLibrary.swift; sourceTree = "<group>"; };
 
 		B10000000000000000000001 /* FiuuuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002; };
 		B10000000000000000000002 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003; };
@@ -36,6 +42,9 @@
 		B10000000000000000000009 /* ServerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A; };
 		B1000000000000000000000A /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C; };
 		B1000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D; };
+		B1000000000000000000000C /* RemoteBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E; };
+		B1000000000000000000000D /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F; };
+		B1000000000000000000000E /* TransferLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013; };
 
 		C10000000000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -51,12 +60,31 @@
 				B10000000000000000000008,
 				B10000000000000000000009,
 				B1000000000000000000000A,
+				B1000000000000000000000C,
+				B1000000000000000000000D,
+				B1000000000000000000000E,
 			);
 			buildRules = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C10000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		C10000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+		C10000000000000000000004 /* Build Rust Core */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/core/Cargo.toml",
+				"$(SRCROOT)/core/Cargo.lock",
+				"$(SRCROOT)/core/src/lib.rs",
+				"$(SRCROOT)/core/src/sftp.rs",
+			);
+			name = "Build Rust Core";
+			outputPaths = ("$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)/libfiuuu_core.a",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/core/build-rust.sh\"\n";
+		};
 
 		D10000000000000000000001 /* Fiuuu */ = {
 			isa = PBXGroup;
@@ -67,6 +95,7 @@
 				D10000000000000000000005 /* Persistence */,
 				D10000000000000000000006 /* State */,
 				D10000000000000000000007 /* Views */,
+				D10000000000000000000009 /* Rust core */,
 				A1000000000000000000000B /* Info.plist */,
 				A1000000000000000000000D /* Assets.xcassets */,
 				D10000000000000000000008 /* Products */,
@@ -77,9 +106,11 @@
 		D10000000000000000000003 /* Models */ = {isa = PBXGroup; children = (A10000000000000000000004,); path = Fiuuu/Models; sourceTree = "<group>"; };
 		D10000000000000000000004 /* Security */ = {isa = PBXGroup; children = (A10000000000000000000005,); path = Fiuuu/Security; sourceTree = "<group>"; };
 		D10000000000000000000005 /* Persistence */ = {isa = PBXGroup; children = (A10000000000000000000006,); path = Fiuuu/Persistence; sourceTree = "<group>"; };
-		D10000000000000000000006 /* State */ = {isa = PBXGroup; children = (A10000000000000000000007,); path = Fiuuu/State; sourceTree = "<group>"; };
-		D10000000000000000000007 /* Views */ = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000C,); path = Fiuuu/Views; sourceTree = "<group>"; };
+		D10000000000000000000006 /* State */ = {isa = PBXGroup; children = (A10000000000000000000007, A10000000000000000000013,); path = Fiuuu/State; sourceTree = "<group>"; };
+		D10000000000000000000007 /* Views */ = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000C, A1000000000000000000000E,); path = Fiuuu/Views; sourceTree = "<group>"; };
 		D10000000000000000000008 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000001,); name = Products; sourceTree = "<group>"; };
+		D10000000000000000000009 /* Rust core */ = {isa = PBXGroup; children = (D1000000000000000000000A, A10000000000000000000012,); name = "Rust core"; sourceTree = "<group>"; };
+		D1000000000000000000000A /* UniFFI bindings */ = {isa = PBXGroup; children = (A1000000000000000000000F, A10000000000000000000010, A10000000000000000000011,); path = core/bindings; sourceTree = SOURCE_ROOT; };
 
 		E10000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
@@ -102,7 +133,7 @@
 		F10000000000000000000001 /* Fiuuu */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F10000000000000000000002;
-			buildPhases = (C10000000000000000000001, C10000000000000000000002, C10000000000000000000003,);
+			buildPhases = (C10000000000000000000004, C10000000000000000000001, C10000000000000000000002, C10000000000000000000003,);
 			buildRules = ();
 			dependencies = ();
 			name = Fiuuu;
@@ -119,6 +150,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -133,6 +168,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;

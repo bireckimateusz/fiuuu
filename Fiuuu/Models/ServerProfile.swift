@@ -45,6 +45,7 @@ struct ServerProfile: Codable, Hashable, Identifiable {
     var protocolType: ServerProtocol
     var remotePath: String
     var ftpConsentRecorded: Bool
+    var pinnedHostKeyFingerprint: String?
 
     init(
         id: UUID = UUID(),
@@ -54,7 +55,8 @@ struct ServerProfile: Codable, Hashable, Identifiable {
         username: String,
         protocolType: ServerProtocol,
         remotePath: String,
-        ftpConsentRecorded: Bool
+        ftpConsentRecorded: Bool,
+        pinnedHostKeyFingerprint: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -64,5 +66,6 @@ struct ServerProfile: Codable, Hashable, Identifiable {
         self.protocolType = protocolType
         self.remotePath = remotePath.isEmpty ? "/" : remotePath
         self.ftpConsentRecorded = ftpConsentRecorded
+        self.pinnedHostKeyFingerprint = pinnedHostKeyFingerprint
     }
 }
