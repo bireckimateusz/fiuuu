@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiuuu · podgląd aplikacji</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f1f1f;
+      --muted: #777a7b;
+      --line: #e8e7e2;
+      --paper: #fafaf9;
+      --panel: #fff;
+      --amber: #f5b83d;
+      --amber-wash: #fff5dc;
+      --shadow: 0 34px 92px #16171624, 0 3px 14px #1617160c;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: #f0efec; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .studio { min-height: 100vh; padding: 27px 38px 36px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; max-width: 1190px; margin: 0 auto 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark-img { display: block; width: 38px; height: 38px; border-radius: 12px; }
+    .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -.035em; }
+    .brand-meta { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .01em; }
+    h1 { margin: 20px 0 0; font-size: clamp(24px, 3vw, 35px); font-weight: 680; letter-spacing: -.055em; }
+    .topbar p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .screen-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid #e4e3de; border-radius: 13px; background: #eae9e5; }
+    .screen-tabs button { padding: 9px 13px; border: 0; border-radius: 9px; background: transparent; color: #777; font-size: 12px; cursor: pointer; transition: background .16s, color .16s, box-shadow .16s; }
+    .screen-tabs button:hover { color: var(--ink); }
+    .screen-tabs button.active { background: white; color: var(--ink); box-shadow: 0 1px 3px #00000012; }
+    .stage { display: grid; grid-template-columns: minmax(160px, 1fr) 393px minmax(160px, 1fr); align-items: center; gap: clamp(24px, 5vw, 76px); max-width: 1160px; margin: 0 auto; }
+    .note { max-width: 230px; color: var(--muted); }
+    .note.right { justify-self: end; }
+    .note-label { display: flex; align-items: center; gap: 8px; color: #727270; font-size: 10px; font-weight: 670; letter-spacing: .09em; text-transform: uppercase; }
+    .note-label:before { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); content: ""; }
+    .note strong { display: block; margin-top: 14px; color: var(--ink); font-size: 16px; font-weight: 630; line-height: 1.35; letter-spacing: -.025em; }
+    .note p { margin: 7px 0 0; font-size: 12px; line-height: 1.65; }
+    .device { position: relative; width: 393px; height: 852px; padding: 9px; border: 1px solid #3b3b3b; border-radius: 54px; background: #191919; box-shadow: var(--shadow); }
+    .screen { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; border-radius: 45px; background: var(--paper); }
+    .status { position: relative; z-index: 3; display: flex; flex: 0 0 56px; justify-content: space-between; align-items: center; padding: 0 27px 0 29px; font-size: 12px; font-weight: 650; }
+    .island { position: absolute; top: 10px; left: 50%; width: 119px; height: 34px; border-radius: 22px; background: #111; transform: translateX(-50%); }
+    .icons { display: flex; align-items: center; gap: 6px; }
+    .bars { display: flex; align-items: end; gap: 2px; height: 12px; }
+    .bars i { width: 3px; border-radius: 2px; background: var(--ink); }
+    .bars i:nth-child(1) { height: 4px; }.bars i:nth-child(2) { height: 6px; }.bars i:nth-child(3) { height: 9px; }.bars i:nth-child(4) { height: 11px; }
+    .wifi { width: 14px; height: 10px; border: 1.8px solid var(--ink); border-color: var(--ink) transparent transparent; border-radius: 50%; transform: translateY(3px); }
+    .battery { position: relative; width: 19px; height: 9px; border: 1.3px solid var(--ink); border-radius: 3px; }
+    .battery:before { position: absolute; inset: 1.5px 4px 1.5px 1.5px; border-radius: 1px; background: var(--ink); content: ""; }
+    .battery:after { position: absolute; top: 2px; right: -3px; width: 2px; height: 3px; border-radius: 0 2px 2px 0; background: var(--ink); content: ""; }
+    #app { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .home-indicator { display: grid; flex: 0 0 28px; place-items: center; background: var(--paper); }
+    .home-indicator:after { width: 116px; height: 4px; border-radius: 4px; background: #171717; content: ""; }
+    .prototype-label { position: absolute; z-index: 5; top: 62px; right: 21px; padding: 5px 7px; border: 1px solid #e8e3d8; border-radius: 7px; background: #fffcf4; color: #8d7444; font-size: 8px; font-weight: 680; letter-spacing: .04em; }
+    .app-screen { display: flex; height: 100%; flex-direction: column; padding: 0 0 0; }
+    .nav { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 20px 8px; }
+    .nav h2 { margin: 0; font-size: 29px; font-weight: 690; letter-spacing: -.06em; }
+    .nav-title { font-size: 17px; font-weight: 650; letter-spacing: -.03em; }
+    .nav-action { display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: var(--amber); font-size: 22px; font-weight: 450; cursor: pointer; }
+    .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 19px 16px; scrollbar-width: none; }
+    .scroll::-webkit-scrollbar { display: none; }
+    .server-strip { display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .server-glyph { display: grid; flex: 0 0 40px; height: 40px; place-items: center; border-radius: 12px; background: #f6f1e4; color: var(--ink); font-size: 17px; }
+    .server-info { min-width: 0; flex: 1; }
+    .server-info strong { display: block; overflow: hidden; font-size: 12px; font-weight: 660; text-overflow: ellipsis; white-space: nowrap; }
+    .server-info small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .server-chevron { color: #898985; font-size: 12px; }
+    .trust-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 13px; color: #626460; font-size: 10px; }
+    .trust { display: flex; align-items: center; gap: 6px; }
+    .trust:before { width: 7px; height: 7px; border-radius: 50%; background: #658169; content: ""; }
+    .path-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 1px 11px; border-top: 1px solid var(--line); }
+    .path { font-size: 12px; font-weight: 590; letter-spacing: -.01em; }
+    .path span { color: #9a9a96; font-weight: 450; }
+    .path-menu { color: #8e8f8b; font-size: 13px; }
+    .file-list { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .file-row { display: flex; align-items: center; gap: 12px; min-height: 63px; padding: 8px 11px; }
+    .file-row + .file-row { border-top: 1px solid #f0efeb; }
+    .file-icon { display: grid; flex: 0 0 38px; height: 42px; place-items: center; border-radius: 10px; background: #f4f3f0; color: #464745; font-size: 17px; }
+    .file-icon.folder { background: #fff5dc; color: #b38326; }
+    .file-copy { min-width: 0; flex: 1; }
+    .file-copy strong { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .file-copy small { display: block; margin-top: 4px; color: #898b88; font-size: 9px; }
+    .more { color: #969792; font-size: 17px; }
+    .local-heading { display: flex; justify-content: space-between; align-items: baseline; margin: 19px 1px 9px; color: #777a77; font-size: 10px; font-weight: 660; letter-spacing: .075em; text-transform: uppercase; }
+    .local-heading span:last-child { color: #a4a49f; font-size: 9px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .local-card { padding: 0 11px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .local-card .file-row { min-height: 56px; padding: 6px 0; }
+    .local-card .file-icon { flex-basis: 32px; height: 36px; background: #f4f3f0; font-size: 14px; }
+    .transfer-card { margin: 14px 19px 11px; padding: 12px; border: 1px solid #e6e1d5; border-radius: 15px; background: #fffdfa; }
+    .transfer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .transfer-file { display: flex; min-width: 0; align-items: center; gap: 9px; }
+    .transfer-file .file-icon { flex-basis: 31px; height: 34px; background: var(--amber-wash); font-size: 14px; }
+    .transfer-file strong { display: block; overflow: hidden; font-size: 10px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+    .transfer-file small { display: block; margin-top: 3px; color: #898a86; font-size: 9px; }
+    .pause { display: grid; flex: 0 0 31px; height: 31px; place-items: center; border: 1px solid #e7e5df; border-radius: 50%; background: white; font-size: 12px; cursor: pointer; }
+    .progress { height: 4px; overflow: hidden; margin-top: 10px; border-radius: 4px; background: #ece9e1; }
+    .progress i { display: block; width: 43%; height: 100%; border-radius: inherit; background: var(--amber); transition: width .3s ease; }
+    .transfer-meta { display: flex; justify-content: space-between; margin-top: 6px; color: #83847e; font-size: 9px; }
+    .tabbar { display: flex; flex: 0 0 65px; justify-content: space-around; align-items: center; padding: 0 8px 4px; border-top: 1px solid #eeede9; background: #fffefa; }
+    .tab { display: flex; min-width: 59px; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: #848580; font-size: 9px; cursor: pointer; }
+    .tab .symbol { font-size: 18px; line-height: 19px; }
+    .tab.active { color: #a56d00; }
+    .tab.active .symbol { color: var(--ink); }
+    .empty-state { display: flex; min-height: 390px; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; }
+    .empty-icon { display: grid; width: 68px; height: 68px; place-items: center; border-radius: 21px; background: var(--amber-wash); font-size: 27px; }
+    .empty-state h3 { margin: 19px 0 7px; font-size: 19px; letter-spacing: -.04em; }
+    .empty-state p { max-width: 260px; margin: 0; color: #777a77; font-size: 12px; line-height: 1.5; }
+    .primary { margin-top: 17px; padding: 11px 15px; border: 0; border-radius: 11px; background: var(--amber); font-size: 11px; font-weight: 650; cursor: pointer; }
+    .section-label { margin: 12px 2px 8px; color: #858680; font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .settings-list { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .setting-row { display: flex; align-items: center; gap: 11px; padding: 14px 13px; }
+    .setting-row + .setting-row { border-top: 1px solid #efeee9; }
+    .setting-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--amber-wash); font-size: 16px; }
+    .setting-copy { flex: 1; }
+    .setting-copy strong { display: block; font-size: 12px; font-weight: 640; }
+    .setting-copy small { display: block; margin-top: 4px; color: #7d7e79; font-size: 10px; line-height: 1.45; }
+    .offer-card { margin-top: 13px; padding: 15px; border: 1px solid #e5dfd1; border-radius: 16px; background: #fffdfa; }
+    .offer-kicker { color: #8a7345; font-size: 9px; font-weight: 680; letter-spacing: .09em; text-transform: uppercase; }
+    .offer-card h3 { margin: 8px 0 5px; font-size: 17px; letter-spacing: -.035em; }
+    .offer-card p { margin: 0; color: #777873; font-size: 11px; line-height: 1.48; }
+    .offer-card a { display: inline-flex; align-items: center; gap: 6px; margin-top: 13px; color: var(--ink); font-size: 11px; font-weight: 660; text-decoration: none; }
+    .offer-card a:hover { text-decoration: underline; }
+    .demo-data { margin: 7px 0 0; color: #9a907a; font-size: 8px; text-align: center; }
+    .toast { position: absolute; z-index: 8; left: 50%; bottom: 83px; padding: 8px 12px; border-radius: 999px; background: #232321; color: white; font-size: 10px; white-space: nowrap; transform: translateX(-50%); }
+    @media (max-width: 850px) {
+      .studio { padding: 16px 18px 22px; }
+      .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 15px; }
+      .topbar-copy { display: none; }
+      .screen-tabs { align-self: stretch; justify-content: center; }
+      .stage { display: flex; justify-content: center; }
+      .note { display: none; }
+    }
+    @media (max-width: 430px) {
+      .studio { padding: 0; background: var(--paper); }
+      .topbar { position: sticky; z-index: 10; top: 0; gap: 10px; margin: 0; padding: 9px 12px 10px; border-bottom: 1px solid #e9e8e3; background: #fafaf9ed; backdrop-filter: blur(16px); }
+      .brand { display: none; }
+      .topbar-copy { display: block; }
+      h1 { margin: 0; font-size: 16px; }
+      .topbar p { display: none; }
+      .screen-tabs { gap: 2px; padding: 3px; }
+      .screen-tabs button { padding: 8px 9px; font-size: 10px; }
+      .device { width: 100%; height: calc(100dvh - 82px); min-height: 680px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .screen { border-radius: 0; }
+      .status { flex-basis: 44px; }
+      .island { top: 5px; height: 30px; }
+      .prototype-label { top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio">
+    <header class="topbar">
+      <div class="topbar-copy">
+        <div class="brand"><img class="mark-img" src="../Fiuuu/Brand/FiuuuMark.svg" alt=""><div><div class="brand-name">Fiuuu</div><span class="brand-meta">iPhone · szkic interfejsu</span></div></div>
+        <h1>Podgląd aplikacji</h1>
+        <p>Wybierz kartę u góry albo dolną na ekranie telefonu.</p>
+      </div>
+      <nav class="screen-tabs" aria-label="Widoki podglądu">
+        <button class="active" data-view="files">Pliki</button>
+        <button data-view="servers">Serwery</button>
+        <button data-view="transfers">Transfery</button>
+        <button data-view="settings">Ustawienia</button>
+      </nav>
+    </header>
+
+    <section class="stage">
+      <aside class="note">
+        <div class="note-label">Wybrany układ</div>
+        <strong>Pliki są głównym miejscem pracy</strong>
+        <p>Na iPhonie widok prowadzi od wybranego serwera do katalogu i lokalnych plików. Na iPadzie te dwa miejsca zajmą sąsiednie panele.</p>
+      </aside>
+
+      <div class="device" aria-label="Interaktywny podgląd aplikacji Fiuuu">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="island" aria-hidden="true"></span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><i class="wifi"></i><i class="battery"></i></span></div>
+          <div id="app"></div>
+          <div class="home-indicator"></div>
+          <div class="prototype-label">Dane przykładowe</div>
+        </div>
+      </div>
+
+      <aside class="note right">
+        <div class="note-label">Rodzina Finishot</div>
+        <strong>Grafit, papier i bursztynowy akcent</strong>
+        <p>Wspólna paleta z Finishot, osobny znak Fiuuu. Pasek transferu pokazuje rzeczywisty typowy stan tylko jako makietę.</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const root = document.querySelector('#app');
+    const demoFiles = [
+      { icon: '▰', name: 'EURO_FINAL', meta: 'Folder · 12 elementów', folder: true },
+      { icon: '▧', name: 'FINISH_0427.jpg', meta: '18,4 MB · dzisiaj, 20:42' },
+      { icon: '▧', name: 'SPRINT_0631.jpg', meta: '21,8 MB · dzisiaj, 20:39' },
+      { icon: '▧', name: 'CEREMONY_0112.jpg', meta: '16,1 MB · dzisiaj, 20:21' }
+    ];
+    let currentView = 'files';
+    let paused = false;
+    let toastTimer;
+
+    function nav(title, action = '+') {
+      return `<div class="nav"><h2>${title}</h2><button class="nav-action" data-action="${title === 'Serwery' ? 'add-server' : 'add-file'}" aria-label="Dodaj">${action}</button></div>`;
+    }
+    function tabbar(active) {
+      const items = [
+        ['servers', '▤', 'Serwery'], ['files', '▱', 'Pliki'], ['transfers', '⇅', 'Transfery'], ['settings', '⚙', 'Ustawienia']
+      ];
+      return `<div class="tabbar">${items.map(([id, symbol, label]) => `<button class="tab ${id === active ? 'active' : ''}" data-view="${id}"><span class="symbol">${symbol}</span><span>${label}</span></button>`).join('')}</div>`;
+    }
+    function fileRows(files) {
+      return files.map(file => `<div class="file-row" data-file="${file.name}"><span class="file-icon ${file.folder ? 'folder' : ''}">${file.icon}</span><span class="file-copy"><strong>${file.name}</strong><small>${file.meta}</small></span><span class="more">···</span></div>`).join('');
+    }
+    function fileView() {
+      return `<div class="app-screen">
+        ${nav('Pliki')}
+        <div class="scroll">
+          <div class="server-strip"><div class="server-glyph">⌘</div><div class="server-info"><strong>Serwer redakcji</strong><small>SFTP · studio.example.net</small></div><span class="server-chevron">⌄</span></div>
+          <div class="trust-row"><span class="trust">Klucz zaufany · SHA-256</span><span>FTP wyłączone</span></div>
+          <div class="path-bar"><div class="path"><span>Zdjęcia</span> / EURO-2026</div><div class="path-menu">•••</div></div>
+          <div class="file-list">${fileRows(demoFiles)}</div>
+          <div class="local-heading"><span>Na tym urządzeniu</span><span>2 pliki</span></div>
+          <div class="local-card">${fileRows([
+            { icon: '▧', name: 'wybrane-kadry.zip', meta: '286 MB · Na moim iPhonie' },
+            { icon: '▧', name: 'lista-zawodnikow.csv', meta: '42 KB · Pobrano dzisiaj' }
+          ])}</div>
+        </div>
+        <div class="transfer-card">
+          <div class="transfer-top"><div class="transfer-file"><span class="file-icon">▧</span><span><strong>FINISH_0427.jpg</strong><small>Do: EURO-2026</small></span></div><button class="pause" data-action="pause" aria-label="${paused ? 'Wznów transfer' : 'Wstrzymaj transfer'}">${paused ? '▶' : 'Ⅱ'}</button></div>
+          <div class="progress"><i style="width:57%"></i></div><div class="transfer-meta"><span>${paused ? 'Wstrzymano' : 'Wysyłanie'} · 18,4 MB</span><span>57%</span></div>
+        </div>
+        ${tabbar('files')}
+      </div>`;
+    }
+    function serversView() {
+      const serverRows = [
+        ['Serwer redakcji', 'SFTP · studio.example.net', '⌘'],
+        ['Galeria klienta', 'FTPS · pliki.agencja.eu', '▣']
+      ];
+      return `<div class="app-screen">${nav('Serwery')}
+        <div class="scroll"><div class="section-label">Zapisane połączenia</div><div class="file-list">${serverRows.map(([name, meta, icon]) => `<div class="file-row"><span class="file-icon">${icon}</span><span class="file-copy"><strong>${name}</strong><small>${meta}</small></span><span class="more">›</span></div>`).join('')}</div>
+          <div class="section-label" style="margin-top:20px">Bezpieczeństwo</div><div class="settings-list"><div class="setting-row"><div class="setting-icon">⌑</div><div class="setting-copy"><strong>Klucz SSH przypięty</strong><small>Zmiana klucza zatrzyma połączenie do czasu potwierdzenia.</small></div></div><div class="setting-row"><div class="setting-icon">⚠</div><div class="setting-copy"><strong>FTP wymaga zgody</strong><small>Hasło i pliki przesyłane przez FTP nie są szyfrowane.</small></div></div></div></div>
+        ${tabbar('servers')}</div>`;
+    }
+    function transfersView() {
+      return `<div class="app-screen">${nav('Transfery', '⋯')}<div class="scroll"><div class="section-label">W toku · 1</div>
+        <div class="transfer-card" style="margin:0"><div class="transfer-top"><div class="transfer-file"><span class="file-icon">▧</span><span><strong>FINISH_0427.jpg</strong><small>Serwer redakcji · /EURO-2026</small></span></div><button class="pause" data-action="pause" aria-label="${paused ? 'Wznów transfer' : 'Wstrzymaj transfer'}">${paused ? '▶' : 'Ⅱ'}</button></div><div class="progress"><i style="width:57%"></i></div><div class="transfer-meta"><span>${paused ? 'Wstrzymano' : 'Wysyłanie'} · 18,4 MB</span><span>57%</span></div></div>
+        <div class="section-label" style="margin-top:22px">Zakończone</div><div class="file-list">${[['CEREMONY_0112.jpg', 'Wysłano · 16,1 MB · 20:22'], ['SPRINT_0631.jpg', 'Pobrano · 21,8 MB · 20:05']].map(([name, meta]) => `<div class="file-row"><span class="file-icon">✓</span><span class="file-copy"><strong>${name}</strong><small>${meta}</small></span></div>`).join('')}</div>
+        <p class="demo-data">Postęp i historia są wyłącznie przykładowe.</p></div>${tabbar('transfers')}</div>`;
+    }
+    function settingsView() {
+      return `<div class="app-screen">${nav('Ustawienia', '⋯')}<div class="scroll">
+        <div class="section-label">Prywatność</div><div class="settings-list"><div class="setting-row"><div class="setting-icon">⌑</div><div class="setting-copy"><strong>Hasła w pęku kluczy</strong><small>Plik profilu nie zawiera danych logowania.</small></div></div><div class="setting-row"><div class="setting-icon">◉</div><div class="setting-copy"><strong>Bez konta Fiuuu</strong><small>Połączenia są bezpośrednio z Twoim serwerem.</small></div></div></div>
+        <div class="offer-card"><div class="offer-kicker">Dla fotografów sportowych</div><h3>Finishot Lifetime</h3><p>Osobny checkout ma obniżyć pakiet lifetime z $169 o $9. Oferta pojawi się tu po uruchomieniu rabatu.</p><a href="https://finishot.win" target="_blank" rel="noreferrer">Odwiedź finishot.win <span>↗</span></a></div>
+        <div class="section-label" style="margin-top:22px">Aplikacja</div><div class="settings-list"><div class="setting-row"><div class="setting-copy"><strong>Fiuuu</strong><small>Wersja 1.0 · jednorazowa cena $9</small></div><span class="more">›</span></div></div>
+        <p class="demo-data">Oferta rabatowa nie jest jeszcze aktywna.</p></div>${tabbar('settings')}</div>`;
+    }
+    function addServerView() {
+      return `<div class="app-screen"><div class="nav"><button class="nav-action" data-view="files" style="width:auto;padding:0 12px;background:transparent;font-size:12px">Anuluj</button><span class="nav-title">Dodaj serwer</span><button class="nav-action" data-action="save" style="width:auto;padding:0 12px;font-size:12px">Zapisz</button></div>
+        <div class="scroll"><div class="section-label">Połączenie</div><div class="settings-list"><div class="setting-row"><div class="setting-copy"><small>Nazwa</small><input placeholder="Serwer redakcji"></div></div><div class="setting-row"><div class="setting-copy"><small>Protokół</small><select><option>SFTP</option><option>FTPS jawny</option><option>FTPS niejawny</option><option>FTP</option></select></div></div><div class="setting-row"><div class="setting-copy"><small>Host</small><input placeholder="serwer.example.com"></div></div><div class="setting-row"><div class="setting-copy"><small>Port</small><input value="22"></div></div><div class="setting-row"><div class="setting-copy"><small>Użytkownik</small><input placeholder="nazwa użytkownika"></div></div><div class="setting-row"><div class="setting-copy"><small>Hasło</small><input type="password" placeholder="••••••••"></div></div><div class="setting-row"><div class="setting-copy"><small>Folder początkowy</small><input value="/"></div></div></div><p style="color:#777;font-size:10px;line-height:1.55;padding:4px 2px">Hasło jest przechowywane oddzielnie w pęku kluczy.</p></div></div>`;
+    }
+    function showToast(message) {
+      document.querySelector('.toast')?.remove();
+      const item = document.createElement('div'); item.className = 'toast'; item.textContent = message;
+      document.querySelector('.screen').append(item); clearTimeout(toastTimer); toastTimer = setTimeout(() => item.remove(), 1900);
+    }
+    function render() {
+      const views = { files: fileView, servers: serversView, transfers: transfersView, settings: settingsView, add: addServerView };
+      root.innerHTML = views[currentView]();
+      document.querySelectorAll('.screen-tabs button').forEach(button => button.classList.toggle('active', button.dataset.view === currentView || (currentView === 'add' && button.dataset.view === 'files')));
+    }
+    document.addEventListener('click', event => {
+      const viewButton = event.target.closest('[data-view]');
+      const actionButton = event.target.closest('[data-action]');
+      if (viewButton) { currentView = viewButton.dataset.view; render(); return; }
+      if (!actionButton) return;
+      if (actionButton.dataset.action === 'pause') { paused = !paused; render(); }
+      else if (actionButton.dataset.action === 'add-server') { currentView = 'add'; render(); }
+      else if (actionButton.dataset.action === 'add-file') showToast('Wybór plików otwiera aplikację Pliki.');
+      else if (actionButton.dataset.action === 'save') showToast('Zapis jest niedostępny w makiecie.');
+    });
+    render();
+  </script>
+</body>
+</html>
