@@ -1,0 +1,183 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+		A10000000000000000000001 /* Fiuuu.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Fiuuu.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A10000000000000000000002 /* FiuuuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiuuuApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* ServerProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerProfile.swift; sourceTree = "<group>"; };
+		A10000000000000000000005 /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* ServerLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLibrary.swift; sourceTree = "<group>"; };
+		A10000000000000000000008 /* ServerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListView.swift; sourceTree = "<group>"; };
+		A10000000000000000000009 /* AddServerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddServerView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000A /* ServerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerDetailView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Fiuuu/Info.plist; sourceTree = "<group>"; };
+		A1000000000000000000000C /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Fiuuu/Assets.xcassets; sourceTree = "<group>"; };
+		A1000000000000000000000E /* RemoteBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowserView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* fiuuu_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fiuuu_core.swift; sourceTree = "<group>"; };
+		A10000000000000000000010 /* fiuuu_coreFFI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = fiuuu_coreFFI.h; sourceTree = "<group>"; };
+		A10000000000000000000011 /* fiuuu_coreFFI.modulemap */ = {isa = PBXFileReference; lastKnownFileType = text; path = fiuuu_coreFFI.modulemap; sourceTree = "<group>"; };
+		A10000000000000000000012 /* build-rust.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = core/build-rust.sh; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000013 /* TransferLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferLibrary.swift; sourceTree = "<group>"; };
+
+		B10000000000000000000001 /* FiuuuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002; };
+		B10000000000000000000002 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003; };
+		B10000000000000000000003 /* ServerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004; };
+		B10000000000000000000004 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005; };
+		B10000000000000000000005 /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006; };
+		B10000000000000000000006 /* ServerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007; };
+		B10000000000000000000007 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008; };
+		B10000000000000000000008 /* AddServerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009; };
+		B10000000000000000000009 /* ServerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A; };
+		B1000000000000000000000A /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C; };
+		B1000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D; };
+		B1000000000000000000000C /* RemoteBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E; };
+		B1000000000000000000000D /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F; };
+		B1000000000000000000000E /* TransferLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013; };
+
+		C10000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000001,
+				B10000000000000000000002,
+				B10000000000000000000003,
+				B10000000000000000000004,
+				B10000000000000000000005,
+				B10000000000000000000006,
+				B10000000000000000000007,
+				B10000000000000000000008,
+				B10000000000000000000009,
+				B1000000000000000000000A,
+				B1000000000000000000000C,
+				B1000000000000000000000D,
+				B1000000000000000000000E,
+			);
+			buildRules = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C10000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C10000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+		C10000000000000000000004 /* Build Rust Core */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/core/Cargo.toml",
+				"$(SRCROOT)/core/Cargo.lock",
+				"$(SRCROOT)/core/src/lib.rs",
+				"$(SRCROOT)/core/src/sftp.rs",
+			);
+			name = "Build Rust Core";
+			outputPaths = ("$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)/libfiuuu_core.a",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/core/build-rust.sh\"\n";
+		};
+
+		D10000000000000000000001 /* Fiuuu */ = {
+			isa = PBXGroup;
+			children = (
+				D10000000000000000000002 /* App */,
+				D10000000000000000000003 /* Models */,
+				D10000000000000000000004 /* Security */,
+				D10000000000000000000005 /* Persistence */,
+				D10000000000000000000006 /* State */,
+				D10000000000000000000007 /* Views */,
+				D10000000000000000000009 /* Rust core */,
+				A1000000000000000000000B /* Info.plist */,
+				A1000000000000000000000D /* Assets.xcassets */,
+				D10000000000000000000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D10000000000000000000002 /* App */ = {isa = PBXGroup; children = (A10000000000000000000002, A10000000000000000000003,); path = Fiuuu/App; sourceTree = "<group>"; };
+		D10000000000000000000003 /* Models */ = {isa = PBXGroup; children = (A10000000000000000000004,); path = Fiuuu/Models; sourceTree = "<group>"; };
+		D10000000000000000000004 /* Security */ = {isa = PBXGroup; children = (A10000000000000000000005,); path = Fiuuu/Security; sourceTree = "<group>"; };
+		D10000000000000000000005 /* Persistence */ = {isa = PBXGroup; children = (A10000000000000000000006,); path = Fiuuu/Persistence; sourceTree = "<group>"; };
+		D10000000000000000000006 /* State */ = {isa = PBXGroup; children = (A10000000000000000000007, A10000000000000000000013,); path = Fiuuu/State; sourceTree = "<group>"; };
+		D10000000000000000000007 /* Views */ = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000C, A1000000000000000000000E,); path = Fiuuu/Views; sourceTree = "<group>"; };
+		D10000000000000000000008 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000001,); name = Products; sourceTree = "<group>"; };
+		D10000000000000000000009 /* Rust core */ = {isa = PBXGroup; children = (D1000000000000000000000A, A10000000000000000000012,); name = "Rust core"; sourceTree = "<group>"; };
+		D1000000000000000000000A /* UniFFI bindings */ = {isa = PBXGroup; children = (A1000000000000000000000F, A10000000000000000000010, A10000000000000000000011,); path = core/bindings; sourceTree = SOURCE_ROOT; };
+
+		E10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {F10000000000000000000001 = {CreatedOnToolsVersion = 16.0;};};};
+			buildConfigurationList = E10000000000000000000002;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, pl,);
+			mainGroup = D10000000000000000000001;
+			productRefGroup = D10000000000000000000008;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (F10000000000000000000001,);
+		};
+		E10000000000000000000002 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (E10000000000000000000003, E10000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		E10000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SDKROOT = iphoneos; SWIFT_VERSION = 6.0;}; name = Debug; };
+		E10000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SDKROOT = iphoneos; SWIFT_VERSION = 6.0;}; name = Release; };
+
+		F10000000000000000000001 /* Fiuuu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10000000000000000000002;
+			buildPhases = (C10000000000000000000004, C10000000000000000000001, C10000000000000000000002, C10000000000000000000003,);
+			buildRules = ();
+			dependencies = ();
+			name = Fiuuu;
+			productName = Fiuuu;
+			productReference = A10000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		F10000000000000000000002 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (F10000000000000000000003, F10000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F10000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fiuuu/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Debug; };
+		F10000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fiuuu/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Release; };
+	};
+	rootObject = E10000000000000000000001;
+}
