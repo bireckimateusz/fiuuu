@@ -37,14 +37,19 @@ jobs:
             CURRENT_ARCH=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Package simulator app for Expo Simulators
+      - name: Capture the iPhone app preview
         run: |
+          simulator_id="$(xcrun simctl list devices available --json | /usr/bin/python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime, entries in devices.items() for device in entries if runtime.endswith("iOS-17-5") and device["name"] == "iPhone 15 Pro"))')"
+          xcrun simctl boot "$simulator_id"
+          xcrun simctl bootstatus "$simulator_id" -b
+          xcrun simctl status_bar "$simulator_id" override --time "9:41" --batteryState charged --batteryLevel 100
+          xcrun simctl install "$simulator_id" .eas-simulator-build/Build/Products/Debug-iphonesimulator/Fiuuu.app
+          xcrun simctl launch "$simulator_id" com.mateuszbirecki.Fiuuu
+          sleep 3
           mkdir -p artifacts
-          tar -czf artifacts/Fiuuu-simulator.tar.gz \
-            -C .eas-simulator-build/Build/Products/Debug-iphonesimulator \
-            Fiuuu.app
+          xcrun simctl io "$simulator_id" screenshot artifacts/Fiuuu-preview.png
       - uses: eas/upload_artifact
         with:
           type: other
-          name: Fiuuu iOS Simulator app archive
-          path: artifacts/Fiuuu-simulator.tar.gz
+          name: Fiuuu iOS preview screenshot
+          path: artifacts/Fiuuu-preview.png
