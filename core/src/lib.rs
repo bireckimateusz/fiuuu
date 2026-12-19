@@ -40,20 +40,25 @@ pub struct RemoteEntry {
     pub permissions: String,
 }
 
-fn runtime() -> &'static tokio::runtime::Runtime {
-    static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
-    RUNTIME.get_or_init(|| {
+fn runtime() -> Result<&'static tokio::runtime::Runtime, FiuuuError> {
+    static RUNTIME: OnceLock<Result<tokio::runtime::Runtime, String>> = OnceLock::new();
+    match RUNTIME.get_or_init(|| {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
             .build()
-            .expect("Fiuuu transfer runtime")
-    })
+            .map_err(|error| error.to_string())
+    }) {
+        Ok(runtime) => Ok(runtime),
+        Err(message) => Err(FiuuuError::OperationFailed {
+            message: format!("Could not start the transfer engine: {message}"),
+        }),
+    }
 }
 
 #[uniffi::export]
 pub fn probe_sftp_host_key(host: String, port: u16) -> Result<String, FiuuuError> {
-    runtime().block_on(sftp::probe_host_key(&host, port)).map_err(Into::into)
+    runtime()?.block_on(sftp::probe_host_key(&host, port)).map_err(Into::into)
 }
 
 #[uniffi::export]
@@ -66,7 +71,7 @@ pub fn list_sftp(
     pinned_host_key: String,
 ) -> Result<Vec<RemoteEntry>, FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::list(&host, port, &username, &password, &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
@@ -81,7 +86,7 @@ pub fn create_sftp_directory(
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::create_directory(&host, port, &username, &password, &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
@@ -97,7 +102,7 @@ pub fn rename_sftp_item(
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::rename(&host, port, &username, &password, &remote_path, &destination_name, &pinned_host_key))
         .map_err(Into::into)
 }
@@ -112,7 +117,7 @@ pub fn delete_sftp_item(
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::delete(&host, port, &username, &password, &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
@@ -129,7 +134,7 @@ pub fn upload_sftp_file(
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::upload(
             &host,
             port,
@@ -154,7 +159,7 @@ pub fn download_sftp_file(
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
     let password = Zeroizing::new(password);
-    runtime()
+    runtime()?
         .block_on(sftp::download(
             &host,
             port,
@@ -166,3 +171,5 @@ pub fn download_sftp_file(
         ))
         .map_err(Into::into)
 }
+
+

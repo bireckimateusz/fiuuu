@@ -44,7 +44,7 @@ impl client::Handler for KeyProbe {
 
     async fn check_server_key(&mut self, key: &PublicKeyOrCertificate) -> Result<bool, Self::Error> {
         let fingerprint = key_fingerprint(key);
-        *self.seen.lock().expect("host-key lock") = Some(fingerprint.clone());
+        *self.seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(fingerprint.clone());
         Ok(self.accept_any_for_probe || self.expected.as_deref() == Some(fingerprint.as_str()))
     }
 }
@@ -131,11 +131,11 @@ async fn handshake(host: &str, port: u16, expected: Option<&str>, allow_new: boo
     let connected = timeout("SSH handshake", HANDSHAKE_TIMEOUT, client::connect_stream(Arc::new(config), socket, handler)).await;
     match connected {
         Ok(handle) => {
-            let fingerprint = seen.lock().expect("host-key lock").clone().ok_or_else(|| Error::Network("the server did not present a host key".into()))?;
+            let fingerprint = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone().ok_or_else(|| Error::Network("the server did not present a host key".into()))?;
             Ok((handle, fingerprint))
         }
         Err(error) => {
-            if let Some(presented) = seen.lock().expect("host-key lock").clone() {
+            if let Some(presented) = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone() {
                 if let Some(expected) = expected {
                     return Err(Error::HostKeyChanged { expected: expected.to_owned(), presented });
                 }
@@ -255,6 +255,7 @@ pub async fn list(host: &str, port: u16, username: &str, password: &str, path: &
 pub async fn create_directory(host: &str, port: u16, username: &str, password: &str, path: &str, pinned: &str) -> Result<(), Error> {
     let connection = connect(host, port, username, password, pinned).await?;
     let target = remote_path(&connection.home, path)?;
+    remote_parent(&target)?;
     let result = connection.sftp.create_dir(target).await.map_err(|error| Error::Server(error.to_string()));
     connection.close().await;
     result
