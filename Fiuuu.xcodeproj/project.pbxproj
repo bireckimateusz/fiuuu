@@ -153,7 +153,7 @@
 				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
 				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
 				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
-				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);\n\t\t\t\tOTHER_SWIFT_FLAGS = ("$(inherited)", "-Xcc", "-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",);
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -171,7 +171,7 @@
 				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
 				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
 				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
-				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
+				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);\n\t\t\t\tOTHER_SWIFT_FLAGS = ("$(inherited)", "-Xcc", "-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",);
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
