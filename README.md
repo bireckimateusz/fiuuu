@@ -15,7 +15,7 @@ Open `Fiuuu.xcodeproj` in Xcode 16 or newer and run the **Fiuuu** target on iOS/
 - The Transfers tab records running, completed, and failed operations without inventing percentage progress.
 - Finishot's $9 lifetime referral offer is shown as pending. The separate checkout is a draft PR and has not passed a test checkout.
 - Original Fiuuu mark, 1024-pixel app icon, and an interactive HTML layout preview in `Preview/index.html`.
-- Expo Workflows simulator build for this native Xcode project. The shared `Fiuuu` scheme and pinned Rust toolchain are committed; a signed device/TestFlight build still needs Apple Developer credentials.
+- The linked Expo project builds this native Xcode project for the iOS Simulator on pull requests. The shared `Fiuuu` scheme and pinned Rust toolchain are committed; a signed device/TestFlight build still needs Apple Developer credentials.
 
 ## Still to implement
 
