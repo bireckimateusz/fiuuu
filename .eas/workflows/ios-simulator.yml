@@ -8,26 +8,41 @@ on:
 jobs:
   build_ios_simulator:
     name: Build Fiuuu for UI review
-    type: build
     runs_on: macos-medium
-    params:
-      platform: ios
-      builder: xcode
-      distribution: simulator
-      xcode_project_file: Fiuuu.xcodeproj
-      xcode_scheme: Fiuuu
-      xcode_configuration: Debug
-      message: Fiuuu native iOS simulator UI review build
-    hooks:
-      after_checkout:
-        - name: Install pinned Rust toolchain
-          run: |
-            export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-            if ! command -v rustup >/dev/null 2>&1; then
-              installer="$(mktemp)"
-              curl --fail --location --silent --show-error https://sh.rustup.rs --output "$installer"
-              sh "$installer" -y --no-modify-path --default-toolchain none
-              rm -f "$installer"
-            fi
-            rustup toolchain install 1.99.1 --profile minimal
-            rustup target add aarch64-apple-ios-sim --toolchain 1.99.1
+    steps:
+      - uses: eas/checkout
+      - name: Inspect Xcode project targets
+        run: xcodebuild -list -json -project Fiuuu.xcodeproj
+      - name: Install pinned Rust toolchain
+        run: |
+          export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if ! command -v rustup >/dev/null 2>&1; then
+            installer="$(mktemp)"
+            curl --fail --location --silent --show-error https://sh.rustup.rs --output "$installer"
+            sh "$installer" -y --no-modify-path --default-toolchain none
+            rm -f "$installer"
+          fi
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup target add aarch64-apple-ios-sim --toolchain 1.99.1
+      - name: Build native iOS Simulator app
+        run: |
+          xcodebuild \
+            -project Fiuuu.xcodeproj \
+            -scheme Fiuuu \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .eas-simulator-build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package simulator app
+        run: |
+          mkdir -p artifacts
+          ditto -c -k --sequesterRsrc --keepParent \
+            .eas-simulator-build/Build/Products/Debug-iphonesimulator/Fiuuu.app \
+            artifacts/Fiuuu-simulator.zip
+      - uses: eas/upload_artifact
+        with:
+          type: other
+          name: Fiuuu iOS Simulator app
+          path: artifacts/Fiuuu-simulator.zip
