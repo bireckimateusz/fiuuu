@@ -66,6 +66,7 @@ struct FiuuuRootView: View {
     }
 }
 
+@MainActor
 struct FileWorkspaceView: View {
     let library: ServerLibrary
     let localFiles: LocalFileLibrary
