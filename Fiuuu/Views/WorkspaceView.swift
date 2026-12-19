@@ -613,6 +613,10 @@ struct SettingsView: View {
                         Text(Copy.finishotOfferMessage)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        Link(destination: URL(string: "https://finishot.win/api/fiuuu-checkout")!) {
+                            Label(Copy.text("Otwórz ofertę Finishot", "Open Finishot offer"), systemImage: "arrow.up.right")
+                        }
+                        .buttonStyle(FiuuuPrimaryButtonStyle())
                         Label(Copy.finishotOfferPending, systemImage: "clock")
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(.secondary)
