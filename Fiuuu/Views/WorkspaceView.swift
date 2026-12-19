@@ -37,6 +37,7 @@ private enum FiuuuTab: Hashable {
     case settings
 }
 
+@MainActor
 struct FiuuuRootView: View {
     let library: ServerLibrary
     let localFiles: LocalFileLibrary
@@ -552,6 +553,7 @@ final class LocalFileLibrary {
     }
 }
 
+@MainActor
 struct TransferListView: View {
     let transfers: TransferLibrary
 
@@ -599,6 +601,7 @@ struct TransferListView: View {
     }
 }
 
+@MainActor
 struct SettingsView: View {
     var body: some View {
         NavigationStack {

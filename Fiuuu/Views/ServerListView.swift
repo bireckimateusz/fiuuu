@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct ServerListView: View {
     let library: ServerLibrary
 

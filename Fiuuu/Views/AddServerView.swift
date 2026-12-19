@@ -10,6 +10,7 @@ private enum AddServerAlert: String, Identifiable {
     var id: String { rawValue }
 }
 
+@MainActor
 struct AddServerView: View {
     let library: ServerLibrary
 
@@ -43,7 +44,7 @@ struct AddServerView: View {
                     }
                 }
 
-                Section(Copy.connection) {
+                Section {
                     TextField(Copy.hostExample, text: $host)
                         .textContentType(.URL)
                         .keyboardType(.URL)
@@ -84,6 +85,8 @@ struct AddServerView: View {
                     TextField(Copy.folderExample, text: $remotePath)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                } header: {
+                    Text(Copy.connection)
                 } footer: {
                     Text(Copy.secureStorage)
                 }

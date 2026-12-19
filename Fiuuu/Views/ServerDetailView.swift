@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct ServerDetailView: View {
     let profile: ServerProfile
     let library: ServerLibrary
