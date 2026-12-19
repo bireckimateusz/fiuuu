@@ -33,6 +33,8 @@ jobs:
             -sdk iphonesimulator \
             -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' \
             -derivedDataPath .eas-simulator-build \
+            ARCHS=arm64 \
+            CURRENT_ARCH=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             build
       - name: Package simulator app
