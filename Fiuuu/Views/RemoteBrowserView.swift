@@ -17,6 +17,7 @@ private enum RemoteNamePrompt {
     case rename(RemoteEntry)
 }
 
+@MainActor
 struct RemoteBrowserView: View {
     let library: ServerLibrary
     let profile: ServerProfile
