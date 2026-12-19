@@ -37,14 +37,14 @@ jobs:
             CURRENT_ARCH=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Package simulator app
+      - name: Package simulator app for Expo Simulators
         run: |
           mkdir -p artifacts
-          ditto -c -k --sequesterRsrc --keepParent \
-            .eas-simulator-build/Build/Products/Debug-iphonesimulator/Fiuuu.app \
-            artifacts/Fiuuu-simulator.zip
+          tar -czf artifacts/Fiuuu-simulator.tar.gz \
+            -C .eas-simulator-build/Build/Products/Debug-iphonesimulator \
+            Fiuuu.app
       - uses: eas/upload_artifact
         with:
           type: other
-          name: Fiuuu iOS Simulator app
-          path: artifacts/Fiuuu-simulator.zip
+          name: Fiuuu iOS Simulator app archive
+          path: artifacts/Fiuuu-simulator.tar.gz
