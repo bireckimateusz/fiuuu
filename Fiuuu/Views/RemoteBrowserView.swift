@@ -27,6 +27,7 @@ struct RemoteBrowserView: View {
     @State private var trustedHostKey: String?
     @State private var entries: [RemoteEntry] = []
     @State private var isLoading = false
+    @State private var isImportingUploads = false
     @State private var hasLoaded = false
     @State private var activeAlert: RemoteBrowserAlert?
     @State private var showingUploadPicker = false
@@ -154,6 +155,7 @@ struct RemoteBrowserView: View {
                 }
             }
             .accessibilityLabel(hasLoaded ? Copy.refresh : Copy.connectToServer)
+            .frame(minWidth: 44, minHeight: 44)
             .disabled(isLoading || profile.protocolType != .sftp)
 
             Button {
@@ -162,6 +164,7 @@ struct RemoteBrowserView: View {
                 Image(systemName: "chevron.left")
             }
             .accessibilityLabel(Copy.parentFolder)
+            .frame(minWidth: 44, minHeight: 44)
             .disabled(!hasLoaded || isLoading || remotePath == "/")
 
             Text(remotePath)
@@ -177,13 +180,20 @@ struct RemoteBrowserView: View {
                     Button(Copy.upload, systemImage: "arrow.up.doc") { showingUploadPicker = true }
                     Button(Copy.newFolder, systemImage: "folder.badge.plus") { beginNamePrompt(.folder) }
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 36, height: 36)
+                    Group {
+                        if isImportingUploads {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "plus")
+                                .font(.body.weight(.semibold))
+                        }
+                    }
+                            .frame(width: 44, height: 44)
                         .background(FiuuuStyle.amber.opacity(0.35), in: Circle())
                 }
                 .accessibilityLabel(Copy.text("Nowa operacja", "New operation"))
-                .disabled(isLoading)
+                .disabled(isLoading || isImportingUploads)
             }
         }
         .font(.subheadline.weight(.medium))
@@ -210,7 +220,7 @@ struct RemoteBrowserView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -442,11 +452,15 @@ struct RemoteBrowserView: View {
     private func handleUploadSelection(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
-            do {
-                let records = try localFiles.importFiles(urls)
-                upload(records)
-            } catch {
-                showError(error.localizedDescription)
+            isImportingUploads = true
+            Task { @MainActor in
+                defer { isImportingUploads = false }
+                do {
+                    let records = try await localFiles.importFiles(urls)
+                    upload(records)
+                } catch {
+                    showError(error.localizedDescription)
+                }
             }
         case .failure(let error):
             showError(error.localizedDescription)

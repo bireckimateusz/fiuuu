@@ -6,7 +6,7 @@
   <title>Fiuuu · podgląd aplikacji</title>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       --ink: #1f1f1f;
       --muted: #777a7b;
       --line: #e8e7e2;
@@ -127,11 +127,35 @@
     .offer-card a { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; margin-top: 13px; color: var(--ink); font-size: 11px; font-weight: 660; text-decoration: none; }
     .offer-card a .icon-svg { color: #60430d; }
     .offer-card a:hover { text-decoration: underline; }
-    .credential-choice, .key-import { min-height: 40px; border: 0; background: transparent; color: var(--ink); font-size: 12px; text-align: left; }
+    .credential-choice, .key-import { min-height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 12px; text-align: left; }
     .key-import { color: #60430d; font-weight: 650; }
     [hidden] { display: none !important; }
     .demo-data { margin: 7px 0 0; color: #6e6a5f; font-size: 11px; text-align: center; }
-    .setting-copy input, .setting-copy select { display: block; width: 100%; min-height: 36px; margin-top: 3px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); font-size: 12px; }
+    .setting-copy input, .setting-copy select { display: block; width: 100%; min-height: 44px; margin-top: 3px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #f0eee9; --muted: #a4a49f; --line: #393a37; --paper: #1d1e1c; --panel: #292a27; --amber: #f1b83f; --amber-wash: #463719; --shadow: 0 34px 92px #00000066, 0 3px 14px #00000044; }
+      body { background: #131412; }
+      .screen-tabs { border-color: #3b3c39; background: #292a27; }
+      .screen-tabs button { color: #b4b4af; }
+      .screen-tabs button.active { background: #41423e; color: var(--ink); }
+      .device { border-color: #555; background: #101110; }
+      .home-indicator:after { background: #eee; }
+      .prototype-label { border-color: #524933; background: #302a1c; color: #e7cf91; }
+      .server-glyph, .file-icon, .local-card, .settings-list, .setting-icon { background: #333430; color: var(--ink); }
+      .file-icon.folder { background: #463719; color: #f1c766; }
+      .trust-row, .path span, .path-menu, .more, .local-heading, .local-heading span:last-child, .setting-copy small, .offer-card p { color: #b2b2ac; }
+      .file-copy small, .section-label, .empty-state p { color: #b6b6b0; }
+      .tabbar { border-color: var(--line); background: #242522; }
+      .tab { color: #c1c1bb; }
+      .offer-card { border-color: #504837; background: #292823; }
+      .offer-card a, .key-import { color: #f0d48a; }
+      .transfer-card { border-color: #4a4537; background: #292823; }
+      .file-row + .file-row, .setting-row + .setting-row { border-color: var(--line); }
+      .topbar { color: var(--ink); }
+      .topbar p, .note { color: #aaa9a2; }
+      .note strong { color: var(--ink); }
+      .topbar .screen-tabs button.active { color: var(--ink); }
+    }
     .toast { position: absolute; z-index: 8; left: 50%; bottom: 83px; padding: 8px 12px; border-radius: 999px; background: #232321; color: white; font-size: 10px; white-space: nowrap; transform: translateX(-50%); }
     @media (max-width: 850px) {
       .studio { padding: 16px 18px 22px; }
@@ -143,7 +167,7 @@
     }
     @media (max-width: 430px) {
       .studio { padding: 0; background: var(--paper); }
-      .topbar { position: sticky; z-index: 10; top: 0; gap: 10px; margin: 0; padding: 9px 12px 10px; border-bottom: 1px solid #e9e8e3; background: #fafaf9ed; backdrop-filter: blur(16px); }
+      .topbar { position: sticky; z-index: 10; top: 0; gap: 10px; margin: 0; padding: 9px 12px 10px; border-bottom: 1px solid var(--line); background: var(--paper); backdrop-filter: blur(16px); }
       .brand { display: none; }
       .topbar-copy { display: block; }
       h1 { margin: 0; font-size: 16px; }
@@ -186,7 +210,7 @@
           <div class="status"><span>9:41</span><span class="island" aria-hidden="true"></span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><i class="wifi"></i><i class="battery"></i></span></div>
           <div id="app"></div>
           <div class="home-indicator"></div>
-          <div class="prototype-label">Dane przykładowe</div>
+          <div class="prototype-label">Makieta · dane przykładowe</div>
         </div>
       </div>
 
@@ -284,7 +308,7 @@
     function settingsView() {
       return `<div class="app-screen">${nav('Ustawienia')}<div class="scroll">
         <div class="section-label">Prywatność</div><div class="settings-list"><div class="setting-row"><div class="setting-icon">${icon('lock', 18)}</div><div class="setting-copy"><strong>Hasła w pęku kluczy</strong><small>Plik profilu nie zawiera danych logowania.</small></div></div><div class="setting-row"><div class="setting-icon">${icon('server', 18)}</div><div class="setting-copy"><strong>Bez konta Fiuuu</strong><small>Połączenia są bezpośrednio z Twoim serwerem.</small></div></div></div>
-        <div class="offer-card"><h3>Finishot Lifetime</h3><p>Dla fotografów sportowych: osobny checkout z rabatem $9 od pakietu lifetime za $169 pojawi się tu po uruchomieniu oferty.</p><a href="https://finishot.win" target="_blank" rel="noreferrer">Odwiedź finishot.win ${icon('external', 15)}</a></div>
+        <div class="offer-card"><h3>Finishot Lifetime</h3><p>Dla fotografów sportowych: rabat $9 od pakietu Lifetime za $169 będzie dostępny po uruchomieniu osobnego checkoutu.</p><p class="demo-data">Oferta w przygotowaniu</p></div>
         <div class="section-label" style="margin-top:22px">Aplikacja</div><div class="settings-list"><div class="setting-row"><div class="setting-copy"><strong>Fiuuu</strong><small>Wersja 0.1 · jednorazowy zakup · bez subskrypcji</small></div><span class="more">${icon('chevron', 18)}</span></div></div>
         <p class="demo-data">Oferta rabatowa nie jest jeszcze aktywna.</p></div>${tabbar('settings')}</div>`;
     }

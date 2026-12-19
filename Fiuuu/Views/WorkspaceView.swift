@@ -72,9 +72,11 @@ struct FileWorkspaceView: View {
     let transfers: TransferLibrary
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedProfileID: UUID?
     @State private var showingAddServer = false
     @State private var showingFileImporter = false
+    @State private var isImportingFiles = false
     @State private var importError: String?
     @State private var errorTitle = Copy.text("Nie udało się dodać pliku", "Couldn’t add the file")
     @State private var previewURL: URL?
@@ -86,7 +88,7 @@ struct FileWorkspaceView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if horizontalSizeClass == .regular {
+                if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
                     iPadWorkspace
                 } else {
                     iPhoneWorkspace
@@ -108,6 +110,7 @@ struct FileWorkspaceView: View {
                             .fontWeight(.semibold)
                     }
                     .accessibilityLabel(Copy.text("Dodaj pliki lub serwer", "Add files or server"))
+                    .disabled(isImportingFiles)
                 }
             }
             .sheet(isPresented: $showingAddServer) {
@@ -147,9 +150,15 @@ struct FileWorkspaceView: View {
                 HStack {
                     Text(Copy.localFiles)
                     Spacer()
-                    Text("\(localFiles.files.count)")
-                        .foregroundStyle(.secondary)
-                        .textCase(nil)
+                    if isImportingFiles {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityLabel(Copy.copyingFiles)
+                    } else {
+                        Text("\(localFiles.files.count)")
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
+                    }
                 }
             }
         }
@@ -161,11 +170,12 @@ struct FileWorkspaceView: View {
             workspaceCard(title: Copy.localFiles, count: localFiles.files.count) {
                 localPanel
             }
-            workspaceCard(title: Copy.remoteFiles, count: selectedProfile == nil ? nil : 0) {
+            workspaceCard(title: Copy.remoteFiles, count: nil) {
                 remotePanel
             }
         }
         .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func workspaceCard<Content: View>(
@@ -182,11 +192,14 @@ struct FileWorkspaceView: View {
                 }
             }
             Divider()
-            content()
-            Spacer(minLength: 0)
+            ScrollView {
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 440, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
@@ -221,7 +234,7 @@ struct FileWorkspaceView: View {
                     HStack(spacing: 12) {
                         Image(systemName: selectedProfile.protocolType.symbol)
                             .font(.title3)
-                            .foregroundStyle(selectedProfile.protocolType == .ftp ? .red : FiuuuStyle.ink)
+                            .foregroundStyle(selectedProfile.protocolType == .ftp ? .red : .primary)
                             .frame(width: 42, height: 42)
                             .background(FiuuuStyle.amber.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 3) {
@@ -258,6 +271,19 @@ struct FileWorkspaceView: View {
 
     @ViewBuilder
     private var localPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if isImportingFiles {
+                Label(Copy.copyingFiles, systemImage: "doc.badge.arrow.up")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            localFilesContent
+        }
+    }
+
+    @ViewBuilder
+    private var localFilesContent: some View {
         if localFiles.loadFailed {
             ContentUnavailableView {
                 Label(Copy.text("Nie można odczytać plików", "Couldn’t read files"), systemImage: "exclamationmark.triangle")
@@ -273,38 +299,44 @@ struct FileWorkspaceView: View {
             } actions: {
                 Button(Copy.addFiles, systemImage: "plus") { showingFileImporter = true }
                     .buttonStyle(.bordered)
+                    .disabled(isImportingFiles)
             }
             .padding(.vertical, 14)
         } else {
             VStack(spacing: 0) {
                 ForEach(localFiles.files) { file in
-                    Button {
-                        previewURL = localFiles.fileURL(for: file)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: file.symbol)
-                                .font(.title3)
-                                .foregroundStyle(FiuuuStyle.ink)
-                                .frame(width: 38, height: 42)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(file.name)
-                                    .font(.body.weight(.medium))
-                                    .lineLimit(1)
-                                Text(file.byteCount.formatted(.byteCount(style: .file)))
-                                    .font(.caption)
+                    HStack(spacing: 12) {
+                        Button {
+                            previewURL = localFiles.fileURL(for: file)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: file.symbol)
+                                    .font(.title3)
                                     .foregroundStyle(.secondary)
+                                    .frame(width: 38, height: 42)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(file.name)
+                                        .font(.body.weight(.medium))
+                                        .lineLimit(1)
+                                    Text(file.byteCount.formatted(.byteCount(style: .file)))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 2)
                             }
-                            Spacer(minLength: 2)
-                            ShareLink(item: localFiles.fileURL(for: file)) {
-                                Image(systemName: "square.and.arrow.up")
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 44, height: 44)
-                            }
-                            .buttonStyle(.plain)
+                            .contentShape(Rectangle())
                         }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+
+                        ShareLink(item: localFiles.fileURL(for: file)) {
+                            Image(systemName: "square.and.arrow.up")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                     .contextMenu {
                         Button(Copy.text("Podgląd", "Preview"), systemImage: "eye") {
                             previewURL = localFiles.fileURL(for: file)
@@ -328,11 +360,15 @@ struct FileWorkspaceView: View {
     private func handleImport(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
-            do {
-                try localFiles.importFiles(urls)
-            } catch {
-                errorTitle = Copy.text("Nie udało się dodać pliku", "Couldn’t add the file")
-                importError = error.localizedDescription
+            isImportingFiles = true
+            Task { @MainActor in
+                defer { isImportingFiles = false }
+                do {
+                    try await localFiles.importFiles(urls)
+                } catch {
+                    errorTitle = Copy.text("Nie udało się dodać pliku", "Couldn’t add the file")
+                    importError = error.localizedDescription
+                }
             }
         case .failure(let error):
             errorTitle = Copy.text("Nie udało się dodać pliku", "Couldn’t add the file")
@@ -341,7 +377,7 @@ struct FileWorkspaceView: View {
     }
 }
 
-struct LocalFileRecord: Codable, Hashable, Identifiable {
+struct LocalFileRecord: Codable, Hashable, Identifiable, Sendable {
     var id: UUID
     var name: String
     var storedName: String
@@ -397,8 +433,31 @@ final class LocalFileLibrary {
     }
 
     @discardableResult
-    func importFiles(_ urls: [URL]) throws -> [LocalFileRecord] {
-        try prepareDirectory()
+    func importFiles(_ urls: [URL]) async throws -> [LocalFileRecord] {
+        let directoryURL = directoryURL
+        let (newRecords, copiedURLs) = try await Task.detached(priority: .userInitiated) {
+            try Self.copyFiles(urls, into: directoryURL)
+        }.value
+
+        let updated = newRecords + files
+        do {
+            try save(updated)
+        } catch {
+            let fileManager = FileManager.default
+            for url in copiedURLs { try? fileManager.removeItem(at: url) }
+            throw error
+        }
+        files = updated
+        return newRecords
+    }
+
+    nonisolated private static func copyFiles(_ urls: [URL], into directoryURL: URL) throws -> ([LocalFileRecord], [URL]) {
+        let fileManager = FileManager()
+        try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+        try fileManager.setAttributes(
+            [.protectionKey: FileProtectionType.complete],
+            ofItemAtPath: directoryURL.path
+        )
         var newRecords: [LocalFileRecord] = []
         var copiedURLs: [URL] = []
 
@@ -427,10 +486,7 @@ final class LocalFileLibrary {
                     byteCount: Int64(values.fileSize ?? 0)
                 ))
             }
-            let updated = newRecords + files
-            try save(updated)
-            files = updated
-            return newRecords
+            return (newRecords, copiedURLs)
         } catch {
             for url in copiedURLs { try? fileManager.removeItem(at: url) }
             throw error
@@ -543,8 +599,6 @@ struct TransferListView: View {
 }
 
 struct SettingsView: View {
-    private let finishotURL = URL(string: "https://finishot.win")!
-
     var body: some View {
         NavigationStack {
             List {
@@ -555,11 +609,9 @@ struct SettingsView: View {
                         Text(Copy.finishotOfferMessage)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Link(destination: finishotURL) {
-                            Label(Copy.openFinishot, systemImage: "arrow.up.right")
-                                .font(.subheadline.weight(.semibold))
-                        }
-                        .padding(.top, 3)
+                        Label(Copy.finishotOfferPending, systemImage: "clock")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 6)
                 }

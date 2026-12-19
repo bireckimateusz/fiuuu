@@ -15,6 +15,7 @@ enum Copy {
     static var transfers: String { text("Transfery", "Transfers") }
     static var settings: String { text("Ustawienia", "Settings") }
     static var addFiles: String { text("Dodaj pliki z urządzenia", "Add files from this device") }
+    static var copyingFiles: String { text("Kopiowanie plików…", "Copying files…") }
     static var localFiles: String { text("Na tym urządzeniu", "On this device") }
     static var remoteFiles: String { text("Serwer zdalny", "Remote server") }
     static var noServerTitle: String { text("Wybierz miejsce pracy", "Choose a workspace") }
@@ -57,8 +58,8 @@ enum Copy {
     static var noTransfersMessage: String { text("Rozpoczęte wysyłanie i pobieranie będzie widoczne w tym miejscu.", "Uploads and downloads will appear here when started.") }
     static var photographersTitle: String { text("Dla fotografów sportowych", "For sports photographers") }
     static var finishotOfferTitle: String { text("Finishot Lifetime", "Finishot Lifetime") }
-    static var finishotOfferMessage: String { text("Przygotowujemy osobny checkout z rabatem $9 na pakiet Lifetime.", "A separate checkout is being prepared with $9 off the Lifetime plan.") }
-    static var openFinishot: String { text("Odwiedź finishot.win", "Visit finishot.win") }
+    static var finishotOfferMessage: String { text("Rabat $9 na pakiet Lifetime za $169 będzie dostępny po uruchomieniu osobnego checkoutu.", "The $9 discount on the $169 Lifetime plan will be available when the dedicated checkout is live.") }
+    static var finishotOfferPending: String { text("Oferta w przygotowaniu", "Offer in preparation") }
     static var privacyTitle: String { text("Prywatność i bezpieczeństwo", "Privacy and security") }
     static var noAccountService: String { text("Bez konta Fiuuu i serwera pośredniczącego.", "No Fiuuu account or relay server.") }
     static var oneTimeAppPurchase: String { text("$9 · jednorazowy zakup w App Store · bez subskrypcji", "$9 · one-time App Store purchase · no subscription") }

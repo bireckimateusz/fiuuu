@@ -15,6 +15,7 @@ Open `Fiuuu.xcodeproj` in Xcode 16 or newer and run the **Fiuuu** target on iOS/
 - The Transfers tab records running, completed, and failed operations without inventing percentage progress.
 - Finishot's $9 lifetime referral offer is shown as pending. The separate checkout is a draft PR and has not passed a test checkout.
 - Original Fiuuu mark, 1024-pixel app icon, and an interactive HTML layout preview in `Preview/index.html`.
+- Expo Workflows simulator build for this native Xcode project. The shared `Fiuuu` scheme and pinned Rust toolchain are committed; a signed device/TestFlight build still needs Apple Developer credentials.
 
 ## Still to implement
 
@@ -22,4 +23,4 @@ This project is not ready for sale yet. Secure Enclave key generation/signing, F
 
 The separate Finishot checkout is in [draft PR #1](https://github.com/bireckimateusz/finishot-web/pull/1). It remains disabled until the $9 USD one-time `FIUUU9` discount for the $169 lifetime product is verified in a test checkout and the route is deployed.
 
-`Preview/index.html` uses sample server and transfer data to show the intended layout. It is not a running client.
+`Preview/index.html` uses sample server and transfer data to show the intended layout. It is not a running client or a substitute for reviewing the native build in an iOS simulator.
