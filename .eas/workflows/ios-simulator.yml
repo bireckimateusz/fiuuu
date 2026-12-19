@@ -31,6 +31,7 @@ jobs:
             -scheme Fiuuu \
             -configuration Debug \
             -sdk iphonesimulator \
+            -arch arm64 \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .eas-simulator-build \
             CODE_SIGNING_ALLOWED=NO \
