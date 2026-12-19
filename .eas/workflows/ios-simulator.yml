@@ -31,8 +31,7 @@ jobs:
             -scheme Fiuuu \
             -configuration Debug \
             -sdk iphonesimulator \
-            -arch arm64 \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' \
             -derivedDataPath .eas-simulator-build \
             CODE_SIGNING_ALLOWED=NO \
             build
