@@ -44,6 +44,7 @@ enum Copy {
     static var deleteRemote: String { text("Usuń z serwera", "Delete from server") }
     static var deleteRemoteConfirmation: String { text("Usunąć ten element z serwera?", "Delete this item from the server?") }
     static var operationFailedTitle: String { text("Nie udało się wykonać operacji", "Operation failed") }
+    static var invalidRemoteName: String { text("Nazwa musi być pojedynczym elementem ścieżki.", "Enter a single file or folder name without a slash.") }
     static var operationSucceeded: String { text("Gotowe", "Done") }
     static var noTransfersTitle: String { text("Brak transferów", "No transfers") }
     static var noTransfersMessage: String { text("Rozpoczęte wysyłanie i pobieranie będzie widoczne w tym miejscu.", "Uploads and downloads will appear here when started.") }

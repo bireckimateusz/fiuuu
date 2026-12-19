@@ -369,6 +369,11 @@ struct RemoteBrowserView: View {
 
     private func commitNamePrompt() {
         let name = nameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\0") else {
+            showingNamePrompt = false
+            showError(Copy.invalidRemoteName)
+            return
+        }
         let directory = remotePath
         let destinationDirectory = joinedPath(directory, name)
         showingNamePrompt = false
