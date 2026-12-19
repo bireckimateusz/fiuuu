@@ -43,6 +43,15 @@
             ReferencedContainer = "container:Fiuuu.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "F10000000000000000000001"
+            BuildableName = "Fiuuu.app"
+            BlueprintName = "Fiuuu"
+            ReferencedContainer = "container:Fiuuu.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
