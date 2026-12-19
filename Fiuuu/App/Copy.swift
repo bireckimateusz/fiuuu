@@ -45,6 +45,13 @@ enum Copy {
     static var deleteRemoteConfirmation: String { text("Usunąć ten element z serwera?", "Delete this item from the server?") }
     static var operationFailedTitle: String { text("Nie udało się wykonać operacji", "Operation failed") }
     static var invalidRemoteName: String { text("Nazwa musi być pojedynczym elementem ścieżki.", "Enter a single file or folder name without a slash.") }
+    static var authenticationPassword: String { text("Hasło", "Password") }
+    static var authenticationPrivateKey: String { text("Klucz prywatny SSH", "SSH private key") }
+    static var importPrivateKey: String { text("Wybierz klucz prywatny", "Choose a private key") }
+    static var privateKeyPassphrase: String { text("Hasło do klucza (opcjonalne)", "Key passphrase (optional)") }
+    static var privateKeyImported: String { text("Klucz jest wybrany. Po zapisaniu konta trafi do pęku kluczy.", "Key selected. It will be stored in Keychain when you save this account.") }
+    static var privateKeyWarning: String { text("Zaimportowany klucz jest chroniony przez pęk kluczy, ale nie przez Secure Enclave.", "An imported key is protected by Keychain, not by the Secure Enclave.") }
+    static var invalidPrivateKeyFile: String { text("Wybierz plik klucza SSH w formacie tekstowym do 1 MB.", "Choose an SSH private key text file up to 1 MB.") }
     static var operationSucceeded: String { text("Gotowe", "Done") }
     static var noTransfersTitle: String { text("Brak transferów", "No transfers") }
     static var noTransfersMessage: String { text("Rozpoczęte wysyłanie i pobieranie będzie widoczne w tym miejscu.", "Uploads and downloads will appear here when started.") }
@@ -73,8 +80,8 @@ enum Copy {
     static var cancel: String { text("Anuluj", "Cancel") }
     static var delete: String { text("Usuń konto", "Delete account") }
     static var deleteConfirmation: String { text("Usunąć konto?", "Delete account?") }
-    static var deleteMessage: String { text("Zapisane hasło również zostanie usunięte z pęku kluczy.", "The saved password will also be removed from Keychain.") }
-    static var secureStorage: String { text("Hasła są przechowywane wyłącznie w pęku kluczy.", "Passwords are stored only in Keychain.") }
+    static var deleteMessage: String { text("Zapisane dane logowania również zostaną usunięte z pęku kluczy.", "Saved credentials will also be removed from Keychain.") }
+    static var secureStorage: String { text("Hasła, klucze i passphrase są przechowywane w pęku kluczy.", "Passwords, keys, and passphrases are stored in Keychain.") }
     static var serverDetails: String { text("Szczegóły serwera", "Server details") }
     static var secureConnection: String { text("Szyfrowane połączenie", "Encrypted connection") }
     static var protocolEncrypted: String { text("SFTP i FTPS wymagają szyfrowanej transmisji podczas połączenia.", "SFTP and FTPS require encrypted transport when connected.") }
@@ -89,8 +96,8 @@ enum Copy {
     static var nameExample: String { text("np. Mój hosting", "e.g. My hosting") }
     static var folderExample: String { text("/public_html", "/public_html") }
     static var validationTitle: String { text("Uzupełnij dane połączenia", "Complete the connection details") }
-    static var validationMessage: String { text("Podaj nazwę, host, prawidłowy port, użytkownika i hasło.", "Enter a name, host, valid port, username, and password.") }
-    static var keychainErrorTitle: String { text("Nie udało się bezpiecznie zapisać hasła", "Couldn’t securely save the password") }
+    static var validationMessage: String { text("Podaj nazwę, host, prawidłowy port, użytkownika i dane logowania.", "Enter a name, host, valid port, username, and a credential.") }
+    static var keychainErrorTitle: String { text("Nie udało się bezpiecznie zapisać danych logowania", "Couldn’t securely save the credential") }
     static var genericError: String { text("Spróbuj ponownie.", "Please try again.") }
     static var account: String { text("Konto", "Account") }
     static var address: String { text("Adres", "Address") }

@@ -639,6 +639,64 @@ public func FfiConverterTypeRemoteEntry_lower(_ value: RemoteEntry) -> RustBuffe
 }
 
 
+public struct SftpAuth: Equatable, Hashable {
+    public var method: SftpAuthMethod
+    public var secret: String
+    public var passphrase: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(method: SftpAuthMethod, secret: String, passphrase: String?) {
+        self.method = method
+        self.secret = secret
+        self.passphrase = passphrase
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SftpAuth: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSftpAuth: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SftpAuth {
+        return
+            try SftpAuth(
+                method: FfiConverterTypeSftpAuthMethod.read(from: &buf), 
+                secret: FfiConverterString.read(from: &buf), 
+                passphrase: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SftpAuth, into buf: inout [UInt8]) {
+        FfiConverterTypeSftpAuthMethod.write(value.method, into: &buf)
+        FfiConverterString.write(value.secret, into: &buf)
+        FfiConverterOptionString.write(value.passphrase, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpAuth_lift(_ buf: RustBuffer) throws -> SftpAuth {
+    return try FfiConverterTypeSftpAuth.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpAuth_lower(_ value: SftpAuth) -> RustBuffer {
+    return FfiConverterTypeSftpAuth.lower(value)
+}
+
+
 public 
 enum FiuuuError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
 
@@ -741,6 +799,72 @@ public func FfiConverterTypeFiuuuError_lower(_ value: FiuuuError) -> RustBuffer 
     return FfiConverterTypeFiuuuError.lower(value)
 }
 
+
+
+public enum SftpAuthMethod: Equatable, Hashable {
+    
+    case password
+    case privateKey
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SftpAuthMethod: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSftpAuthMethod: FfiConverterRustBuffer {
+    typealias SwiftType = SftpAuthMethod
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SftpAuthMethod {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .password
+        
+        case 2: return .privateKey
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SftpAuthMethod, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .password:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .privateKey:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpAuthMethod_lift(_ buf: RustBuffer) throws -> SftpAuthMethod {
+    return try FfiConverterTypeSftpAuthMethod.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSftpAuthMethod_lower(_ value: SftpAuthMethod) -> RustBuffer {
+    return FfiConverterTypeSftpAuthMethod.lower(value)
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -760,6 +884,30 @@ fileprivate struct FfiConverterOptionUInt64: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterUInt64.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
+    typealias SwiftType = String?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterString.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -789,51 +937,51 @@ fileprivate struct FfiConverterSequenceTypeRemoteEntry: FfiConverterRustBuffer {
         return seq
     }
 }
-public func createSftpDirectory(host: String, port: UInt16, username: String, password: String, remotePath: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
+public func createSftpDirectory(host: String, port: UInt16, username: String, auth: SftpAuth, remotePath: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_create_sftp_directory(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(remotePath),
         FfiConverterString.lower(pinnedHostKey),uniffiCallStatus
     )
 }
 }
-public func deleteSftpItem(host: String, port: UInt16, username: String, password: String, remotePath: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
+public func deleteSftpItem(host: String, port: UInt16, username: String, auth: SftpAuth, remotePath: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_delete_sftp_item(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(remotePath),
         FfiConverterString.lower(pinnedHostKey),uniffiCallStatus
     )
 }
 }
-public func downloadSftpFile(host: String, port: UInt16, username: String, password: String, remotePath: String, localDestination: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
+public func downloadSftpFile(host: String, port: UInt16, username: String, auth: SftpAuth, remotePath: String, localDestination: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_download_sftp_file(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(remotePath),
         FfiConverterString.lower(localDestination),
         FfiConverterString.lower(pinnedHostKey),uniffiCallStatus
     )
 }
 }
-public func listSftp(host: String, port: UInt16, username: String, password: String, remotePath: String, pinnedHostKey: String)throws  -> [RemoteEntry]  {
+public func listSftp(host: String, port: UInt16, username: String, auth: SftpAuth, remotePath: String, pinnedHostKey: String)throws  -> [RemoteEntry]  {
     return try  FfiConverterSequenceTypeRemoteEntry.lift(try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_list_sftp(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(remotePath),
         FfiConverterString.lower(pinnedHostKey),uniffiCallStatus
     )
@@ -848,26 +996,26 @@ public func probeSftpHostKey(host: String, port: UInt16)throws  -> String  {
     )
 })
 }
-public func renameSftpItem(host: String, port: UInt16, username: String, password: String, remotePath: String, destinationName: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
+public func renameSftpItem(host: String, port: UInt16, username: String, auth: SftpAuth, remotePath: String, destinationName: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_rename_sftp_item(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(remotePath),
         FfiConverterString.lower(destinationName),
         FfiConverterString.lower(pinnedHostKey),uniffiCallStatus
     )
 }
 }
-public func uploadSftpFile(host: String, port: UInt16, username: String, password: String, localPath: String, remoteDirectory: String, remoteName: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
+public func uploadSftpFile(host: String, port: UInt16, username: String, auth: SftpAuth, localPath: String, remoteDirectory: String, remoteName: String, pinnedHostKey: String)throws   {try rustCallWithError(FfiConverterTypeFiuuuError_lift) {
         uniffiCallStatus in
     uniffi_fiuuu_core_fn_func_upload_sftp_file(
         FfiConverterString.lower(host),
         FfiConverterUInt16.lower(port),
         FfiConverterString.lower(username),
-        FfiConverterString.lower(password),
+        FfiConverterTypeSftpAuth_lower(auth),
         FfiConverterString.lower(localPath),
         FfiConverterString.lower(remoteDirectory),
         FfiConverterString.lower(remoteName),
@@ -891,25 +1039,25 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_create_sftp_directory() != 34838) {
+    if (uniffi_fiuuu_core_checksum_func_create_sftp_directory() != 22729) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_delete_sftp_item() != 5256) {
+    if (uniffi_fiuuu_core_checksum_func_delete_sftp_item() != 45672) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_download_sftp_file() != 47613) {
+    if (uniffi_fiuuu_core_checksum_func_download_sftp_file() != 32040) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_list_sftp() != 15610) {
+    if (uniffi_fiuuu_core_checksum_func_list_sftp() != 37915) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_fiuuu_core_checksum_func_probe_sftp_host_key() != 18892) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_rename_sftp_item() != 32431) {
+    if (uniffi_fiuuu_core_checksum_func_rename_sftp_item() != 27906) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_fiuuu_core_checksum_func_upload_sftp_file() != 10421) {
+    if (uniffi_fiuuu_core_checksum_func_upload_sftp_file() != 39641) {
         return InitializationResult.apiChecksumMismatch
     }
 

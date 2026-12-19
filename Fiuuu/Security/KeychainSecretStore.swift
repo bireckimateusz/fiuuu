@@ -6,18 +6,61 @@ enum KeychainSecretError: Error {
     case invalidData
 }
 
+enum KeychainSecretPurpose: String, CaseIterable {
+    case password
+    case privateKey = "private-key"
+    case privateKeyPassphrase = "private-key-passphrase"
+
+    func account(for profileID: UUID) -> String {
+        switch self {
+        case .password: profileID.uuidString
+        case .privateKey, .privateKeyPassphrase: "\(profileID.uuidString).\(rawValue)"
+        }
+    }
+}
+
 struct KeychainSecretStore {
     private let service = "com.mateuszbirecki.Fiuuu.server-secret"
 
     func setPassword(_ password: String, for profileID: UUID) throws {
-        let account = profileID.uuidString
+        try setSecret(password, for: profileID, purpose: .password)
+    }
+
+    func password(for profileID: UUID) throws -> String? {
+        try secret(for: profileID, purpose: .password)
+    }
+
+    func privateKey(for profileID: UUID) throws -> String? {
+        try secret(for: profileID, purpose: .privateKey)
+    }
+
+    func privateKeyPassphrase(for profileID: UUID) throws -> String? {
+        try secret(for: profileID, purpose: .privateKeyPassphrase)
+    }
+
+    func setPrivateKey(_ key: String, for profileID: UUID) throws {
+        try setSecret(key, for: profileID, purpose: .privateKey)
+    }
+
+    func setPrivateKeyPassphrase(_ passphrase: String, for profileID: UUID) throws {
+        try setSecret(passphrase, for: profileID, purpose: .privateKeyPassphrase)
+    }
+
+    func deleteSecrets(for profileID: UUID) throws {
+        for purpose in KeychainSecretPurpose.allCases {
+            try deleteSecret(for: profileID, purpose: purpose)
+        }
+    }
+
+    private func setSecret(_ secret: String, for profileID: UUID, purpose: KeychainSecretPurpose) throws {
+        let account = purpose.account(for: profileID)
         let identity: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account
         ]
         let update: [String: Any] = [
-            kSecValueData as String: Data(password.utf8),
+            kSecValueData as String: Data(secret.utf8),
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
 
@@ -32,11 +75,11 @@ struct KeychainSecretStore {
         }
     }
 
-    func password(for profileID: UUID) throws -> String? {
+    private func secret(for profileID: UUID, purpose: KeychainSecretPurpose) throws -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: profileID.uuidString,
+            kSecAttrAccount as String: purpose.account(for: profileID),
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -45,17 +88,21 @@ struct KeychainSecretStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else { throw KeychainSecretError.unexpectedStatus(status) }
-        guard let data = result as? Data, let password = String(data: data, encoding: .utf8) else {
+        guard let data = result as? Data, let secret = String(data: data, encoding: .utf8) else {
             throw KeychainSecretError.invalidData
         }
-        return password
+        return secret
     }
 
     func deletePassword(for profileID: UUID) throws {
+        try deleteSecret(for: profileID, purpose: .password)
+    }
+
+    private func deleteSecret(for profileID: UUID, purpose: KeychainSecretPurpose) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: profileID.uuidString
+            kSecAttrAccount as String: purpose.account(for: profileID)
         ]
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {

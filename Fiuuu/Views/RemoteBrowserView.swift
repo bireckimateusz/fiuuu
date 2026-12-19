@@ -323,11 +323,11 @@ struct RemoteBrowserView: View {
         let host = profile.host
         let username = profile.username
         let path = remotePath
-        let password: String
+        let auth: SftpAuth
         do {
-            password = try library.password(for: profile)
+            auth = makeSftpAuth(try library.credentials(for: profile))
         } catch {
-            showError(Copy.text("Nie ma zapisanego hasła. Edytuj konto serwera.", "No saved password. Edit this server account."))
+            showError(Copy.text("Brak zapisanych danych logowania. Usuń i dodaj konto ponownie.", "Saved credentials are missing. Remove and add this server account again."))
             return
         }
 
@@ -339,7 +339,7 @@ struct RemoteBrowserView: View {
                         host: host,
                         port: port,
                         username: username,
-                        password: password,
+                        auth: auth,
                         remotePath: path,
                         pinnedHostKey: fingerprint
                     )
@@ -384,7 +384,7 @@ struct RemoteBrowserView: View {
                     host: $0.host,
                     port: $0.port,
                     username: $0.username,
-                    password: $0.password,
+                    auth: $0.auth,
                     remotePath: destinationDirectory,
                     pinnedHostKey: $0.fingerprint
                 )
@@ -395,7 +395,7 @@ struct RemoteBrowserView: View {
                     host: $0.host,
                     port: $0.port,
                     username: $0.username,
-                    password: $0.password,
+                    auth: $0.auth,
                     remotePath: entry.path,
                     destinationName: name,
                     pinnedHostKey: $0.fingerprint
@@ -410,7 +410,7 @@ struct RemoteBrowserView: View {
                 host: $0.host,
                 port: $0.port,
                 username: $0.username,
-                password: $0.password,
+                auth: $0.auth,
                 remotePath: entry.path,
                 pinnedHostKey: $0.fingerprint
             )
@@ -426,7 +426,7 @@ struct RemoteBrowserView: View {
                     host: $0.host,
                     port: $0.port,
                     username: $0.username,
-                    password: $0.password,
+                    auth: $0.auth,
                     remotePath: entry.path,
                     localDestination: destination.path,
                     pinnedHostKey: $0.fingerprint
@@ -461,7 +461,7 @@ struct RemoteBrowserView: View {
                 for record in records {
                     let transferID = transfers.begin(fileName: record.name, direction: .upload)
                     do {
-                        let password = try library.password(for: profile)
+                        let auth = makeSftpAuth(try library.credentials(for: profile))
                         let host = profile.host
                         guard let port = UInt16(exactly: profile.port), let fingerprint = trustedHostKey else {
                             throw ServerLibraryError.profileUnavailable
@@ -475,7 +475,7 @@ struct RemoteBrowserView: View {
                                 host: host,
                                 port: port,
                                 username: username,
-                                password: password,
+                                auth: auth,
                                 localPath: source,
                                 remoteDirectory: directory,
                                 remoteName: name,
@@ -513,12 +513,12 @@ struct RemoteBrowserView: View {
                 host: profile.host,
                 port: port,
                 username: profile.username,
-                password: try library.password(for: profile),
+                auth: makeSftpAuth(try library.credentials(for: profile)),
                 fingerprint: fingerprint
             )
         } catch {
-            if let transferID { transfers.fail(transferID, message: Copy.text("Brak zapisanego hasła.", "No saved password.")) }
-            showError(Copy.text("Nie ma zapisanego hasła.", "No saved password."))
+            if let transferID { transfers.fail(transferID, message: Copy.text("Brak zapisanych danych logowania.", "Saved credentials are missing.")) }
+            showError(Copy.text("Brak zapisanych danych logowania.", "Saved credentials are missing."))
             return
         }
         isLoading = true
@@ -545,7 +545,7 @@ struct RemoteBrowserView: View {
         case FiuuuError.HostKeyChanged(let expected, let presented):
             activeAlert = RemoteBrowserAlert(kind: .changedKey(expected: expected, presented: presented))
         case FiuuuError.AuthenticationRejected:
-            showError(Copy.text("Logowanie odrzucone. Sprawdź login i hasło.", "The server rejected the login. Check the user name and password."))
+            showError(Copy.text("Logowanie odrzucone. Sprawdź login i dane logowania.", "The server rejected the login. Check the user name and credential."))
         case FiuuuError.OperationFailed(let message):
             showError(message)
         default:
@@ -561,6 +561,14 @@ struct RemoteBrowserView: View {
         "\(directory.hasSuffix("/") ? String(directory.dropLast()) : directory)/\(name)"
     }
 
+    private func makeSftpAuth(_ credentials: ServerCredentials) -> SftpAuth {
+        SftpAuth(
+            method: credentials.method == .password ? .password : .privateKey,
+            secret: credentials.secret,
+            passphrase: credentials.passphrase
+        )
+    }
+
     private func byteCount(_ size: UInt64?) -> String {
         guard let size else { return Copy.text("Rozmiar niedostępny", "Size unavailable") }
         return Int64(clamping: size).formatted(.byteCount(style: .file))
@@ -571,6 +579,6 @@ private struct RemoteOperationCredentials: Sendable {
     let host: String
     let port: UInt16
     let username: String
-    let password: String
+    let auth: SftpAuth
     let fingerprint: String
 }

@@ -4,12 +4,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use russh::client;
-use russh::keys::{Algorithm, HashAlg, PublicKeyOrCertificate};
+use russh::keys::{Algorithm, HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{FileType, OpenFlags};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-use crate::RemoteEntry;
+use crate::{RemoteEntry, SftpAuthMethod};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -23,6 +23,8 @@ pub enum Error {
     Network(String),
     #[error("Authentication was rejected. Check the user name and password.")]
     Authentication,
+    #[error("The private key could not be read, uses an unsupported algorithm, or has an invalid passphrase.")]
+    InvalidPrivateKey,
     #[error("This server has not been approved yet. Fingerprint: {presented}")]
     UnknownHostKey { presented: String },
     #[error("The server identity changed. Expected {expected}; received {presented}.")]
@@ -148,16 +150,54 @@ async fn handshake(host: &str, port: u16, expected: Option<&str>, allow_new: boo
     }
 }
 
-async fn connect(host: &str, port: u16, username: &str, password: &str, pinned: &str) -> Result<Connection, Error> {
+async fn connect(
+    host: &str,
+    port: u16,
+    username: &str,
+    auth_method: SftpAuthMethod,
+    secret: &str,
+    passphrase: Option<&str>,
+    pinned: &str,
+) -> Result<Connection, Error> {
     if username.trim().is_empty() || pinned.trim().is_empty() {
         return Err(Error::InvalidInput);
     }
     let (mut handle, _) = handshake(host, port, Some(pinned), false).await?;
-    let authenticated = tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.authenticate_password(username.to_owned(), password))
-        .await
-        .map_err(|_| Error::Network("SSH authentication timed out".into()))?
-        .map_err(|error| Error::Network(format!("SSH authentication failed: {error}")))?
-        .success();
+    if secret.len() > 1_048_576 {
+        return Err(Error::InvalidInput);
+    }
+    let authenticated = match auth_method {
+        SftpAuthMethod::Password => tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.authenticate_password(username.to_owned(), secret))
+            .await
+            .map_err(|_| Error::Network("SSH authentication timed out".into()))?
+            .map_err(|error| Error::Network(format!("SSH authentication failed: {error}")))?
+            .success(),
+        SftpAuthMethod::PrivateKey => {
+            let key = russh::keys::decode_secret_key(secret, passphrase).map_err(|_| Error::InvalidPrivateKey)?;
+            let hash_alg = if key.algorithm().is_rsa() {
+                if key.key_data().rsa().is_none_or(|rsa| rsa.key_size() < 3072) {
+                    return Err(Error::InvalidPrivateKey);
+                }
+                match tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.best_supported_rsa_hash()).await {
+                    Ok(Ok(Some(Some(hash)))) => Some(hash),
+                    Ok(Ok(None)) => Some(HashAlg::Sha512),
+                    Ok(Ok(Some(None))) => return Err(Error::InvalidPrivateKey),
+                    Ok(Err(error)) => return Err(Error::Network(format!("Could not negotiate an RSA signature: {error}"))),
+                    Err(_) => return Err(Error::Network("RSA signature negotiation timed out".into())),
+                }
+            } else if key.algorithm() == Algorithm::Ed25519 {
+                None
+            } else {
+                return Err(Error::InvalidPrivateKey);
+            };
+            let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg);
+            tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.authenticate_publickey(username.to_owned(), key))
+                .await
+                .map_err(|_| Error::Network("SSH authentication timed out".into()))?
+                .map_err(|error| Error::Network(format!("SSH authentication failed: {error}")))?
+                .success()
+        }
+    };
     if !authenticated {
         return Err(Error::Authentication);
     }
@@ -224,8 +264,8 @@ fn remote_parent(path: &str) -> Result<(&str, &str), Error> {
     Ok((parent, name))
 }
 
-pub async fn list(host: &str, port: u16, username: &str, password: &str, path: &str, pinned: &str) -> Result<Vec<RemoteEntry>, Error> {
-    let connection = connect(host, port, username, password, pinned).await?;
+pub async fn list(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<Vec<RemoteEntry>, Error> {
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let target = remote_path(&connection.home, path)?;
     let result = async {
         let mut directory = connection.sftp.read_dir(target.clone()).await.map_err(|error| Error::Server(error.to_string()))?;
@@ -252,8 +292,8 @@ pub async fn list(host: &str, port: u16, username: &str, password: &str, path: &
     result
 }
 
-pub async fn create_directory(host: &str, port: u16, username: &str, password: &str, path: &str, pinned: &str) -> Result<(), Error> {
-    let connection = connect(host, port, username, password, pinned).await?;
+pub async fn create_directory(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<(), Error> {
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let target = remote_path(&connection.home, path)?;
     remote_parent(&target)?;
     let result = connection.sftp.create_dir(target).await.map_err(|error| Error::Server(error.to_string()));
@@ -261,9 +301,9 @@ pub async fn create_directory(host: &str, port: u16, username: &str, password: &
     result
 }
 
-pub async fn rename(host: &str, port: u16, username: &str, password: &str, path: &str, new_name: &str, pinned: &str) -> Result<(), Error> {
+pub async fn rename(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, new_name: &str, pinned: &str) -> Result<(), Error> {
     safe_name(new_name)?;
-    let connection = connect(host, port, username, password, pinned).await?;
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let source = remote_path(&connection.home, path)?;
     let (parent, _) = remote_parent(&source)?;
     let destination = if parent.is_empty() { format!("/{new_name}") } else { format!("{parent}/{new_name}") };
@@ -272,8 +312,8 @@ pub async fn rename(host: &str, port: u16, username: &str, password: &str, path:
     result
 }
 
-pub async fn delete(host: &str, port: u16, username: &str, password: &str, path: &str, pinned: &str) -> Result<(), Error> {
-    let connection = connect(host, port, username, password, pinned).await?;
+pub async fn delete(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<(), Error> {
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let target = remote_path(&connection.home, path)?;
     let result = async {
         let metadata = connection.sftp.symlink_metadata(target.clone()).await.map_err(|error| Error::Server(error.to_string()))?;
@@ -292,7 +332,9 @@ pub async fn upload(
     host: &str,
     port: u16,
     username: &str,
-    password: &str,
+    method: SftpAuthMethod,
+    secret: &str,
+    passphrase: Option<&str>,
     local_path: &str,
     remote_directory: &str,
     remote_name: &str,
@@ -304,7 +346,7 @@ pub async fn upload(
     if !metadata.is_file() {
         return Err(Error::InvalidInput);
     }
-    let connection = connect(host, port, username, password, pinned).await?;
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let directory = remote_path(&connection.home, remote_directory)?;
     let target = format!("{}/{}", directory.trim_end_matches('/'), remote_name);
     let token = random_token()?;
@@ -360,7 +402,9 @@ pub async fn download(
     host: &str,
     port: u16,
     username: &str,
-    password: &str,
+    method: SftpAuthMethod,
+    secret: &str,
+    passphrase: Option<&str>,
     remote_file_path: &str,
     local_destination: &str,
     pinned: &str,
@@ -371,7 +415,7 @@ pub async fn download(
     }
     let parent = destination.parent().ok_or(Error::InvalidInput)?;
     let temporary = parent.join(format!(".fiuuu-{}-partial", random_token()?));
-    let connection = connect(host, port, username, password, pinned).await?;
+    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
     let source = remote_path(&connection.home, remote_file_path)?;
     let result = async {
         let metadata = connection.sftp.symlink_metadata(source.clone()).await.map_err(|error| Error::Server(error.to_string()))?;

@@ -18,6 +18,19 @@ pub enum FiuuuError {
     OperationFailed { message: String },
 }
 
+#[derive(Debug, Clone, Copy, uniffi::Enum)]
+pub enum SftpAuthMethod {
+    Password,
+    PrivateKey,
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct SftpAuth {
+    pub method: SftpAuthMethod,
+    pub secret: String,
+    pub passphrase: Option<String>,
+}
+
 impl From<sftp::Error> for FiuuuError {
     fn from(error: sftp::Error) -> Self {
         match error {
@@ -56,6 +69,11 @@ fn runtime() -> Result<&'static tokio::runtime::Runtime, FiuuuError> {
     }
 }
 
+fn protect_auth(auth: SftpAuth) -> (SftpAuthMethod, Zeroizing<String>, Option<Zeroizing<String>>) {
+    let SftpAuth { method, secret, passphrase } = auth;
+    (method, Zeroizing::new(secret), passphrase.map(Zeroizing::new))
+}
+
 #[uniffi::export]
 pub fn probe_sftp_host_key(host: String, port: u16) -> Result<String, FiuuuError> {
     runtime()?.block_on(sftp::probe_host_key(&host, port)).map_err(Into::into)
@@ -66,13 +84,13 @@ pub fn list_sftp(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     remote_path: String,
     pinned_host_key: String,
 ) -> Result<Vec<RemoteEntry>, FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
-        .block_on(sftp::list(&host, port, &username, &password, &remote_path, &pinned_host_key))
+        .block_on(sftp::list(&host, port, &username, method, secret.as_str(), passphrase.as_deref().map(String::as_str), &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
 
@@ -81,13 +99,13 @@ pub fn create_sftp_directory(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     remote_path: String,
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
-        .block_on(sftp::create_directory(&host, port, &username, &password, &remote_path, &pinned_host_key))
+        .block_on(sftp::create_directory(&host, port, &username, method, secret.as_str(), passphrase.as_deref().map(String::as_str), &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
 
@@ -96,14 +114,14 @@ pub fn rename_sftp_item(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     remote_path: String,
     destination_name: String,
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
-        .block_on(sftp::rename(&host, port, &username, &password, &remote_path, &destination_name, &pinned_host_key))
+        .block_on(sftp::rename(&host, port, &username, method, secret.as_str(), passphrase.as_deref().map(String::as_str), &remote_path, &destination_name, &pinned_host_key))
         .map_err(Into::into)
 }
 
@@ -112,13 +130,13 @@ pub fn delete_sftp_item(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     remote_path: String,
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
-        .block_on(sftp::delete(&host, port, &username, &password, &remote_path, &pinned_host_key))
+        .block_on(sftp::delete(&host, port, &username, method, secret.as_str(), passphrase.as_deref().map(String::as_str), &remote_path, &pinned_host_key))
         .map_err(Into::into)
 }
 
@@ -127,19 +145,21 @@ pub fn upload_sftp_file(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     local_path: String,
     remote_directory: String,
     remote_name: String,
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
         .block_on(sftp::upload(
             &host,
             port,
             &username,
-            &password,
+            method,
+            secret.as_str(),
+            passphrase.as_deref().map(String::as_str),
             &local_path,
             &remote_directory,
             &remote_name,
@@ -153,18 +173,20 @@ pub fn download_sftp_file(
     host: String,
     port: u16,
     username: String,
-    password: String,
+    auth: SftpAuth,
     remote_path: String,
     local_destination: String,
     pinned_host_key: String,
 ) -> Result<(), FiuuuError> {
-    let password = Zeroizing::new(password);
+    let (method, secret, passphrase) = protect_auth(auth);
     runtime()?
         .block_on(sftp::download(
             &host,
             port,
             &username,
-            &password,
+            method,
+            secret.as_str(),
+            passphrase.as_deref().map(String::as_str),
             &remote_path,
             &local_destination,
             &pinned_host_key,

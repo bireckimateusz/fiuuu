@@ -245,22 +245,22 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureRes
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_CREATE_SFTP_DIRECTORY
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_CREATE_SFTP_DIRECTORY
-void uniffi_fiuuu_core_fn_func_create_sftp_directory(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+void uniffi_fiuuu_core_fn_func_create_sftp_directory(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DELETE_SFTP_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DELETE_SFTP_ITEM
-void uniffi_fiuuu_core_fn_func_delete_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+void uniffi_fiuuu_core_fn_func_delete_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DOWNLOAD_SFTP_FILE
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DOWNLOAD_SFTP_FILE
-void uniffi_fiuuu_core_fn_func_download_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer remote_path, RustBuffer local_destination, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+void uniffi_fiuuu_core_fn_func_download_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer local_destination, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_LIST_SFTP
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_LIST_SFTP
-RustBuffer uniffi_fiuuu_core_fn_func_list_sftp(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_fiuuu_core_fn_func_list_sftp(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_PROBE_SFTP_HOST_KEY
@@ -270,12 +270,12 @@ RustBuffer uniffi_fiuuu_core_fn_func_probe_sftp_host_key(RustBuffer host, uint16
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_RENAME_SFTP_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_RENAME_SFTP_ITEM
-void uniffi_fiuuu_core_fn_func_rename_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer remote_path, RustBuffer destination_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+void uniffi_fiuuu_core_fn_func_rename_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer destination_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_UPLOAD_SFTP_FILE
 #define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_UPLOAD_SFTP_FILE
-void uniffi_fiuuu_core_fn_func_upload_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer password, RustBuffer local_path, RustBuffer remote_directory, RustBuffer remote_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+void uniffi_fiuuu_core_fn_func_upload_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer local_path, RustBuffer remote_directory, RustBuffer remote_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_FIUUU_CORE_RUSTBUFFER_ALLOC
@@ -586,3 +586,4 @@ uint32_t ffi_fiuuu_core_uniffi_contract_version(void
     
 );
 #endif
+
