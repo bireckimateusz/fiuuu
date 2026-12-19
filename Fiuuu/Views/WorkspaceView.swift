@@ -2,12 +2,18 @@ import Foundation
 import Observation
 import QuickLook
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 enum FiuuuStyle {
     static let amber = Color(red: 0.961, green: 0.722, blue: 0.239)
     static let ink = Color(red: 0.122, green: 0.122, blue: 0.122)
-    static let control = Color(red: 0.36, green: 0.24, blue: 0.03)
+    static let control = Color(uiColor: UIColor { traits in
+        if traits.userInterfaceStyle == .dark {
+            return UIColor(red: 0.961, green: 0.722, blue: 0.239, alpha: 1)
+        }
+        return UIColor(red: 0.36, green: 0.24, blue: 0.03, alpha: 1)
+    })
 }
 
 struct FiuuuPrimaryButtonStyle: ButtonStyle {
@@ -15,7 +21,7 @@ struct FiuuuPrimaryButtonStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(FiuuuStyle.ink)
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .frame(minWidth: 44, minHeight: 44)
             .background(
                 FiuuuStyle.amber.opacity(configuration.isPressed ? 0.72 : 1),
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
