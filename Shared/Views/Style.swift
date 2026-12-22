@@ -1,0 +1,71 @@
+import SwiftUI
+
+extension Color {
+    /// The brand colour. Put ink on it, never white, and never use it for text on a light background.
+    static let amber = Color(red: 0.961, green: 0.722, blue: 0.239)
+    static let ink = Color(red: 0.122, green: 0.122, blue: 0.122)
+}
+
+/// The one main action on a screen.
+struct MainActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    #if os(macOS)
+    private let height = 28.0, padding = 14.0, radius = 7.0
+    #else
+    private let height = 44.0, padding = 20.0, radius = 12.0
+    #endif
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, padding)
+            .frame(minHeight: height)
+            .background(Color.amber.opacity(configuration.isPressed ? 0.75 : isEnabled ? 1 : 0.4), in: .rect(cornerRadius: radius))
+            .contentShape(.rect)
+    }
+}
+
+extension ButtonStyle where Self == MainActionStyle {
+    static var mainAction: MainActionStyle { MainActionStyle() }
+}
+
+extension View {
+    /// Grouped forms on the Mac push footers to the right edge.
+    func footer() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading).foregroundStyle(.secondary)
+    }
+}
+
+extension RemoteEntry {
+    var symbol: String { isDirectory ? "folder.fill" : fileSymbol(name) }
+}
+
+func fileSymbol(_ name: String) -> String {
+    switch (name as NSString).pathExtension.lowercased() {
+    case "jpg", "jpeg", "png", "heic", "gif", "webp", "tif", "tiff", "raw", "cr3", "nef", "arw", "dng", "svg": "photo"
+    case "mp4", "mov", "mkv", "avi", "m4v": "film"
+    case "mp3", "wav", "aac", "m4a", "flac": "waveform"
+    case "zip", "gz", "tar", "tgz", "7z", "rar", "bz2", "xz": "doc.zipper"
+    case "html", "htm", "css", "js", "ts", "php", "json", "xml", "yml", "yaml", "sh", "py", "rb", "sql", "conf", "ini", "env": "chevron.left.forwardslash.chevron.right"
+    case "txt", "md", "log", "csv", "pdf", "rtf", "doc", "docx": "doc.text"
+    default: "doc"
+    }
+}
+
+/// How the connection is protected, always written out and never shown by colour alone.
+struct TrustLabel: View {
+    let profile: ServerProfile
+
+    var body: some View {
+        if profile.protocolType.isEncrypted {
+            Label(profile.protocolType == .sftp
+                ? tr("SFTP, klucz serwera sprawdzony", "SFTP, server key verified")
+                : tr("FTPS, certyfikat sprawdzony", "FTPS, certificate verified"), systemImage: "lock.fill")
+                .foregroundStyle(.secondary)
+        } else {
+            Label(tr("FTP bez szyfrowania", "FTP, not encrypted"), systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+        }
+    }
+}

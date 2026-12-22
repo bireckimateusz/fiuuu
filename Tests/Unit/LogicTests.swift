@@ -1,0 +1,94 @@
+import XCTest
+@testable import Fiuuu
+
+@MainActor
+final class LogicTests: XCTestCase {
+    private func library(_ secrets: SecretStore = MemoryStore()) -> ServerLibrary { ServerLibrary(file: nil, secrets: secrets) }
+
+    func testChangedAddressNeverGetsTheOldPassword() throws {
+        let library = library()
+        var profile = ServerProfile(name: "A", host: "good.example.com", username: "anna")
+        try library.save(profile, secrets: NewSecrets(password: "secret"))
+        XCTAssertNoThrow(try library.credential(for: profile))
+        profile.host = "evil.example.com"
+        XCTAssertThrowsError(try library.credential(for: profile))
+        XCTAssertFalse(library.hasSecret(.password, for: profile))
+    }
+
+    func testRemovingAServerRemovesItsSecrets() throws {
+        let secrets = MemoryStore()
+        let library = library(secrets)
+        let profile = ServerProfile(host: "a.example.com", username: "anna")
+        try library.save(profile, secrets: NewSecrets(password: "secret"))
+        try library.remove(profile)
+        XCTAssertNil(try secrets.read(.password, for: profile.id))
+        XCTAssertTrue(library.profiles.isEmpty)
+    }
+
+    func testPlainFTPNeedsConsent() async throws {
+        let library = library()
+        let profile = ServerProfile(host: "127.0.0.1", port: 1, username: "anna", protocolType: .ftp)
+        try library.save(profile, secrets: NewSecrets(password: "secret"))
+        do {
+            _ = try await library.connect(to: profile)
+            XCTFail("connected without consent")
+        } catch {
+            XCTAssertEqual(error as? AppError, .plainFTPNotAllowed)
+        }
+    }
+
+    func testFileZillaImport() throws {
+        let xml = """
+        <?xml version="1.0"?><FileZilla3><Servers><Folder>Klienci
+        <Server><Host>ftp.example.com</Host><Port>21</Port><Protocol>0</Protocol><User>jan</User><Pass encoding="base64">emHFvMOzxYLEhw==</Pass><Name>Strona</Name><RemoteDir>1 0 3 var 3 www</RemoteDir></Server>
+        <Server><Host>ssh.example.com</Host><Port>2200</Port><Protocol>1</Protocol><User>ola</User><Pass encoding="crypt" pubkey="x">abc</Pass><Name>SSH</Name></Server>
+        <Server><Host>s3.example.com</Host><Port>443</Port><Protocol>7</Protocol><User>x</User></Server>
+        </Folder></Servers></FileZilla3>
+        """
+        let servers = try FileZillaImport.read(Data(xml.utf8))
+        XCTAssertEqual(servers.count, 2)
+        XCTAssertEqual(servers[0].profile.protocolType, .ftpsExplicit)
+        XCTAssertEqual(servers[0].password, "zażółć")
+        XCTAssertEqual(servers[0].profile.startFolder, "/var/www")
+        XCTAssertEqual(servers[1].profile.port, 2200)
+        XCTAssertNil(servers[1].password)
+        XCTAssertThrowsError(try FileZillaImport.read(Data("<html/>".utf8)))
+    }
+
+    func testKeepingBothFilesPicksFreeNames() {
+        let server = ServerProfile(host: "a", username: "b")
+        let item = { (name: String, taken: Bool) in
+            TransferPlan.Item(remotePath: "/x/\(name)", local: URL(filePath: "/tmp/\(name)"), size: 1, modifiedAt: 1, isTaken: taken)
+        }
+        let plan = TransferPlan(server: server, direction: .upload, items: [item("a.jpg", true), item("a 2.jpg", false)])
+        XCTAssertEqual(plan.transfers(.keepBoth).map(\.remotePath), ["/x/a 3.jpg", "/x/a 2.jpg"])
+        XCTAssertEqual(plan.transfers(.skip).map(\.remotePath), ["/x/a 2.jpg"])
+        XCTAssertEqual(plan.transfers(.replace).map(\.replacesExisting), [true, false])
+    }
+
+    func testNewerDeviceWinsAndDeletionsStay() {
+        var old = SavedServers(), new = SavedServers()
+        var profile = ServerProfile(name: "Stara", host: "a", username: "b")
+        profile.updatedAt = Date(timeIntervalSince1970: 1)
+        old.profiles = [profile]
+        profile.name = "Nowa"
+        profile.updatedAt = Date(timeIntervalSince1970: 2)
+        new.profiles = [profile]
+        XCTAssertEqual(old.merged(with: new).profiles.first?.name, "Nowa")
+        XCTAssertEqual(new.merged(with: old).profiles.first?.name, "Nowa")
+    }
+
+    func testPermissionsAreReadable() {
+        let entry = RemoteEntry(name: "a", path: "/a", isDirectory: false, isSymlink: false, size: 0, modifiedAt: nil, permissions: 0o754)
+        XCTAssertEqual(entry.permissionText, "rwxr-xr--")
+    }
+
+    func testKeychainKeepsSecretsOnThisDevice() throws {
+        let store = KeychainStore()
+        let id = UUID()
+        try store.write(Data("x".utf8), .password, for: id, synced: false)
+        XCTAssertEqual(try store.read(.password, for: id), Data("x".utf8))
+        try store.write(nil, .password, for: id, synced: false)
+        XCTAssertNil(try store.read(.password, for: id))
+    }
+}

@@ -1,0 +1,176 @@
+import Observation
+import SwiftUI
+
+/// The state of one window: a folder on this Mac on the left, a server on the right.
+@MainActor
+@Observable
+final class WindowModel {
+    let app: AppModel
+    var browser: RemoteBrowser?
+    var remotePath = "/"
+    var remoteSelection: Set<String> = []
+    var localFolder: URL
+    var localEntries: [LocalEntry] = []
+    var localSelection: Set<URL> = []
+    var localProblem: String?
+    var plan: TransferPlan?
+    var problem: String?
+    var isPreparing = false
+
+    init(app: AppModel) {
+        self.app = app
+        localFolder = FolderAccess.shared.startFolder.standardizedFileURL
+        reloadLocal()
+    }
+
+    // MARK: Server
+
+    func open(_ profile: ServerProfile) {
+        let browser = app.browser(for: profile)
+        self.browser = browser
+        remoteSelection = []
+        Task {
+            await browser.connect()
+            if browser.isConnected { await go(to: browser.startFolder) }
+        }
+    }
+
+    /// Called when the connection becomes ready later, for example after approving the server.
+    func didConnect() {
+        guard let browser, browser.isConnected, browser.listings.isEmpty else { return }
+        Task { await go(to: browser.startFolder) }
+    }
+
+    func disconnect() {
+        browser?.disconnect()
+        browser = nil
+        remotePath = "/"
+        remoteSelection = []
+    }
+
+    func go(to path: String) async {
+        guard let browser else { return }
+        await browser.load(path)
+        if browser.listings[path] != nil {
+            remotePath = path
+            remoteSelection = []
+        } else if let problem = browser.folderProblems[path] {
+            self.problem = problem
+        }
+    }
+
+    func refresh() {
+        reloadLocal()
+        guard let browser, browser.isConnected else { return }
+        Task { await browser.load(remotePath, refresh: true) }
+    }
+
+    var remoteEntries: [RemoteEntry] { browser?.listings[remotePath] ?? [] }
+    var selectedRemote: [RemoteEntry] { remoteEntries.filter { remoteSelection.contains($0.path) } }
+
+    // MARK: This Mac
+
+    func reloadLocal() {
+        do {
+            localEntries = try LocalEntry.list(localFolder)
+            localProblem = nil
+        } catch {
+            localEntries = []
+            localProblem = error.localizedDescription
+        }
+        localSelection = localSelection.filter { url in localEntries.contains { $0.url == url } }
+    }
+
+    func goLocal(to folder: URL) {
+        localFolder = folder.standardizedFileURL
+        localSelection = []
+        reloadLocal()
+    }
+
+    // MARK: Transfers
+
+    var canUpload: Bool { browser?.isConnected == true && !localSelection.isEmpty }
+    var canDownload: Bool { browser?.isConnected == true && !remoteSelection.isEmpty }
+
+    func uploadSelection() { upload(Array(localSelection)) }
+    func downloadSelection() { download(selectedRemote) }
+
+    func upload(_ urls: [URL], to folder: String? = nil) {
+        guard let browser, browser.isConnected, !urls.isEmpty else { return }
+        let target = folder ?? remotePath
+        prepare {
+            let plan = try await browser.planUpload(urls, to: target)
+            await browser.load(target, refresh: true)
+            return plan
+        }
+    }
+
+    func download(_ entries: [RemoteEntry], to folder: URL? = nil) {
+        guard let browser, !entries.isEmpty else { return }
+        let target = folder ?? localFolder
+        prepare { try await browser.planDownload(entries, to: target) }
+    }
+
+    private func prepare(_ make: @escaping () async throws -> TransferPlan) {
+        isPreparing = true
+        Task {
+            defer { isPreparing = false }
+            do {
+                plan = app.queue.addOrAsk(try await make())
+                reloadLocal()
+            } catch {
+                problem = explain(error)
+            }
+        }
+    }
+}
+
+/// Folders the user let the app use. The sandbox forgets them at quit, so bookmarks keep them.
+@MainActor
+@Observable
+final class FolderAccess {
+    static let shared = FolderAccess()
+    private(set) var folders: [URL] = []
+    private let key = "folderBookmarks"
+
+    private init() {
+        let saved = UserDefaults.standard.array(forKey: key) as? [Data] ?? []
+        for bookmark in saved {
+            var isStale = false
+            if let url = try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, bookmarkDataIsStale: &isStale), url.startAccessingSecurityScopedResource() {
+                folders.append(url)
+            }
+        }
+    }
+
+    /// The first folder the user added, or Downloads, which needs no permission.
+    var startFolder: URL {
+        #if DEBUG
+        if let demo = UserDefaults.standard.string(forKey: "demo-folder") { return URL(filePath: demo) }
+        #endif
+        return folders.last ?? .downloadsDirectory
+    }
+
+    /// What the tree on the left starts from.
+    var roots: [URL] {
+        let all = folders + [folders.isEmpty ? startFolder : .downloadsDirectory]
+        return all.filter { url in !all.contains { $0 != url && url.path.hasPrefix($0.path + "/") } }
+    }
+
+    /// Lets the user add a folder, suggesting the home folder, which covers the whole tree.
+    func ask() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = getpwuid(getuid()).map { URL(filePath: String(cString: $0.pointee.pw_dir)) }
+        panel.prompt = tr("Dodaj folder", "Add Folder")
+        panel.message = tr("Wybierz folder, który ma być widoczny w Fiuuu. Folder domowy pokaże wszystkie Twoje pliki.", "Choose a folder to show in Fiuuu. Your home folder shows all your files.")
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        if let bookmark = try? url.bookmarkData(options: .withSecurityScope) {
+            UserDefaults.standard.set((UserDefaults.standard.array(forKey: key) as? [Data] ?? []) + [bookmark], forKey: key)
+        }
+        folders.append(url)
+        return url
+    }
+}

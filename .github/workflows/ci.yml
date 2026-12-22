@@ -1,0 +1,130 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # with pipefail
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Transfer core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: core-${{ runner.os }}-${{ hashFiles('core/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Servers written in Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q -r core/tests/servers/requirements.txt
+          echo "FIUUU_TEST_PYTHON=$RUNNER_TEMP/python/bin/python" >> "$GITHUB_ENV"
+          sudo mkdir -p /run/sshd
+      - name: Tests
+        working-directory: core
+        run: cargo test --locked
+      - name: vsftpd and ProFTPD
+        run: |
+          sudo core/tests/servers/real_ftp_servers.sh
+          cd core && cargo test --locked --test real_ftp_servers -- --ignored --test-threads 1
+      - name: Server logs
+        if: failure()
+        run: sudo tail -n 60 /var/log/fiuuu-*.log /var/log/vsftpd.log || true
+      - name: Lints
+        working-directory: core
+        run: |
+          rustup component add clippy
+          cargo clippy --locked --all-targets -- -D warnings
+      - name: Known vulnerabilities in dependencies
+        working-directory: core
+        run: |
+          cargo install --quiet --locked cargo-audit
+          cargo audit
+
+  iphone:
+    name: iPhone and iPad
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: iphone-${{ hashFiles('core/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Demo server
+        run: Tests/ci-prepare.sh
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build \
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGN_IDENTITY=- | Tests/ci-filter.sh
+      - name: Tests on an iPhone
+        run: Tests/ci-simulator.sh iPhone light
+      - name: Screens on an iPad in dark mode
+        if: ${{ !cancelled() }}
+        run: Tests/ci-simulator.sh iPad dark
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screens-ios
+          path: screens
+
+  mac:
+    name: Mac
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: mac-${{ hashFiles('core/Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Demo server
+        run: Tests/ci-prepare.sh
+      - name: Release build for both processors
+        run: |
+          xcodebuild build -project Fiuuu.xcodeproj -scheme FiuuuMac -configuration Release -derivedDataPath build-release \
+            -destination 'generic/platform=macOS' CODE_SIGN_IDENTITY=- MAC_ENTITLEMENTS=Mac/Test.entitlements | Tests/ci-filter.sh
+          lipo -archs build-release/Build/Products/Release/Fiuuu.app/Contents/MacOS/Fiuuu
+      - name: Tests
+        run: |
+          xcodebuild test -project Fiuuu.xcodeproj -scheme FiuuuMac -derivedDataPath build -resultBundlePath result.xcresult \
+            -destination 'platform=macOS' CODE_SIGN_IDENTITY=- MAC_ENTITLEMENTS=Mac/Test.entitlements | Tests/ci-filter.sh
+      - name: Collect pictures
+        if: ${{ !cancelled() }}
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screens-mac
+          path: screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Fiuuu-mac-unsigned
+          path: build-release/Build/Products/Release/Fiuuu.app

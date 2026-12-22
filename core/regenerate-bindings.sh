@@ -4,7 +4,7 @@ set -eu
 core_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$core_dir"
 cargo build --lib
-cargo run --features=uniffi/cli --bin uniffi-bindgen -- generate \
+cargo run --features bindgen --bin uniffi-bindgen -- generate \
   --library target/debug/libfiuuu_core.dylib \
   --language swift \
   --out-dir bindings

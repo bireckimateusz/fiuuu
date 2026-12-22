@@ -243,39 +243,166 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureRes
     );
 
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_CREATE_SFTP_DIRECTORY
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_CREATE_SFTP_DIRECTORY
-void uniffi_fiuuu_core_fn_func_create_sftp_directory(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_HARDWARE_SIGNER_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_HARDWARE_SIGNER_METHOD0
+typedef void (*UniffiCallbackInterfaceHardwareSignerMethod0)(uint64_t, RustBuffer, RustBuffer* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_TRANSFER_OBSERVER_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_TRANSFER_OBSERVER_METHOD0
+typedef void (*UniffiCallbackInterfaceTransferObserverMethod0)(uint64_t, uint64_t, RustBuffer, void* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_HARDWARE_SIGNER
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_HARDWARE_SIGNER
+typedef struct UniffiVTableCallbackInterfaceHardwareSigner {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceHardwareSignerMethod0 _Nonnull sign;
+} UniffiVTableCallbackInterfaceHardwareSigner;
+
+#endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_TRANSFER_OBSERVER
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_TRANSFER_OBSERVER
+typedef struct UniffiVTableCallbackInterfaceTransferObserver {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceTransferObserverMethod0 _Nonnull progress;
+} UniffiVTableCallbackInterfaceTransferObserver;
+
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_HARDWARESIGNER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_HARDWARESIGNER
+uint64_t uniffi_fiuuu_core_fn_clone_hardwaresigner(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DELETE_SFTP_ITEM
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DELETE_SFTP_ITEM
-void uniffi_fiuuu_core_fn_func_delete_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_HARDWARESIGNER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_HARDWARESIGNER
+void uniffi_fiuuu_core_fn_free_hardwaresigner(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DOWNLOAD_SFTP_FILE
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DOWNLOAD_SFTP_FILE
-void uniffi_fiuuu_core_fn_func_download_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer local_destination, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_INIT_CALLBACK_VTABLE_HARDWARESIGNER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_INIT_CALLBACK_VTABLE_HARDWARESIGNER
+void uniffi_fiuuu_core_fn_init_callback_vtable_hardwaresigner(const UniffiVTableCallbackInterfaceHardwareSigner* _Nonnull vtable
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_LIST_SFTP
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_LIST_SFTP
-RustBuffer uniffi_fiuuu_core_fn_func_list_sftp(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_HARDWARESIGNER_SIGN
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_HARDWARESIGNER_SIGN
+RustBuffer uniffi_fiuuu_core_fn_method_hardwaresigner_sign(uint64_t ptr, RustBuffer message, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_PROBE_SFTP_HOST_KEY
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_PROBE_SFTP_HOST_KEY
-RustBuffer uniffi_fiuuu_core_fn_func_probe_sftp_host_key(RustBuffer host, uint16_t port, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_REMOTESESSION
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_REMOTESESSION
+uint64_t uniffi_fiuuu_core_fn_clone_remotesession(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_RENAME_SFTP_ITEM
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_RENAME_SFTP_ITEM
-void uniffi_fiuuu_core_fn_func_rename_sftp_item(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer remote_path, RustBuffer destination_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_REMOTESESSION
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_REMOTESESSION
+void uniffi_fiuuu_core_fn_free_remotesession(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_UPLOAD_SFTP_FILE
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_UPLOAD_SFTP_FILE
-void uniffi_fiuuu_core_fn_func_upload_sftp_file(RustBuffer host, uint16_t port, RustBuffer username, RustBuffer auth, RustBuffer local_path, RustBuffer remote_directory, RustBuffer remote_name, RustBuffer pinned_host_key, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CONSTRUCTOR_REMOTESESSION_CONNECT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CONSTRUCTOR_REMOTESESSION_CONNECT
+uint64_t uniffi_fiuuu_core_fn_constructor_remotesession_connect(RustBuffer address, RustBuffer credential, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_CREATE_FOLDER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_CREATE_FOLDER
+void uniffi_fiuuu_core_fn_method_remotesession_create_folder(uint64_t ptr, RustBuffer path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DELETE
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DELETE
+void uniffi_fiuuu_core_fn_method_remotesession_delete(uint64_t ptr, RustBuffer entry, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DISCARD_PARTIAL
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DISCARD_PARTIAL
+void uniffi_fiuuu_core_fn_method_remotesession_discard_partial(uint64_t ptr, RustBuffer remote_path, RustBuffer transfer_id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DISCONNECT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DISCONNECT
+void uniffi_fiuuu_core_fn_method_remotesession_disconnect(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_DOWNLOAD
+uint64_t uniffi_fiuuu_core_fn_method_remotesession_download(uint64_t ptr, RustBuffer remote_path, RustBuffer local_path, int8_t resume, uint64_t observer, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_HOME
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_HOME
+RustBuffer uniffi_fiuuu_core_fn_method_remotesession_home(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_LIST
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_LIST
+RustBuffer uniffi_fiuuu_core_fn_method_remotesession_list(uint64_t ptr, RustBuffer folder, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_RENAME
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_RENAME
+void uniffi_fiuuu_core_fn_method_remotesession_rename(uint64_t ptr, RustBuffer from, RustBuffer to, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_SET_PERMISSIONS
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_SET_PERMISSIONS
+void uniffi_fiuuu_core_fn_method_remotesession_set_permissions(uint64_t ptr, RustBuffer path, uint32_t mode, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_STAT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_STAT
+RustBuffer uniffi_fiuuu_core_fn_method_remotesession_stat(uint64_t ptr, RustBuffer path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_UPLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_REMOTESESSION_UPLOAD
+uint64_t uniffi_fiuuu_core_fn_method_remotesession_upload(uint64_t ptr, RustBuffer local_path, RustBuffer remote_path, RustBuffer options, uint64_t observer, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_TRANSFEROBSERVER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_CLONE_TRANSFEROBSERVER
+uint64_t uniffi_fiuuu_core_fn_clone_transferobserver(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_TRANSFEROBSERVER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FREE_TRANSFEROBSERVER
+void uniffi_fiuuu_core_fn_free_transferobserver(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_INIT_CALLBACK_VTABLE_TRANSFEROBSERVER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_INIT_CALLBACK_VTABLE_TRANSFEROBSERVER
+void uniffi_fiuuu_core_fn_init_callback_vtable_transferobserver(const UniffiVTableCallbackInterfaceTransferObserver* _Nonnull vtable
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_TRANSFEROBSERVER_PROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_METHOD_TRANSFEROBSERVER_PROGRESS
+void uniffi_fiuuu_core_fn_method_transferobserver_progress(uint64_t ptr, uint64_t transferred, RustBuffer total, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DESCRIBE_PRIVATE_KEY
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_DESCRIBE_PRIVATE_KEY
+RustBuffer uniffi_fiuuu_core_fn_func_describe_private_key(RustBuffer text, RustBuffer passphrase, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_HARDWARE_PUBLIC_KEY
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_HARDWARE_PUBLIC_KEY
+RustBuffer uniffi_fiuuu_core_fn_func_hardware_public_key(RustBuffer point, RustBuffer comment, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_JOIN_REMOTE_PATH
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_JOIN_REMOTE_PATH
+RustBuffer uniffi_fiuuu_core_fn_func_join_remote_path(RustBuffer folder, RustBuffer name, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_REMOTE_PARENT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_FN_FUNC_REMOTE_PARENT
+RustBuffer uniffi_fiuuu_core_fn_func_remote_parent(RustBuffer path, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_FIUUU_CORE_RUSTBUFFER_ALLOC
@@ -538,45 +665,111 @@ void ffi_fiuuu_core_rust_future_free_void(uint64_t handle
 void ffi_fiuuu_core_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_CREATE_SFTP_DIRECTORY
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_CREATE_SFTP_DIRECTORY
-uint16_t uniffi_fiuuu_core_checksum_func_create_sftp_directory(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DESCRIBE_PRIVATE_KEY
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DESCRIBE_PRIVATE_KEY
+uint16_t uniffi_fiuuu_core_checksum_func_describe_private_key(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DELETE_SFTP_ITEM
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DELETE_SFTP_ITEM
-uint16_t uniffi_fiuuu_core_checksum_func_delete_sftp_item(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_HARDWARE_PUBLIC_KEY
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_HARDWARE_PUBLIC_KEY
+uint16_t uniffi_fiuuu_core_checksum_func_hardware_public_key(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DOWNLOAD_SFTP_FILE
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_DOWNLOAD_SFTP_FILE
-uint16_t uniffi_fiuuu_core_checksum_func_download_sftp_file(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_JOIN_REMOTE_PATH
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_JOIN_REMOTE_PATH
+uint16_t uniffi_fiuuu_core_checksum_func_join_remote_path(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_LIST_SFTP
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_LIST_SFTP
-uint16_t uniffi_fiuuu_core_checksum_func_list_sftp(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_REMOTE_PARENT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_REMOTE_PARENT
+uint16_t uniffi_fiuuu_core_checksum_func_remote_parent(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_PROBE_SFTP_HOST_KEY
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_PROBE_SFTP_HOST_KEY
-uint16_t uniffi_fiuuu_core_checksum_func_probe_sftp_host_key(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_HARDWARESIGNER_SIGN
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_HARDWARESIGNER_SIGN
+uint16_t uniffi_fiuuu_core_checksum_method_hardwaresigner_sign(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_RENAME_SFTP_ITEM
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_RENAME_SFTP_ITEM
-uint16_t uniffi_fiuuu_core_checksum_func_rename_sftp_item(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_CREATE_FOLDER
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_CREATE_FOLDER
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_create_folder(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_UPLOAD_SFTP_FILE
-#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_FUNC_UPLOAD_SFTP_FILE
-uint16_t uniffi_fiuuu_core_checksum_func_upload_sftp_file(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DELETE
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DELETE
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_delete(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DISCARD_PARTIAL
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DISCARD_PARTIAL
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_discard_partial(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DISCONNECT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DISCONNECT
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_disconnect(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_DOWNLOAD
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_download(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_HOME
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_HOME
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_home(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_LIST
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_LIST
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_list(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_RENAME
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_RENAME
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_rename(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_SET_PERMISSIONS
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_SET_PERMISSIONS
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_set_permissions(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_STAT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_STAT
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_stat(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_UPLOAD
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_REMOTESESSION_UPLOAD
+uint16_t uniffi_fiuuu_core_checksum_method_remotesession_upload(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_TRANSFEROBSERVER_PROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_METHOD_TRANSFEROBSERVER_PROGRESS
+uint16_t uniffi_fiuuu_core_checksum_method_transferobserver_progress(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_CONSTRUCTOR_REMOTESESSION_CONNECT
+#define UNIFFI_FFIDEF_UNIFFI_FIUUU_CORE_CHECKSUM_CONSTRUCTOR_REMOTESESSION_CONNECT
+uint16_t uniffi_fiuuu_core_checksum_constructor_remotesession_connect(void
     
 );
 #endif

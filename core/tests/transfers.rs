@@ -34,10 +34,17 @@ fn full_round(server: &Server, session: &RemoteSession, base: &str, has_modes: b
 
     // Replacing an existing file.
     let shorter = files.write("shorter", b"new");
+    if has_modes {
+        session.set_permissions(&target, 0o600).unwrap();
+    }
     let replace = UploadOptions { replace_existing: true, ..options("a3") };
     session.upload(&shorter, &target, replace, watcher.clone()).unwrap();
     assert_eq!(fs::read(server.root.path("Mecz 1; żółć/zdjęcie 01.jpg")).unwrap(), b"new");
-    assert_eq!(session.list(&folder).unwrap().len(), 1);
+    let replaced = session.list(&folder).unwrap();
+    assert_eq!(replaced.len(), 1);
+    if has_modes {
+        assert_eq!(replaced[0].permissions, Some(0o600), "a private file must stay private");
+    }
 
     // An empty file is a file too.
     let empty = files.write("empty", b"");

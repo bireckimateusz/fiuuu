@@ -1,0 +1,190 @@
+# Source of Fiuuu.xcodeproj. After a change run: xcodegen
+name: Fiuuu
+options:
+  bundleIdPrefix: com.mateuszbirecki
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    OTHER_SWIFT_FLAGS: ["$(inherited)", "-Xcc", "-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap"]
+    HEADER_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/core/bindings"]
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+
+targetTemplates:
+  Core:
+    settings:
+      base:
+        LIBRARY_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)"]
+        OTHER_LDFLAGS: ["$(inherited)", "-lfiuuu_core", "-framework", "Security"]
+    sources:
+      - path: core/bindings/fiuuu_core.swift
+        group: Core
+      - path: Shared
+    preBuildScripts:
+      - name: Build the Rust core
+        path: core/build-rust.sh
+        basedOnDependencyAnalysis: false
+
+targets:
+  Fiuuu:
+    type: application
+    platform: iOS
+    templates: [Core]
+    sources:
+      - path: iOS
+        excludes: ["*.entitlements", "Info.plist"]
+    dependencies:
+      - target: FiuuuShare
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mateuszbirecki.Fiuuu
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Fiuuu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, pl]
+        LSApplicationCategoryType: public.app-category.utilities
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSFaceIDUsageDescription: Fiuuu uses Face ID to keep your servers locked.
+        NSLocalNetworkUsageDescription: Fiuuu connects to servers and NAS devices on your network when you add them.
+        BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).transfer.*"]
+        UTExportedTypeDeclarations: &dragType
+          - UTTypeIdentifier: com.mateuszbirecki.fiuuu.remote-items
+            UTTypeDescription: Items on a server
+            UTTypeConformsTo: [public.data]
+    entitlements:
+      path: iOS/Fiuuu.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.mateuszbirecki.Fiuuu]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)com.mateuszbirecki.Fiuuu
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.mateuszbirecki.Fiuuu"]
+
+  FiuuuShare:
+    type: app-extension
+    platform: iOS
+    templates: [Core]
+    sources:
+      - path: ShareExtension
+        excludes: ["*.entitlements", "Info.plist"]
+      - path: iOS/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mateuszbirecki.Fiuuu.Share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Fiuuu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, pl]
+        NSFaceIDUsageDescription: Fiuuu uses Face ID to keep your servers locked.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 100
+              NSExtensionActivationSupportsImageWithMaxCount: 100
+              NSExtensionActivationSupportsMovieWithMaxCount: 100
+    entitlements:
+      path: ShareExtension/FiuuuShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.mateuszbirecki.Fiuuu]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.mateuszbirecki.Fiuuu"]
+
+  FiuuuMac:
+    type: application
+    platform: macOS
+    productName: Fiuuu
+    templates: [Core]
+    sources:
+      - path: Mac
+        excludes: ["*.entitlements", "Info.plist"]
+    settings:
+      base:
+        PRODUCT_NAME: Fiuuu
+        PRODUCT_BUNDLE_IDENTIFIER: com.mateuszbirecki.Fiuuu
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # An unsigned test build passes Mac/Test.entitlements, because macOS refuses to
+        # start an app that claims iCloud and keychain groups without a provisioning profile.
+        MAC_ENTITLEMENTS: Mac/Fiuuu.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(MAC_ENTITLEMENTS)
+    info:
+      path: Mac/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, pl]
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSLocalNetworkUsageDescription: Fiuuu connects to servers and NAS devices on your network when you add them.
+        UTExportedTypeDeclarations: *dragType
+
+  FiuuuTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Unit]
+    dependencies:
+      - target: Fiuuu
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+  FiuuuUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/UI]
+    dependencies:
+      - target: Fiuuu
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  FiuuuMacUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [Tests/MacUI]
+    dependencies:
+      - target: FiuuuMac
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Fiuuu:
+    build:
+      targets:
+        Fiuuu: all
+    test:
+      targets: [FiuuuTests, FiuuuUITests]
+  FiuuuMac:
+    build:
+      targets:
+        FiuuuMac: all
+    test:
+      targets: [FiuuuMacUITests]

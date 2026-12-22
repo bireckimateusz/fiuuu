@@ -1,185 +1,1368 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
-	objectVersion = 60;
+	classes = {
+	};
+	objectVersion = 77;
 	objects = {
 
-		A10000000000000000000001 /* Fiuuu.app */ = {
-			isa = PBXFileReference;
-			explicitFileType = wrapper.application;
-			includeInIndex = 0;
-			path = Fiuuu.app;
-			sourceTree = BUILT_PRODUCTS_DIR;
+/* Begin PBXBuildFile section */
+		0095E62E4338FB1DF7E88E78 /* ServerFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC4A58742C4FB47DFD00EB9 /* ServerFiles.swift */; };
+		0202644B648B120E8EBA9D22 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87318BEAB31EE3809F80F26D /* DeviceKey.swift */; };
+		08906931B59BAFFC408FE5DE /* Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F56DEDCBB4600DAFA3734C6 /* Text.swift */; };
+		0C8707DE46D763A7CF714E25 /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F822B4B41779DFEB40715162 /* SecretStore.swift */; };
+		0E301EB5E3BEC18CC16B9BD3 /* FileDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE838D0A892EFDBAF7492A5 /* FileDialogs.swift */; };
+		1176547CB8B776D5A33ED4B7 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E355D6DF61DBDFFE10FDF2B /* AppError.swift */; };
+		14D11AD197E2C6D1DBFB4058 /* ServerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3394DD441E6A518870B740 /* ServerProfile.swift */; };
+		172706376E8DDA88C4739251 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC9F9F22B7080B171BB2985 /* Demo.swift */; };
+		1828AC8C2833971B5B1B2297 /* RemoteDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4824D7C0694F45FC2AF64B0D /* RemoteDrag.swift */; };
+		199C3019EC9BA900503F8D3E /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E355D6DF61DBDFFE10FDF2B /* AppError.swift */; };
+		1AD3F164822DBAAB4DB1EC07 /* RemoteBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84BB949CE0D4746AF7BA1017 /* RemoteBrowser.swift */; };
+		1D062B3FA388C4EE63FAF1CA /* ServerForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AAE7134B8B5241FC92C9CC /* ServerForm.swift */; };
+		1D7C2FCE52489D512E2BC28C /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB8664F68A472A3E85926E1 /* AppLock.swift */; };
+		1DD52823B55ECD93C1770B1C /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BE46BE4A732ED1CD18EE74 /* Style.swift */; };
+		21904B202EE3AE5EFA133A9E /* ServerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42823BB1D48FBD02EE3D0375 /* ServerLibrary.swift */; };
+		24497D60529C866F723F58B4 /* Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36A9913BB108D211E8B36E8 /* Rows.swift */; };
+		25389AE24928823F4A79BA17 /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F822B4B41779DFEB40715162 /* SecretStore.swift */; };
+		2B900D9B95F1B5A273CBEC8A /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB8664F68A472A3E85926E1 /* AppLock.swift */; };
+		2BED1BE90F50D5792D0083AD /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC06EC81179CCF93D1773A07 /* LockScreen.swift */; };
+		2DED855DA5B57D12A35BF49B /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F00000CE5B4C82893F817D1 /* Transfer.swift */; };
+		2E79D5F25386E888A790C6EA /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419DBAF570F46D0D0F085A9B /* fiuuu_core.swift */; };
+		2ED3452F000F21C997523819 /* FileZillaImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84DEA977886B7595163C2B6 /* FileZillaImport.swift */; };
+		3270311648AD1243EC21D811 /* ServerSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2A3637AAA3C7ABCBCAAB8B /* ServerSync.swift */; };
+		33341A906F636175DFC6D652 /* DeviceFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB6B80E37AD3EDB565EDCC5 /* DeviceFolder.swift */; };
+		353D8C5D90636D2E5DF81670 /* TransferPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAE69C5F9AE8CFC94175FD /* TransferPlan.swift */; };
+		36B805BFAED6D5DB01722532 /* ServerSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2A3637AAA3C7ABCBCAAB8B /* ServerSync.swift */; };
+		37026CD70EC2CA20B53A68E9 /* FiuuuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4129D09CE8CEE9ACD86097 /* FiuuuApp.swift */; };
+		37395582C413EEA029744CF0 /* FilePanes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4A544A02C0760BB649EFDE /* FilePanes.swift */; };
+		3983CE699A5B299FA3A026B3 /* SettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5076481CF471A626B36C8D2C /* SettingsRows.swift */; };
+		3A3C7EFF02F7A0E13395E860 /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419DBAF570F46D0D0F085A9B /* fiuuu_core.swift */; };
+		3BF3FCAF7953E30605C1EFF0 /* AppFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED68F92EA351B15E29787FC /* AppFolders.swift */; };
+		3C23DD54C5B8ADE64EF5A46C /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE224B5789C3CF15DC0EDFBB /* Connection.swift */; };
+		3D9AEDEB03FC098F9F4FD58F /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F822B4B41779DFEB40715162 /* SecretStore.swift */; };
+		3E28D7DDED31E52FBC2E8804 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E355D6DF61DBDFFE10FDF2B /* AppError.swift */; };
+		3E4E67A74BAF19859675BA92 /* ServerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3394DD441E6A518870B740 /* ServerProfile.swift */; };
+		400194A3BE7902C8DA4B8F08 /* AppFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED68F92EA351B15E29787FC /* AppFolders.swift */; };
+		436665C47BF47036A9B29BE4 /* ActivityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036E24FAF92A8C7276342C14 /* ActivityLog.swift */; };
+		45E35CB53ACA51F48ACB4962 /* QueuePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA009BAC55BCE60107A6C207 /* QueuePane.swift */; };
+		4A8E107F21D56A78788BFC78 /* FileZillaImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84DEA977886B7595163C2B6 /* FileZillaImport.swift */; };
+		4E4A670E164B2F5428318083 /* ServerForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AAE7134B8B5241FC92C9CC /* ServerForm.swift */; };
+		4EB4A14868811E7E303D07DD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F4713994E6A5232C31472725 /* Assets.xcassets */; };
+		4FCE0A3142EDCE7CF06B87FD /* WindowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30096E8323C85CE6422708B9 /* WindowModel.swift */; };
+		54D1E430CCB81569C3EE5444 /* TransferQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 988B63DD3AFBBA9EF4B2E43B /* TransferQueue.swift */; };
+		5A8242AF6C041D7E55564540 /* ServerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3394DD441E6A518870B740 /* ServerProfile.swift */; };
+		5AB1C1EDA9103ACB6E0EC99D /* RemoteFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E94C48CC60AD493D23593D6 /* RemoteFolder.swift */; };
+		5E229B4071218D008DDCA8EB /* BackgroundTransfers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412C46F37A852171EE55F904 /* BackgroundTransfers.swift */; };
+		61B2B04EC1853AB4E173687D /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC9F9F22B7080B171BB2985 /* Demo.swift */; };
+		62443F91EAED609B70F8148D /* RemoteBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84BB949CE0D4746AF7BA1017 /* RemoteBrowser.swift */; };
+		631798E650A9A1956AB1F8F9 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0FBD421222BD923BFD2356C3 /* InfoPlist.strings */; };
+		63C036B269B5AABBEBB4A95D /* OutgoingFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 673A2F991387EDD37B47AFD3 /* OutgoingFiles.swift */; };
+		651CDDF523D98ABFDD1F7901 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F00000CE5B4C82893F817D1 /* Transfer.swift */; };
+		6781797C148D1513B4B94527 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2995C9CE785E529627D89E0 /* ShareViewController.swift */; };
+		67C58BE5A354E88E7842D741 /* RemoteDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4824D7C0694F45FC2AF64B0D /* RemoteDrag.swift */; };
+		69C75BAD38E07193E71F2C57 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE224B5789C3CF15DC0EDFBB /* Connection.swift */; };
+		6C900379FDF5243C301CC253 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C8B72F474B7353F3279037DA /* Assets.xcassets */; };
+		6D128279F102F707832BDD10 /* SettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5076481CF471A626B36C8D2C /* SettingsRows.swift */; };
+		6E3639F81D41FBB70525B082 /* MacScreensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05297D15FBE11207549AF704 /* MacScreensTests.swift */; };
+		75008DA7B7AF88F3F8DC0285 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 591352F24B1921F3C949EF97 /* PrivacyInfo.xcprivacy */; };
+		752C874B0E5492F8B5DA612E /* LocalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA68E7C660864B6468BE8F0 /* LocalEntry.swift */; };
+		778440596031D419EC27C2D4 /* IdentitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D46316E741DA48726F1757B /* IdentitySheet.swift */; };
+		77A8D5D3A32C43188141D61E /* Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F56DEDCBB4600DAFA3734C6 /* Text.swift */; };
+		7882D5AD888F113E20FE9023 /* ServerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42823BB1D48FBD02EE3D0375 /* ServerLibrary.swift */; };
+		79193BB4C5C9B910F93114E0 /* ActivityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036E24FAF92A8C7276342C14 /* ActivityLog.swift */; };
+		79842220CEE143118CE257CF /* TransferPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAE69C5F9AE8CFC94175FD /* TransferPlan.swift */; };
+		7A0106B7FBE296D94E516964 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C8B72F474B7353F3279037DA /* Assets.xcassets */; };
+		7EBB0164CDE9FE9C726065F5 /* FileZillaImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84DEA977886B7595163C2B6 /* FileZillaImport.swift */; };
+		80CDCDC6A736652BCBDA9B10 /* SettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5076481CF471A626B36C8D2C /* SettingsRows.swift */; };
+		812CD5EBCD2C1051F86F96C0 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87318BEAB31EE3809F80F26D /* DeviceKey.swift */; };
+		8F0C9D615AB3D6EA3407F73F /* FiuuuMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B6766FE4D538541310975AA /* FiuuuMacApp.swift */; };
+		91E901F54902CA9D2EA4173C /* FiuuuShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07C2FAC35228E1CE80A46B79 /* FiuuuShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		949606997272D161E0B76104 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 591352F24B1921F3C949EF97 /* PrivacyInfo.xcprivacy */; };
+		978B3A6FB8601EB7E9EB18F8 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC06EC81179CCF93D1773A07 /* LockScreen.swift */; };
+		97D03D80A20EE8E6B4FD4EA6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0192B0FB19F101A3A1E6A5AB /* InfoPlist.strings */; };
+		982BF55D0AE3456E12BEC32F /* ServerForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AAE7134B8B5241FC92C9CC /* ServerForm.swift */; };
+		9C9738C63C69CA693B5F595E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C8B72F474B7353F3279037DA /* Assets.xcassets */; };
+		9CEC3A0EE5AE5994046DBF63 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C86D0EFC315E752870AC0B5 /* AppModel.swift */; };
+		A015EF0CCA3358DD97FDD8E3 /* ServerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42823BB1D48FBD02EE3D0375 /* ServerLibrary.swift */; };
+		A6FC80C2AE6F7718B496B472 /* Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36A9913BB108D211E8B36E8 /* Rows.swift */; };
+		A7B9EC34CA3AF39DF564CAC0 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C86D0EFC315E752870AC0B5 /* AppModel.swift */; };
+		AB8CCA26676B4F302F729E44 /* AppFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED68F92EA351B15E29787FC /* AppFolders.swift */; };
+		ABE4A36DBC45EC8BFD7C767D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 591352F24B1921F3C949EF97 /* PrivacyInfo.xcprivacy */; };
+		AD13F01BEA810B45274E96CC /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 419DBAF570F46D0D0F085A9B /* fiuuu_core.swift */; };
+		AEEA9473CB5AF9AF22EB7305 /* FileDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE838D0A892EFDBAF7492A5 /* FileDialogs.swift */; };
+		B18A9D5E98FA9D947E296BB8 /* RemoteBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84BB949CE0D4746AF7BA1017 /* RemoteBrowser.swift */; };
+		B41FDFB3697EC2836DB4D717 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB8664F68A472A3E85926E1 /* AppLock.swift */; };
+		B77F567A1F8DFEEA397E3EF7 /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99EE6401E338A52383EECF4 /* MainWindow.swift */; };
+		BD32F8F3B9E74418E66B1BD5 /* ServerSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2A3637AAA3C7ABCBCAAB8B /* ServerSync.swift */; };
+		BD4244C161488636BCFF909F /* Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F56DEDCBB4600DAFA3734C6 /* Text.swift */; };
+		C1E73B3B1024361837D22464 /* ScreensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6EF7EF88633B0F4FE932AB2 /* ScreensTests.swift */; };
+		C401A6EAD020D2F9FF6C2CBD /* LocalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA68E7C660864B6468BE8F0 /* LocalEntry.swift */; };
+		C6FC9EDA88C6D73B4C09DB60 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F00000CE5B4C82893F817D1 /* Transfer.swift */; };
+		C71363737C0961360C2DFF3B /* RemoteDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4824D7C0694F45FC2AF64B0D /* RemoteDrag.swift */; };
+		C8DA005FC126D09DFACDD241 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BE46BE4A732ED1CD18EE74 /* Style.swift */; };
+		C9EFD28547197CA22B5EB688 /* LocalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA68E7C660864B6468BE8F0 /* LocalEntry.swift */; };
+		CC7155F8ADBE7E75D9E27D53 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C86D0EFC315E752870AC0B5 /* AppModel.swift */; };
+		CC76793F7EC14D05493B54D3 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87318BEAB31EE3809F80F26D /* DeviceKey.swift */; };
+		D4B0E6750391E005332B387E /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE224B5789C3CF15DC0EDFBB /* Connection.swift */; };
+		D60D7689CC53BD13A525B99E /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC9F9F22B7080B171BB2985 /* Demo.swift */; };
+		D8B10FB7A7E93835DD8345DB /* IdentitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D46316E741DA48726F1757B /* IdentitySheet.swift */; };
+		D93EA4CDB68CE33F0DB0799C /* RemotePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D07F3CEFB2FF1E95B1B9A48 /* RemotePreview.swift */; };
+		DB90F6EE15DDE15C601D2B37 /* IdentitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D46316E741DA48726F1757B /* IdentitySheet.swift */; };
+		DB9538FEFA3B047AD1DC8EBF /* FileDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE838D0A892EFDBAF7492A5 /* FileDialogs.swift */; };
+		DBE7CCC2459530C52035E6E5 /* TransferPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAE69C5F9AE8CFC94175FD /* TransferPlan.swift */; };
+		DD8BA75967F616B5EC71851E /* ShareScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D68052727F80643A4BCEB16 /* ShareScreen.swift */; };
+		E11460F8F7D7934DA429AA8D /* TransferQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 988B63DD3AFBBA9EF4B2E43B /* TransferQueue.swift */; };
+		E475FB085CC0A5185E18E484 /* SiteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD9A6222302102B263E058F /* SiteManager.swift */; };
+		E671302E57624E2BE679DBCA /* ActivityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036E24FAF92A8C7276342C14 /* ActivityLog.swift */; };
+		E7E04B492B8D97E578FF3EC1 /* TransfersScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52338A308362CEF32C8238E6 /* TransfersScreen.swift */; };
+		E9AA9DA0C1393A2C658A3EF3 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BE46BE4A732ED1CD18EE74 /* Style.swift */; };
+		F1976E62881171428DF9ED32 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 77182DC9B88AFC5D6F8F6E4D /* Assets.xcassets */; };
+		F1FE1AD8C19281ED73D41532 /* TransferQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 988B63DD3AFBBA9EF4B2E43B /* TransferQueue.swift */; };
+		F49AD2BF27B28DB8658912F3 /* ServersScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F670BB4EC615EE1FDE871CBD /* ServersScreen.swift */; };
+		F506975434F8D411ED9BF5F9 /* ShareModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92F76BE3D57B3570A21309F /* ShareModel.swift */; };
+		F573B1F39D15574715D31B59 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC06EC81179CCF93D1773A07 /* LockScreen.swift */; };
+		FD1184B81012847F101B2D66 /* LogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1CEE1D083DF3331BECBF96 /* LogicTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0BD6FBA6AF52A0C7A5BD140C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C1C266D72FCA8A8D1579ED32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 522A29809F165841C3A04574;
+			remoteInfo = Fiuuu;
 		};
-		A10000000000000000000002 /* FiuuuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiuuuApp.swift; sourceTree = "<group>"; };
-		A10000000000000000000003 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
-		A10000000000000000000004 /* ServerProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerProfile.swift; sourceTree = "<group>"; };
-		A10000000000000000000005 /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
-		A10000000000000000000006 /* ProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRepository.swift; sourceTree = "<group>"; };
-		A10000000000000000000007 /* ServerLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLibrary.swift; sourceTree = "<group>"; };
-		A10000000000000000000008 /* ServerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerListView.swift; sourceTree = "<group>"; };
-		A10000000000000000000009 /* AddServerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddServerView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000A /* ServerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerDetailView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Fiuuu/Info.plist; sourceTree = "<group>"; };
-		A1000000000000000000000C /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Fiuuu/Assets.xcassets; sourceTree = "<group>"; };
-		A1000000000000000000000E /* RemoteBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowserView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000F /* fiuuu_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = fiuuu_core.swift; sourceTree = "<group>"; };
-		A10000000000000000000010 /* fiuuu_coreFFI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = fiuuu_coreFFI.h; sourceTree = "<group>"; };
-		A10000000000000000000011 /* fiuuu_coreFFI.modulemap */ = {isa = PBXFileReference; lastKnownFileType = text; path = fiuuu_coreFFI.modulemap; sourceTree = "<group>"; };
-		A10000000000000000000012 /* build-rust.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = core/build-rust.sh; sourceTree = SOURCE_ROOT; };
-		A10000000000000000000013 /* TransferLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferLibrary.swift; sourceTree = "<group>"; };
+		50249BFEAAB6A4C3FA8A66F9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C1C266D72FCA8A8D1579ED32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2ED60C9CA133E90CCA6B87ED;
+			remoteInfo = FiuuuShare;
+		};
+		73E51022F94A306D07DFCF84 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C1C266D72FCA8A8D1579ED32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 584600351059E5C5D777B2D2;
+			remoteInfo = FiuuuMac;
+		};
+		81D1301FFD3F5A6756EE4859 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C1C266D72FCA8A8D1579ED32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 522A29809F165841C3A04574;
+			remoteInfo = Fiuuu;
+		};
+/* End PBXContainerItemProxy section */
 
-		B10000000000000000000001 /* FiuuuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002; };
-		B10000000000000000000002 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003; };
-		B10000000000000000000003 /* ServerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004; };
-		B10000000000000000000004 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005; };
-		B10000000000000000000005 /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006; };
-		B10000000000000000000006 /* ServerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007; };
-		B10000000000000000000007 /* ServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008; };
-		B10000000000000000000008 /* AddServerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009; };
-		B10000000000000000000009 /* ServerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A; };
-		B1000000000000000000000A /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C; };
-		B1000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D; };
-		B1000000000000000000000C /* RemoteBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E; };
-		B1000000000000000000000D /* fiuuu_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F; };
-		B1000000000000000000000E /* TransferLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013; };
-
-		C10000000000000000000001 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
+/* Begin PBXCopyFilesBuildPhase section */
+		EA5A483B00EA8DF4626A44F5 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
 			files = (
-				B10000000000000000000001,
-				B10000000000000000000002,
-				B10000000000000000000003,
-				B10000000000000000000004,
-				B10000000000000000000005,
-				B10000000000000000000006,
-				B10000000000000000000007,
-				B10000000000000000000008,
-				B10000000000000000000009,
-				B1000000000000000000000A,
-				B1000000000000000000000C,
-				B1000000000000000000000D,
-				B1000000000000000000000E,
+				91E901F54902CA9D2EA4173C /* FiuuuShare.appex in Embed Foundation Extensions */,
 			);
-			buildRules = ();
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C10000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		C10000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B1000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
-		C10000000000000000000004 /* Build Rust Core */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = ();
-			inputPaths = (
-				"$(SRCROOT)/core/Cargo.toml",
-				"$(SRCROOT)/core/Cargo.lock",
-				"$(SRCROOT)/core/src/lib.rs",
-				"$(SRCROOT)/core/src/sftp.rs",
-			);
-			name = "Build Rust Core";
-			outputPaths = ("$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)/libfiuuu_core.a",);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$SRCROOT/core/build-rust.sh\"\n";
-		};
+/* End PBXCopyFilesBuildPhase section */
 
-		D10000000000000000000001 /* Fiuuu */ = {
+/* Begin PBXFileReference section */
+		0005ED11B0E0CF84ABDCC3CA /* FiuuuTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FiuuuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		036E24FAF92A8C7276342C14 /* ActivityLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityLog.swift; sourceTree = "<group>"; };
+		05297D15FBE11207549AF704 /* MacScreensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreensTests.swift; sourceTree = "<group>"; };
+		07C2FAC35228E1CE80A46B79 /* FiuuuShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FiuuuShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1D07F3CEFB2FF1E95B1B9A48 /* RemotePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePreview.swift; sourceTree = "<group>"; };
+		20BE46BE4A732ED1CD18EE74 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		2D0A7701D77F32FBDEEB16DF /* Fiuuu.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fiuuu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E355D6DF61DBDFFE10FDF2B /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
+		30096E8323C85CE6422708B9 /* WindowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowModel.swift; sourceTree = "<group>"; };
+		39AAE7134B8B5241FC92C9CC /* ServerForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerForm.swift; sourceTree = "<group>"; };
+		3C40576168E191E59EC62041 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		3E94C48CC60AD493D23593D6 /* RemoteFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteFolder.swift; sourceTree = "<group>"; };
+		3F4A544A02C0760BB649EFDE /* FilePanes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePanes.swift; sourceTree = "<group>"; };
+		412C46F37A852171EE55F904 /* BackgroundTransfers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTransfers.swift; sourceTree = "<group>"; };
+		419DBAF570F46D0D0F085A9B /* fiuuu_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = fiuuu_core.swift; path = ../core/bindings/fiuuu_core.swift; sourceTree = "<group>"; };
+		42823BB1D48FBD02EE3D0375 /* ServerLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLibrary.swift; sourceTree = "<group>"; };
+		4824D7C0694F45FC2AF64B0D /* RemoteDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDrag.swift; sourceTree = "<group>"; };
+		4ADB04C4025098357E16B9A4 /* FiuuuMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiuuuMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C86D0EFC315E752870AC0B5 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		4D68052727F80643A4BCEB16 /* ShareScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareScreen.swift; sourceTree = "<group>"; };
+		5076481CF471A626B36C8D2C /* SettingsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRows.swift; sourceTree = "<group>"; };
+		52338A308362CEF32C8238E6 /* TransfersScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransfersScreen.swift; sourceTree = "<group>"; };
+		591352F24B1921F3C949EF97 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5DC9F9F22B7080B171BB2985 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		5ED68F92EA351B15E29787FC /* AppFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFolders.swift; sourceTree = "<group>"; };
+		673A2F991387EDD37B47AFD3 /* OutgoingFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutgoingFiles.swift; sourceTree = "<group>"; };
+		6769E3E6276AEB751E3E0CA1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		6B1CEE1D083DF3331BECBF96 /* LogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicTests.swift; sourceTree = "<group>"; };
+		75AAE69C5F9AE8CFC94175FD /* TransferPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferPlan.swift; sourceTree = "<group>"; };
+		77182DC9B88AFC5D6F8F6E4D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		797C5592DBC73A3330BCDA60 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7B6766FE4D538541310975AA /* FiuuuMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiuuuMacApp.swift; sourceTree = "<group>"; };
+		84BB949CE0D4746AF7BA1017 /* RemoteBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowser.swift; sourceTree = "<group>"; };
+		87318BEAB31EE3809F80F26D /* DeviceKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKey.swift; sourceTree = "<group>"; };
+		8AA68E7C660864B6468BE8F0 /* LocalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalEntry.swift; sourceTree = "<group>"; };
+		8C4129D09CE8CEE9ACD86097 /* FiuuuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiuuuApp.swift; sourceTree = "<group>"; };
+		8CC4A58742C4FB47DFD00EB9 /* ServerFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerFiles.swift; sourceTree = "<group>"; };
+		988B63DD3AFBBA9EF4B2E43B /* TransferQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferQueue.swift; sourceTree = "<group>"; };
+		9D46316E741DA48726F1757B /* IdentitySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentitySheet.swift; sourceTree = "<group>"; };
+		9F00000CE5B4C82893F817D1 /* Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transfer.swift; sourceTree = "<group>"; };
+		9F56DEDCBB4600DAFA3734C6 /* Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Text.swift; sourceTree = "<group>"; };
+		A99EE6401E338A52383EECF4 /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
+		AD3394DD441E6A518870B740 /* ServerProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerProfile.swift; sourceTree = "<group>"; };
+		AE79808EC734AA252ED75D33 /* Fiuuu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fiuuu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B84DEA977886B7595163C2B6 /* FileZillaImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileZillaImport.swift; sourceTree = "<group>"; };
+		B92F76BE3D57B3570A21309F /* ShareModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareModel.swift; sourceTree = "<group>"; };
+		BA009BAC55BCE60107A6C207 /* QueuePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueuePane.swift; sourceTree = "<group>"; };
+		BC06EC81179CCF93D1773A07 /* LockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreen.swift; sourceTree = "<group>"; };
+		BFB6B80E37AD3EDB565EDCC5 /* DeviceFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFolder.swift; sourceTree = "<group>"; };
+		C36A9913BB108D211E8B36E8 /* Rows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rows.swift; sourceTree = "<group>"; };
+		C4DF67ADEA86EDB1C011D638 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C8B72F474B7353F3279037DA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D08CAA9D64077A786C728B7F /* FiuuuUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FiuuuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD2A3637AAA3C7ABCBCAAB8B /* ServerSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSync.swift; sourceTree = "<group>"; };
+		DE224B5789C3CF15DC0EDFBB /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		E2995C9CE785E529627D89E0 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		E6EF7EF88633B0F4FE932AB2 /* ScreensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreensTests.swift; sourceTree = "<group>"; };
+		EDB8664F68A472A3E85926E1 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		EDD9A6222302102B263E058F /* SiteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteManager.swift; sourceTree = "<group>"; };
+		F4713994E6A5232C31472725 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F670BB4EC615EE1FDE871CBD /* ServersScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersScreen.swift; sourceTree = "<group>"; };
+		F822B4B41779DFEB40715162 /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
+		FFE838D0A892EFDBAF7492A5 /* FileDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDialogs.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		07B86760E9099282314ACF85 /* Mac */ = {
 			isa = PBXGroup;
 			children = (
-				D10000000000000000000002 /* App */,
-				D10000000000000000000003 /* Models */,
-				D10000000000000000000004 /* Security */,
-				D10000000000000000000005 /* Persistence */,
-				D10000000000000000000006 /* State */,
-				D10000000000000000000007 /* Views */,
-				D10000000000000000000009 /* Rust core */,
-				A1000000000000000000000B /* Info.plist */,
-				A1000000000000000000000D /* Assets.xcassets */,
-				D10000000000000000000008 /* Products */,
+				0FBD421222BD923BFD2356C3 /* InfoPlist.strings */,
+				F4713994E6A5232C31472725 /* Assets.xcassets */,
+				3F4A544A02C0760BB649EFDE /* FilePanes.swift */,
+				7B6766FE4D538541310975AA /* FiuuuMacApp.swift */,
+				A99EE6401E338A52383EECF4 /* MainWindow.swift */,
+				BA009BAC55BCE60107A6C207 /* QueuePane.swift */,
+				EDD9A6222302102B263E058F /* SiteManager.swift */,
+				30096E8323C85CE6422708B9 /* WindowModel.swift */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		0D4B04A4D788C919A437573D /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				419DBAF570F46D0D0F085A9B /* fiuuu_core.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		2B1D15762AE53B9AAD24C83F = {
+			isa = PBXGroup;
+			children = (
+				0D4B04A4D788C919A437573D /* Core */,
+				AFC85DE50B9F08FA10C11C7A /* iOS */,
+				07B86760E9099282314ACF85 /* Mac */,
+				A307713D098885921D927359 /* Shared */,
+				46881920CF3F1FBE56200858 /* ShareExtension */,
+				A13431E8AE91C8F534D7A858 /* Tests */,
+				AECC73F43D2C77A521D1E260 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		D10000000000000000000002 /* App */ = {isa = PBXGroup; children = (A10000000000000000000002, A10000000000000000000003,); path = Fiuuu/App; sourceTree = "<group>"; };
-		D10000000000000000000003 /* Models */ = {isa = PBXGroup; children = (A10000000000000000000004,); path = Fiuuu/Models; sourceTree = "<group>"; };
-		D10000000000000000000004 /* Security */ = {isa = PBXGroup; children = (A10000000000000000000005,); path = Fiuuu/Security; sourceTree = "<group>"; };
-		D10000000000000000000005 /* Persistence */ = {isa = PBXGroup; children = (A10000000000000000000006,); path = Fiuuu/Persistence; sourceTree = "<group>"; };
-		D10000000000000000000006 /* State */ = {isa = PBXGroup; children = (A10000000000000000000007, A10000000000000000000013,); path = Fiuuu/State; sourceTree = "<group>"; };
-		D10000000000000000000007 /* Views */ = {isa = PBXGroup; children = (A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000C, A1000000000000000000000E,); path = Fiuuu/Views; sourceTree = "<group>"; };
-		D10000000000000000000008 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000001,); name = Products; sourceTree = "<group>"; };
-		D10000000000000000000009 /* Rust core */ = {isa = PBXGroup; children = (D1000000000000000000000A, A10000000000000000000012,); name = "Rust core"; sourceTree = "<group>"; };
-		D1000000000000000000000A /* UniFFI bindings */ = {isa = PBXGroup; children = (A1000000000000000000000F, A10000000000000000000010, A10000000000000000000011,); path = core/bindings; sourceTree = SOURCE_ROOT; };
-
-		E10000000000000000000001 /* Project object */ = {
-			isa = PBXProject;
-			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {F10000000000000000000001 = {CreatedOnToolsVersion = 16.0;};};};
-			buildConfigurationList = E10000000000000000000002;
-			compatibilityVersion = "Xcode 15.0";
-			developmentRegion = en;
-			hasScannedForEncodings = 0;
-			knownRegions = (en, Base, pl,);
-			mainGroup = D10000000000000000000001;
-			productRefGroup = D10000000000000000000008;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (F10000000000000000000001,);
+		46881920CF3F1FBE56200858 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				B92F76BE3D57B3570A21309F /* ShareModel.swift */,
+				4D68052727F80643A4BCEB16 /* ShareScreen.swift */,
+				E2995C9CE785E529627D89E0 /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
 		};
-		E10000000000000000000002 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (E10000000000000000000003, E10000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		E10000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0;}; name = Debug; };
-		E10000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0;}; name = Release; };
+		4F4C88B9440B8B86A0F8C027 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				E6EF7EF88633B0F4FE932AB2 /* ScreensTests.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		858C06CBDE99BA2C4DE09CB1 /* State */ = {
+			isa = PBXGroup;
+			children = (
+				036E24FAF92A8C7276342C14 /* ActivityLog.swift */,
+				5ED68F92EA351B15E29787FC /* AppFolders.swift */,
+				4C86D0EFC315E752870AC0B5 /* AppModel.swift */,
+				5DC9F9F22B7080B171BB2985 /* Demo.swift */,
+				B84DEA977886B7595163C2B6 /* FileZillaImport.swift */,
+				84BB949CE0D4746AF7BA1017 /* RemoteBrowser.swift */,
+				42823BB1D48FBD02EE3D0375 /* ServerLibrary.swift */,
+				DD2A3637AAA3C7ABCBCAAB8B /* ServerSync.swift */,
+				75AAE69C5F9AE8CFC94175FD /* TransferPlan.swift */,
+				988B63DD3AFBBA9EF4B2E43B /* TransferQueue.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		944D8CB86F4E1C38A997FC4F /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				FFE838D0A892EFDBAF7492A5 /* FileDialogs.swift */,
+				9D46316E741DA48726F1757B /* IdentitySheet.swift */,
+				BC06EC81179CCF93D1773A07 /* LockScreen.swift */,
+				39AAE7134B8B5241FC92C9CC /* ServerForm.swift */,
+				5076481CF471A626B36C8D2C /* SettingsRows.swift */,
+				20BE46BE4A732ED1CD18EE74 /* Style.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A13431E8AE91C8F534D7A858 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				DEE53E0A01A76C601D6CB6FF /* MacUI */,
+				4F4C88B9440B8B86A0F8C027 /* UI */,
+				CA1BBCC0EF1E9C653FE29E04 /* Unit */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		A307713D098885921D927359 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F8D97AA7C5E6A45909098BCB /* Models */,
+				EFB15356001A15121FF1425C /* Remote */,
+				BBAF63129EB79842A2816358 /* Security */,
+				858C06CBDE99BA2C4DE09CB1 /* State */,
+				944D8CB86F4E1C38A997FC4F /* Views */,
+				2E355D6DF61DBDFFE10FDF2B /* AppError.swift */,
+				C8B72F474B7353F3279037DA /* Assets.xcassets */,
+				591352F24B1921F3C949EF97 /* PrivacyInfo.xcprivacy */,
+				9F56DEDCBB4600DAFA3734C6 /* Text.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AECC73F43D2C77A521D1E260 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2D0A7701D77F32FBDEEB16DF /* Fiuuu.app */,
+				AE79808EC734AA252ED75D33 /* Fiuuu.app */,
+				4ADB04C4025098357E16B9A4 /* FiuuuMacUITests.xctest */,
+				07C2FAC35228E1CE80A46B79 /* FiuuuShare.appex */,
+				0005ED11B0E0CF84ABDCC3CA /* FiuuuTests.xctest */,
+				D08CAA9D64077A786C728B7F /* FiuuuUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AFC85DE50B9F08FA10C11C7A /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				0192B0FB19F101A3A1E6A5AB /* InfoPlist.strings */,
+				EC46B4894BD05CF2AC702EB5 /* Shared */,
+				77182DC9B88AFC5D6F8F6E4D /* Assets.xcassets */,
+				412C46F37A852171EE55F904 /* BackgroundTransfers.swift */,
+				BFB6B80E37AD3EDB565EDCC5 /* DeviceFolder.swift */,
+				8C4129D09CE8CEE9ACD86097 /* FiuuuApp.swift */,
+				673A2F991387EDD37B47AFD3 /* OutgoingFiles.swift */,
+				3E94C48CC60AD493D23593D6 /* RemoteFolder.swift */,
+				1D07F3CEFB2FF1E95B1B9A48 /* RemotePreview.swift */,
+				8CC4A58742C4FB47DFD00EB9 /* ServerFiles.swift */,
+				F670BB4EC615EE1FDE871CBD /* ServersScreen.swift */,
+				52338A308362CEF32C8238E6 /* TransfersScreen.swift */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		BBAF63129EB79842A2816358 /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				EDB8664F68A472A3E85926E1 /* AppLock.swift */,
+				87318BEAB31EE3809F80F26D /* DeviceKey.swift */,
+				F822B4B41779DFEB40715162 /* SecretStore.swift */,
+			);
+			path = Security;
+			sourceTree = "<group>";
+		};
+		CA1BBCC0EF1E9C653FE29E04 /* Unit */ = {
+			isa = PBXGroup;
+			children = (
+				6B1CEE1D083DF3331BECBF96 /* LogicTests.swift */,
+			);
+			path = Unit;
+			sourceTree = "<group>";
+		};
+		DEE53E0A01A76C601D6CB6FF /* MacUI */ = {
+			isa = PBXGroup;
+			children = (
+				05297D15FBE11207549AF704 /* MacScreensTests.swift */,
+			);
+			path = MacUI;
+			sourceTree = "<group>";
+		};
+		EC46B4894BD05CF2AC702EB5 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C36A9913BB108D211E8B36E8 /* Rows.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		EFB15356001A15121FF1425C /* Remote */ = {
+			isa = PBXGroup;
+			children = (
+				DE224B5789C3CF15DC0EDFBB /* Connection.swift */,
+			);
+			path = Remote;
+			sourceTree = "<group>";
+		};
+		F8D97AA7C5E6A45909098BCB /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8AA68E7C660864B6468BE8F0 /* LocalEntry.swift */,
+				4824D7C0694F45FC2AF64B0D /* RemoteDrag.swift */,
+				AD3394DD441E6A518870B740 /* ServerProfile.swift */,
+				9F00000CE5B4C82893F817D1 /* Transfer.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
 
-		F10000000000000000000001 /* Fiuuu */ = {
+/* Begin PBXNativeTarget section */
+		22A75707BF44F4646BB60372 /* FiuuuUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F10000000000000000000002;
-			buildPhases = (C10000000000000000000004, C10000000000000000000001, C10000000000000000000002, C10000000000000000000003,);
-			buildRules = ();
-			dependencies = ();
+			buildConfigurationList = 5532B59A87BC0662452E2E01 /* Build configuration list for PBXNativeTarget "FiuuuUITests" */;
+			buildPhases = (
+				2AAC076E35DCEB6719F4191C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EC9B078E7ECF06F0D5B75195 /* PBXTargetDependency */,
+			);
+			name = FiuuuUITests;
+			packageProductDependencies = (
+			);
+			productName = FiuuuUITests;
+			productReference = D08CAA9D64077A786C728B7F /* FiuuuUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		2ED60C9CA133E90CCA6B87ED /* FiuuuShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 73D2F655162ABD2769D6A54B /* Build configuration list for PBXNativeTarget "FiuuuShare" */;
+			buildPhases = (
+				051A8F6144D0A31A2B0D45F9 /* Build the Rust core */,
+				B2AFC805A7444BF79B07085F /* Sources */,
+				27EDBFCA209C1E7070B55A7A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiuuuShare;
+			packageProductDependencies = (
+			);
+			productName = FiuuuShare;
+			productReference = 07C2FAC35228E1CE80A46B79 /* FiuuuShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		522A29809F165841C3A04574 /* Fiuuu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 325A81483436EEEFEDA3AE62 /* Build configuration list for PBXNativeTarget "Fiuuu" */;
+			buildPhases = (
+				81BA4E3B037A1223A4636F73 /* Build the Rust core */,
+				8BB9C1A50C48BAF35A71D924 /* Sources */,
+				B6B78493EC74C9CAFA4F0CF3 /* Resources */,
+				EA5A483B00EA8DF4626A44F5 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				58D9006698AC5F66BA14A002 /* PBXTargetDependency */,
+			);
 			name = Fiuuu;
+			packageProductDependencies = (
+			);
 			productName = Fiuuu;
-			productReference = A10000000000000000000001;
+			productReference = 2D0A7701D77F32FBDEEB16DF /* Fiuuu.app */;
 			productType = "com.apple.product-type.application";
 		};
-		F10000000000000000000002 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (F10000000000000000000003, F10000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		F10000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Fiuuu/Info.plist;
+		584600351059E5C5D777B2D2 /* FiuuuMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9FA4923FD2E206DFBD063499 /* Build configuration list for PBXNativeTarget "FiuuuMac" */;
+			buildPhases = (
+				402CE6098EF0C129578ABF03 /* Build the Rust core */,
+				DDAE47DDD46942CF4205D593 /* Sources */,
+				95BE8381543F73E7ED54D344 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiuuuMac;
+			packageProductDependencies = (
+			);
+			productName = FiuuuMac;
+			productReference = AE79808EC734AA252ED75D33 /* Fiuuu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7F667D6EADC7A84C0E28957C /* FiuuuMacUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3641AB8AD8C9A6C9A03B1699 /* Build configuration list for PBXNativeTarget "FiuuuMacUITests" */;
+			buildPhases = (
+				E5F189A0931BD5BD920DE5AA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				65BEE929C3426082959BA0A9 /* PBXTargetDependency */,
+			);
+			name = FiuuuMacUITests;
+			packageProductDependencies = (
+			);
+			productName = FiuuuMacUITests;
+			productReference = 4ADB04C4025098357E16B9A4 /* FiuuuMacUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		BFDC032F3DAF5B92567D01CD /* FiuuuTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CEB109BC2EDD4237E9B94D67 /* Build configuration list for PBXNativeTarget "FiuuuTests" */;
+			buildPhases = (
+				C9C0ED0680CB8FE1C3A48ECD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				148AB1694B588313E4CE7D39 /* PBXTargetDependency */,
+			);
+			name = FiuuuTests;
+			packageProductDependencies = (
+			);
+			productName = FiuuuTests;
+			productReference = 0005ED11B0E0CF84ABDCC3CA /* FiuuuTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C1C266D72FCA8A8D1579ED32 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					22A75707BF44F4646BB60372 = {
+						TestTargetID = 522A29809F165841C3A04574;
+					};
+					7F667D6EADC7A84C0E28957C = {
+						TestTargetID = 584600351059E5C5D777B2D2;
+					};
+				};
+			};
+			buildConfigurationList = 54381FCDA61AA28617717C47 /* Build configuration list for PBXProject "Fiuuu" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				pl,
+			);
+			mainGroup = 2B1D15762AE53B9AAD24C83F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AECC73F43D2C77A521D1E260 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				522A29809F165841C3A04574 /* Fiuuu */,
+				2ED60C9CA133E90CCA6B87ED /* FiuuuShare */,
+				584600351059E5C5D777B2D2 /* FiuuuMac */,
+				BFDC032F3DAF5B92567D01CD /* FiuuuTests */,
+				22A75707BF44F4646BB60372 /* FiuuuUITests */,
+				7F667D6EADC7A84C0E28957C /* FiuuuMacUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		27EDBFCA209C1E7070B55A7A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C900379FDF5243C301CC253 /* Assets.xcassets in Resources */,
+				ABE4A36DBC45EC8BFD7C767D /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95BE8381543F73E7ED54D344 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A0106B7FBE296D94E516964 /* Assets.xcassets in Resources */,
+				4EB4A14868811E7E303D07DD /* Assets.xcassets in Resources */,
+				631798E650A9A1956AB1F8F9 /* InfoPlist.strings in Resources */,
+				949606997272D161E0B76104 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B6B78493EC74C9CAFA4F0CF3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C9738C63C69CA693B5F595E /* Assets.xcassets in Resources */,
+				F1976E62881171428DF9ED32 /* Assets.xcassets in Resources */,
+				97D03D80A20EE8E6B4FD4EA6 /* InfoPlist.strings in Resources */,
+				75008DA7B7AF88F3F8DC0285 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		051A8F6144D0A31A2B0D45F9 /* Build the Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build the Rust core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "#!/bin/sh\n# Xcode build phase: builds the Rust core for the current platform and architectures.\nset -eu\nexport PATH=\"$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\n\noutput=\"$SRCROOT/core/build/$PLATFORM_NAME\"\nmkdir -p \"$output\"\nlibraries=\"\"\nfor arch in $ARCHS; do\n  case \"$PLATFORM_NAME-$arch\" in\n    iphoneos-arm64) target=aarch64-apple-ios ;;\n    iphonesimulator-arm64) target=aarch64-apple-ios-sim ;;\n    iphonesimulator-x86_64) target=x86_64-apple-ios ;;\n    macosx-arm64) target=aarch64-apple-darwin ;;\n    macosx-x86_64) target=x86_64-apple-darwin ;;\n    *) echo \"error: the Rust core has no target for $PLATFORM_NAME $arch\" >&2; exit 1 ;;\n  esac\n  (\n    cd \"$SRCROOT/core\"\n    rustup target add \"$target\" >/dev/null 2>&1 || true\n    # Cargo finds the right SDK itself; Xcode's value would break tools built for this Mac.\n    env -u SDKROOT cargo build --locked --release --lib --target \"$target\"\n  )\n  libraries=\"$libraries $SRCROOT/core/target/$target/release/libfiuuu_core.a\"\ndone\n\n# Several targets may run this at once, so the finished file is moved into place.\npart=\"$output/$TARGET_NAME.part\"\nlipo -create $libraries -output \"$part\"\nmv \"$part\" \"$output/libfiuuu_core.a\"\n";
+		};
+		402CE6098EF0C129578ABF03 /* Build the Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build the Rust core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "#!/bin/sh\n# Xcode build phase: builds the Rust core for the current platform and architectures.\nset -eu\nexport PATH=\"$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\n\noutput=\"$SRCROOT/core/build/$PLATFORM_NAME\"\nmkdir -p \"$output\"\nlibraries=\"\"\nfor arch in $ARCHS; do\n  case \"$PLATFORM_NAME-$arch\" in\n    iphoneos-arm64) target=aarch64-apple-ios ;;\n    iphonesimulator-arm64) target=aarch64-apple-ios-sim ;;\n    iphonesimulator-x86_64) target=x86_64-apple-ios ;;\n    macosx-arm64) target=aarch64-apple-darwin ;;\n    macosx-x86_64) target=x86_64-apple-darwin ;;\n    *) echo \"error: the Rust core has no target for $PLATFORM_NAME $arch\" >&2; exit 1 ;;\n  esac\n  (\n    cd \"$SRCROOT/core\"\n    rustup target add \"$target\" >/dev/null 2>&1 || true\n    # Cargo finds the right SDK itself; Xcode's value would break tools built for this Mac.\n    env -u SDKROOT cargo build --locked --release --lib --target \"$target\"\n  )\n  libraries=\"$libraries $SRCROOT/core/target/$target/release/libfiuuu_core.a\"\ndone\n\n# Several targets may run this at once, so the finished file is moved into place.\npart=\"$output/$TARGET_NAME.part\"\nlipo -create $libraries -output \"$part\"\nmv \"$part\" \"$output/libfiuuu_core.a\"\n";
+		};
+		81BA4E3B037A1223A4636F73 /* Build the Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build the Rust core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "#!/bin/sh\n# Xcode build phase: builds the Rust core for the current platform and architectures.\nset -eu\nexport PATH=\"$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\n\noutput=\"$SRCROOT/core/build/$PLATFORM_NAME\"\nmkdir -p \"$output\"\nlibraries=\"\"\nfor arch in $ARCHS; do\n  case \"$PLATFORM_NAME-$arch\" in\n    iphoneos-arm64) target=aarch64-apple-ios ;;\n    iphonesimulator-arm64) target=aarch64-apple-ios-sim ;;\n    iphonesimulator-x86_64) target=x86_64-apple-ios ;;\n    macosx-arm64) target=aarch64-apple-darwin ;;\n    macosx-x86_64) target=x86_64-apple-darwin ;;\n    *) echo \"error: the Rust core has no target for $PLATFORM_NAME $arch\" >&2; exit 1 ;;\n  esac\n  (\n    cd \"$SRCROOT/core\"\n    rustup target add \"$target\" >/dev/null 2>&1 || true\n    # Cargo finds the right SDK itself; Xcode's value would break tools built for this Mac.\n    env -u SDKROOT cargo build --locked --release --lib --target \"$target\"\n  )\n  libraries=\"$libraries $SRCROOT/core/target/$target/release/libfiuuu_core.a\"\ndone\n\n# Several targets may run this at once, so the finished file is moved into place.\npart=\"$output/$TARGET_NAME.part\"\nlipo -create $libraries -output \"$part\"\nmv \"$part\" \"$output/libfiuuu_core.a\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2AAC076E35DCEB6719F4191C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1E73B3B1024361837D22464 /* ScreensTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8BB9C1A50C48BAF35A71D924 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E671302E57624E2BE679DBCA /* ActivityLog.swift in Sources */,
+				199C3019EC9BA900503F8D3E /* AppError.swift in Sources */,
+				3BF3FCAF7953E30605C1EFF0 /* AppFolders.swift in Sources */,
+				1D7C2FCE52489D512E2BC28C /* AppLock.swift in Sources */,
+				A7B9EC34CA3AF39DF564CAC0 /* AppModel.swift in Sources */,
+				5E229B4071218D008DDCA8EB /* BackgroundTransfers.swift in Sources */,
+				3C23DD54C5B8ADE64EF5A46C /* Connection.swift in Sources */,
+				172706376E8DDA88C4739251 /* Demo.swift in Sources */,
+				33341A906F636175DFC6D652 /* DeviceFolder.swift in Sources */,
+				0202644B648B120E8EBA9D22 /* DeviceKey.swift in Sources */,
+				AEEA9473CB5AF9AF22EB7305 /* FileDialogs.swift in Sources */,
+				2ED3452F000F21C997523819 /* FileZillaImport.swift in Sources */,
+				37026CD70EC2CA20B53A68E9 /* FiuuuApp.swift in Sources */,
+				778440596031D419EC27C2D4 /* IdentitySheet.swift in Sources */,
+				C401A6EAD020D2F9FF6C2CBD /* LocalEntry.swift in Sources */,
+				F573B1F39D15574715D31B59 /* LockScreen.swift in Sources */,
+				63C036B269B5AABBEBB4A95D /* OutgoingFiles.swift in Sources */,
+				1AD3F164822DBAAB4DB1EC07 /* RemoteBrowser.swift in Sources */,
+				67C58BE5A354E88E7842D741 /* RemoteDrag.swift in Sources */,
+				5AB1C1EDA9103ACB6E0EC99D /* RemoteFolder.swift in Sources */,
+				D93EA4CDB68CE33F0DB0799C /* RemotePreview.swift in Sources */,
+				24497D60529C866F723F58B4 /* Rows.swift in Sources */,
+				25389AE24928823F4A79BA17 /* SecretStore.swift in Sources */,
+				0095E62E4338FB1DF7E88E78 /* ServerFiles.swift in Sources */,
+				982BF55D0AE3456E12BEC32F /* ServerForm.swift in Sources */,
+				21904B202EE3AE5EFA133A9E /* ServerLibrary.swift in Sources */,
+				5A8242AF6C041D7E55564540 /* ServerProfile.swift in Sources */,
+				3270311648AD1243EC21D811 /* ServerSync.swift in Sources */,
+				F49AD2BF27B28DB8658912F3 /* ServersScreen.swift in Sources */,
+				6D128279F102F707832BDD10 /* SettingsRows.swift in Sources */,
+				C8DA005FC126D09DFACDD241 /* Style.swift in Sources */,
+				BD4244C161488636BCFF909F /* Text.swift in Sources */,
+				2DED855DA5B57D12A35BF49B /* Transfer.swift in Sources */,
+				353D8C5D90636D2E5DF81670 /* TransferPlan.swift in Sources */,
+				F1FE1AD8C19281ED73D41532 /* TransferQueue.swift in Sources */,
+				E7E04B492B8D97E578FF3EC1 /* TransfersScreen.swift in Sources */,
+				3A3C7EFF02F7A0E13395E860 /* fiuuu_core.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2AFC805A7444BF79B07085F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79193BB4C5C9B910F93114E0 /* ActivityLog.swift in Sources */,
+				1176547CB8B776D5A33ED4B7 /* AppError.swift in Sources */,
+				AB8CCA26676B4F302F729E44 /* AppFolders.swift in Sources */,
+				2B900D9B95F1B5A273CBEC8A /* AppLock.swift in Sources */,
+				CC7155F8ADBE7E75D9E27D53 /* AppModel.swift in Sources */,
+				D4B0E6750391E005332B387E /* Connection.swift in Sources */,
+				D60D7689CC53BD13A525B99E /* Demo.swift in Sources */,
+				812CD5EBCD2C1051F86F96C0 /* DeviceKey.swift in Sources */,
+				0E301EB5E3BEC18CC16B9BD3 /* FileDialogs.swift in Sources */,
+				7EBB0164CDE9FE9C726065F5 /* FileZillaImport.swift in Sources */,
+				DB90F6EE15DDE15C601D2B37 /* IdentitySheet.swift in Sources */,
+				752C874B0E5492F8B5DA612E /* LocalEntry.swift in Sources */,
+				978B3A6FB8601EB7E9EB18F8 /* LockScreen.swift in Sources */,
+				B18A9D5E98FA9D947E296BB8 /* RemoteBrowser.swift in Sources */,
+				1828AC8C2833971B5B1B2297 /* RemoteDrag.swift in Sources */,
+				A6FC80C2AE6F7718B496B472 /* Rows.swift in Sources */,
+				0C8707DE46D763A7CF714E25 /* SecretStore.swift in Sources */,
+				4E4A670E164B2F5428318083 /* ServerForm.swift in Sources */,
+				A015EF0CCA3358DD97FDD8E3 /* ServerLibrary.swift in Sources */,
+				14D11AD197E2C6D1DBFB4058 /* ServerProfile.swift in Sources */,
+				BD32F8F3B9E74418E66B1BD5 /* ServerSync.swift in Sources */,
+				80CDCDC6A736652BCBDA9B10 /* SettingsRows.swift in Sources */,
+				F506975434F8D411ED9BF5F9 /* ShareModel.swift in Sources */,
+				DD8BA75967F616B5EC71851E /* ShareScreen.swift in Sources */,
+				6781797C148D1513B4B94527 /* ShareViewController.swift in Sources */,
+				1DD52823B55ECD93C1770B1C /* Style.swift in Sources */,
+				77A8D5D3A32C43188141D61E /* Text.swift in Sources */,
+				C6FC9EDA88C6D73B4C09DB60 /* Transfer.swift in Sources */,
+				79842220CEE143118CE257CF /* TransferPlan.swift in Sources */,
+				E11460F8F7D7934DA429AA8D /* TransferQueue.swift in Sources */,
+				2E79D5F25386E888A790C6EA /* fiuuu_core.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C9C0ED0680CB8FE1C3A48ECD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD1184B81012847F101B2D66 /* LogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDAE47DDD46942CF4205D593 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				436665C47BF47036A9B29BE4 /* ActivityLog.swift in Sources */,
+				3E28D7DDED31E52FBC2E8804 /* AppError.swift in Sources */,
+				400194A3BE7902C8DA4B8F08 /* AppFolders.swift in Sources */,
+				B41FDFB3697EC2836DB4D717 /* AppLock.swift in Sources */,
+				9CEC3A0EE5AE5994046DBF63 /* AppModel.swift in Sources */,
+				69C75BAD38E07193E71F2C57 /* Connection.swift in Sources */,
+				61B2B04EC1853AB4E173687D /* Demo.swift in Sources */,
+				CC76793F7EC14D05493B54D3 /* DeviceKey.swift in Sources */,
+				DB9538FEFA3B047AD1DC8EBF /* FileDialogs.swift in Sources */,
+				37395582C413EEA029744CF0 /* FilePanes.swift in Sources */,
+				4A8E107F21D56A78788BFC78 /* FileZillaImport.swift in Sources */,
+				8F0C9D615AB3D6EA3407F73F /* FiuuuMacApp.swift in Sources */,
+				D8B10FB7A7E93835DD8345DB /* IdentitySheet.swift in Sources */,
+				C9EFD28547197CA22B5EB688 /* LocalEntry.swift in Sources */,
+				2BED1BE90F50D5792D0083AD /* LockScreen.swift in Sources */,
+				B77F567A1F8DFEEA397E3EF7 /* MainWindow.swift in Sources */,
+				45E35CB53ACA51F48ACB4962 /* QueuePane.swift in Sources */,
+				62443F91EAED609B70F8148D /* RemoteBrowser.swift in Sources */,
+				C71363737C0961360C2DFF3B /* RemoteDrag.swift in Sources */,
+				3D9AEDEB03FC098F9F4FD58F /* SecretStore.swift in Sources */,
+				1D062B3FA388C4EE63FAF1CA /* ServerForm.swift in Sources */,
+				7882D5AD888F113E20FE9023 /* ServerLibrary.swift in Sources */,
+				3E4E67A74BAF19859675BA92 /* ServerProfile.swift in Sources */,
+				36B805BFAED6D5DB01722532 /* ServerSync.swift in Sources */,
+				3983CE699A5B299FA3A026B3 /* SettingsRows.swift in Sources */,
+				E475FB085CC0A5185E18E484 /* SiteManager.swift in Sources */,
+				E9AA9DA0C1393A2C658A3EF3 /* Style.swift in Sources */,
+				08906931B59BAFFC408FE5DE /* Text.swift in Sources */,
+				651CDDF523D98ABFDD1F7901 /* Transfer.swift in Sources */,
+				DBE7CCC2459530C52035E6E5 /* TransferPlan.swift in Sources */,
+				54D1E430CCB81569C3EE5444 /* TransferQueue.swift in Sources */,
+				4FCE0A3142EDCE7CF06B87FD /* WindowModel.swift in Sources */,
+				AD13F01BEA810B45274E96CC /* fiuuu_core.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E5F189A0931BD5BD920DE5AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E3639F81D41FBB70525B082 /* MacScreensTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		148AB1694B588313E4CE7D39 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 522A29809F165841C3A04574 /* Fiuuu */;
+			targetProxy = 0BD6FBA6AF52A0C7A5BD140C /* PBXContainerItemProxy */;
+		};
+		58D9006698AC5F66BA14A002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2ED60C9CA133E90CCA6B87ED /* FiuuuShare */;
+			targetProxy = 50249BFEAAB6A4C3FA8A66F9 /* PBXContainerItemProxy */;
+		};
+		65BEE929C3426082959BA0A9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 584600351059E5C5D777B2D2 /* FiuuuMac */;
+			targetProxy = 73E51022F94A306D07DFCF84 /* PBXContainerItemProxy */;
+		};
+		EC9B078E7ECF06F0D5B75195 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 522A29809F165841C3A04574 /* Fiuuu */;
+			targetProxy = 81D1301FFD3F5A6756EE4859 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		0192B0FB19F101A3A1E6A5AB /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				6769E3E6276AEB751E3E0CA1 /* en */,
+				3C40576168E191E59EC62041 /* pl */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		0FBD421222BD923BFD2356C3 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				797C5592DBC73A3330BCDA60 /* en */,
+				C4DF67ADEA86EDB1C011D638 /* pl */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		00808B31D6CDD7EA45387D3B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/bindings",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = (
+					"$(inherited)",
+					"-Xcc",
+					"-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
-				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
-				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
-				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
-				OTHER_SWIFT_FLAGS = ("$(inherited)", "-Xcc", "-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",);
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		137650A571010D1FDCA863DC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuUITests;
+				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-			}; name = Debug; };
-		F10000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Fiuuu/Info.plist;
+				TEST_TARGET_NAME = Fiuuu;
+			};
+			name = Release;
+		};
+		167DA190351B7413DD74905D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fiuuu.app/Fiuuu";
+			};
+			name = Debug;
+		};
+		1BEDAA838EE344E5764E09AA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuMacUITests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = FiuuuMac;
+			};
+			name = Debug;
+		};
+		22A363B5233F8E70064DDF41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(MAC_ENTITLEMENTS)";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				MAC_ENTITLEMENTS = Mac/Fiuuu.entitlements;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				PRODUCT_NAME = Fiuuu;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		2F07B3330AA60AF42D01513A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Fiuuu;
+			};
+			name = Debug;
+		};
+		30EFD5D18BD93C773CD4E41F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fiuuu.app/Fiuuu";
+			};
+			name = Release;
+		};
+		3262D407BB1E579665F9B8AC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/Fiuuu.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		33CDB68EDDCBE904882AF2E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/bindings",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_SWIFT_FLAGS = (
+					"$(inherited)",
+					"-Xcc",
+					"-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
-				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/core/build/$(PLATFORM_NAME)/$(CURRENT_ARCH)",);
-				OTHER_LDFLAGS = ("$(inherited)", "-lfiuuu_core",);
-				SWIFT_INCLUDE_PATHS = ("$(inherited)", "$(SRCROOT)/core/bindings",);
-				OTHER_SWIFT_FLAGS = ("$(inherited)", "-Xcc", "-fmodule-map-file=$(SRCROOT)/core/bindings/fiuuu_coreFFI.modulemap",);
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
 				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		41602593AE2597C7DE3F8154 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/FiuuuShare.entitlements;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu.Share;
+				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-			}; name = Release; };
+			};
+			name = Debug;
+		};
+		52F87CA82E803D067AE60DEC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/Fiuuu.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		97D90932EA6DAD4CD7DF6BAB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/FiuuuShare.entitlements;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu.Share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A1D80948BC71BA06FC38F155 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(MAC_ENTITLEMENTS)";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/core/build/$(PLATFORM_NAME)",
+				);
+				MAC_ENTITLEMENTS = Mac/Fiuuu.entitlements;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lfiuuu_core",
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.Fiuuu;
+				PRODUCT_NAME = Fiuuu;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		D5D5F466549CBB47689EB6DE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mateuszbirecki.FiuuuMacUITests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = FiuuuMac;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		325A81483436EEEFEDA3AE62 /* Build configuration list for PBXNativeTarget "Fiuuu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3262D407BB1E579665F9B8AC /* Debug */,
+				52F87CA82E803D067AE60DEC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3641AB8AD8C9A6C9A03B1699 /* Build configuration list for PBXNativeTarget "FiuuuMacUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1BEDAA838EE344E5764E09AA /* Debug */,
+				D5D5F466549CBB47689EB6DE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		54381FCDA61AA28617717C47 /* Build configuration list for PBXProject "Fiuuu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33CDB68EDDCBE904882AF2E4 /* Debug */,
+				00808B31D6CDD7EA45387D3B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5532B59A87BC0662452E2E01 /* Build configuration list for PBXNativeTarget "FiuuuUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F07B3330AA60AF42D01513A /* Debug */,
+				137650A571010D1FDCA863DC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		73D2F655162ABD2769D6A54B /* Build configuration list for PBXNativeTarget "FiuuuShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				41602593AE2597C7DE3F8154 /* Debug */,
+				97D90932EA6DAD4CD7DF6BAB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9FA4923FD2E206DFBD063499 /* Build configuration list for PBXNativeTarget "FiuuuMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1D80948BC71BA06FC38F155 /* Debug */,
+				22A363B5233F8E70064DDF41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CEB109BC2EDD4237E9B94D67 /* Build configuration list for PBXNativeTarget "FiuuuTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				167DA190351B7413DD74905D /* Debug */,
+				30EFD5D18BD93C773CD4E41F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
 	};
-	rootObject = E10000000000000000000001;
+	rootObject = C1C266D72FCA8A8D1579ED32 /* Project object */;
 }

@@ -436,6 +436,13 @@ impl FtpSession {
             let _ = self.client.custom_command(format!("MFMT {stamp} {written}"), &[Status::File, Status::CommandOk, Status::RequestedFileActionOk]);
         }
         if written != target {
+            if exists {
+                // A replaced script stays executable and a private file stays private.
+                let old = self.list(&remote_parent(target))?.into_iter().find(|entry| entry.path == target);
+                if let Some(mode) = old.and_then(|entry| entry.permissions) {
+                    let _ = self.set_permissions(&written, mode);
+                }
+            }
             self.put_in_place(&written, target, exists, &options.transfer_id)?;
         }
         progress.finish(total);

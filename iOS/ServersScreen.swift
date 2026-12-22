@@ -1,0 +1,159 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Saved servers. On an iPad the list stays beside the open folder.
+struct ServersScreen: View {
+    let app: AppModel
+    let showTransfers: () -> Void
+    @State private var selection: UUID?
+    @State private var draft: ServerDraft?
+    @State private var removed: ServerProfile?
+    @State private var isImporting = false
+    @State private var importedCount: Int?
+    @State private var problem: String?
+
+    var body: some View {
+        NavigationSplitView {
+            list
+                .navigationTitle(tr("Serwery", "Servers"))
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu(tr("Dodaj", "Add"), systemImage: "plus") {
+                            Button(tr("Nowy serwer", "New Server"), systemImage: "server.rack") { draft = ServerDraft() }
+                            Button(tr("Importuj z FileZilli", "Import From FileZilla"), systemImage: "square.and.arrow.down") { isImporting = true }
+                        }
+                    }
+                }
+        } detail: {
+            if let profile = app.library.profile(selection) {
+                ServerFiles(app: app, browser: app.browser(for: profile), edit: { draft = ServerDraft(profile) }, showTransfers: showTransfers)
+                    .id(profile)
+            } else {
+                ContentUnavailableView(tr("Wybierz serwer", "Choose a server"), systemImage: "server.rack")
+            }
+        }
+        .sheet(item: $draft) { ServerEditor(app: app, draft: $0) }
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
+        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
+        .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported servers: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
+            Text(tr("Hasła są teraz w pęku kluczy. Usuń plik eksportu, bo zapisano w nim hasła, które każdy może odczytać.", "The passwords are now in the keychain. Delete the export file, because anyone can read the passwords in it."))
+        }
+        #if DEBUG
+        .onAppear { if CommandLine.arguments.contains("-connect") { selection = app.library.profiles.first?.id } }
+        #endif
+    }
+
+    private var list: some View {
+        List(selection: $selection) {
+            ForEach(app.library.profiles) { profile in
+                NavigationLink(value: profile.id) { ServerRow(profile: profile, isConnected: app.browser(for: profile).isConnected) }
+                    .swipeActions {
+                        Button(tr("Usuń", "Delete"), role: .destructive) { removed = profile }
+                        Button(tr("Edytuj", "Edit")) { draft = ServerDraft(profile) }
+                    }
+                    .contextMenu {
+                        Button(tr("Edytuj", "Edit"), systemImage: "pencil") { draft = ServerDraft(profile) }
+                        Button(tr("Usuń", "Delete"), systemImage: "trash", role: .destructive) { removed = profile }
+                    }
+            }
+        }
+        .overlay {
+            if app.library.profiles.isEmpty {
+                ContentUnavailableView {
+                    Label { Text(tr("Dodaj pierwszy serwer", "Add your first server")) } icon: {
+                        Image("FiuuuMark").resizable().scaledToFit().frame(width: 72, height: 72)
+                    }
+                } description: {
+                    Text(tr("SFTP, FTPS i FTP. Adres i hasło dostaniesz od firmy hostingowej, agencji albo administratora.", "SFTP, FTPS and FTP. Your hosting company, agency or administrator gives you the address and password."))
+                } actions: {
+                    Button(tr("Nowy serwer", "New Server")) { draft = ServerDraft() }.buttonStyle(.mainAction)
+                    Button(tr("Importuj z FileZilli", "Import From FileZilla")) { isImporting = true }.frame(minHeight: 44)
+                }
+            }
+        }
+        .confirmationDialog(tr("Usunąć serwer „\(removed?.displayName ?? "")”?", "Delete “\(removed?.displayName ?? "")”?"), isPresented: .present($removed), titleVisibility: .visible, presenting: removed) { profile in
+            Button(tr("Usuń", "Delete"), role: .destructive) { remove(profile) }
+        } message: { _ in
+            Text(tr("Zniknie też zapisane hasło lub klucz. Pliki na serwerze zostaną.", "The saved password or key is deleted too. Files on the server stay."))
+        }
+    }
+
+    private func remove(_ profile: ServerProfile) {
+        do {
+            if selection == profile.id { selection = nil }
+            app.forget(profile.id)
+            try app.library.remove(profile)
+        } catch {
+            problem = explain(error)
+        }
+    }
+
+    private func importServers(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let hasAccess = url.startAccessingSecurityScopedResource()
+            defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+            importedCount = try app.importFileZilla(Data(contentsOf: url))
+        } catch {
+            problem = explain(error)
+        }
+    }
+}
+
+private struct ServerRow: View {
+    let profile: ServerProfile
+    let isConnected: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(profile.displayName).font(.headline)
+            Text(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            HStack(spacing: 12) {
+                if profile.protocolType.isEncrypted {
+                    Label(profile.protocolType.title, systemImage: "lock.fill").foregroundStyle(.secondary)
+                } else {
+                    Label(tr("FTP bez szyfrowania", "FTP, not encrypted"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                }
+                if isConnected { Text(tr("Połączono", "Connected")).foregroundStyle(.secondary) }
+            }
+            .font(.footnote)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct ServerEditor: View {
+    let app: AppModel
+    @State var draft: ServerDraft
+    @State private var problem: String?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ServerForm(library: app.library, draft: $draft)
+                .navigationTitle(draft.isNew ? tr("Nowy serwer", "New Server") : tr("Dane serwera", "Server Details"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(tr("Anuluj", "Cancel")) { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) { Button(tr("Zapisz", "Save"), action: save) }
+                }
+                .alert(tr("Nie zapisano", "Not saved"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
+        }
+        .interactiveDismissDisabled()
+    }
+
+    private func save() {
+        if let missing = draft.missing(in: app.library) {
+            problem = missing
+            return
+        }
+        do {
+            try draft.save(in: app.library)
+            app.forget(draft.id)
+            dismiss()
+        } catch {
+            problem = explain(error)
+        }
+    }
+}

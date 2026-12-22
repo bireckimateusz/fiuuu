@@ -1,0 +1,199 @@
+import Foundation
+import Observation
+
+/// What the user typed for a server. `nil` fields leave the saved secret alone.
+struct NewSecrets {
+    var password: String?
+    var privateKey: String?
+    var passphrase: String?
+}
+
+/// A secret with the place it was entered for, so a changed address cannot redirect it.
+private struct BoundSecret: Codable {
+    var value: String
+    var endpoint: String
+}
+
+struct SavedServers: Codable, Equatable {
+    var profiles: [ServerProfile] = []
+    /// Deletions are remembered so another device does not bring a server back.
+    var deleted: [UUID: Date] = [:]
+
+    /// Keeps the newer version of every server. The order of the arguments does not matter.
+    func merged(with other: SavedServers) -> SavedServers {
+        let deleted = deleted.merging(other.deleted) { max($0, $1) }
+        var newest: [UUID: ServerProfile] = [:]
+        for profile in profiles + other.profiles {
+            if let known = newest[profile.id], known.updatedAt >= profile.updatedAt { continue }
+            newest[profile.id] = profile
+        }
+        let kept = newest.values.filter { profile in deleted[profile.id].map { $0 < profile.updatedAt } ?? true }
+        return SavedServers(profiles: kept.sorted { $0.id.uuidString < $1.id.uuidString }, deleted: deleted)
+    }
+}
+
+@MainActor
+@Observable
+final class ServerLibrary {
+    private(set) var saved = SavedServers()
+    private(set) var loadError: AppError?
+
+    @ObservationIgnored private let file: URL?
+    @ObservationIgnored private let keychain: SecretStore
+    /// Quick Connect servers live only until the app quits.
+    private var temporary: [ServerProfile] = []
+    @ObservationIgnored private let memory = MemoryStore()
+    /// Called after every local change.
+    @ObservationIgnored var didChange: (() -> Void)?
+
+    static let syncSettingKey = "syncServers"
+    var isSynced: Bool { AppFolders.defaults.bool(forKey: Self.syncSettingKey) }
+
+    var profiles: [ServerProfile] {
+        saved.profiles.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    init(file: URL? = AppFolders.servers, secrets: SecretStore = KeychainStore()) {
+        self.file = file
+        keychain = secrets
+        reload()
+    }
+
+    /// Reads the list again. The share extension and the app use the same file.
+    func reload() {
+        guard let file, FileManager.default.fileExists(atPath: file.path) else { return }
+        do {
+            saved = try JSONDecoder().decode(SavedServers.self, from: Data(contentsOf: file))
+            loadError = nil
+        } catch {
+            loadError = .storageUnreadable
+        }
+    }
+
+    func profile(_ id: UUID?) -> ServerProfile? {
+        saved.profiles.first { $0.id == id } ?? temporary.first { $0.id == id }
+    }
+
+    func isTemporary(_ profile: ServerProfile) -> Bool {
+        temporary.contains { $0.id == profile.id }
+    }
+
+    /// Remembers a server until the app quits, without writing anything down.
+    func addTemporary(_ profile: ServerProfile, password: String) throws {
+        temporary.append(profile)
+        try write(password, .password, for: profile)
+    }
+
+    private func store(for id: UUID) -> SecretStore {
+        temporary.contains { $0.id == id } ? memory : keychain
+    }
+
+    func save(_ profile: ServerProfile, secrets new: NewSecrets = NewSecrets()) throws {
+        var profile = profile
+        profile.host = profile.host.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.updatedAt = .now
+        let kinds: [(SecretKind, String?)] = [(.password, new.password), (.privateKey, new.privateKey), (.passphrase, new.passphrase)]
+        for case let (kind, value?) in kinds {
+            try write(value.isEmpty ? nil : value, kind, for: profile)
+        }
+        if let old = self.profile(profile.id), old.endpoint != profile.endpoint || old.protocolType != profile.protocolType {
+            try keychain.write(nil, .identity, for: profile.id, synced: isSynced)
+        }
+        var next = saved
+        next.profiles.removeAll { $0.id == profile.id }
+        next.profiles.append(profile)
+        next.deleted[profile.id] = nil
+        try store(next)
+        didChange?()
+    }
+
+    func remove(_ profile: ServerProfile) throws {
+        var next = saved
+        next.profiles.removeAll { $0.id == profile.id }
+        next.deleted[profile.id] = .now
+        try store(next)
+        for kind in SecretKind.allCases {
+            try keychain.write(nil, kind, for: profile.id, synced: isSynced)
+        }
+        didChange?()
+    }
+
+    func merge(_ other: SavedServers) throws {
+        let next = saved.merged(with: other)
+        guard next != saved else { return }
+        let removed = saved.profiles.filter { profile in !next.profiles.contains { $0.id == profile.id } }
+        try store(next)
+        for profile in removed {
+            for kind in SecretKind.allCases {
+                try keychain.write(nil, kind, for: profile.id, synced: isSynced)
+            }
+        }
+    }
+
+    private func store(_ next: SavedServers) throws {
+        guard loadError == nil else { throw AppError.storageUnreadable }
+        if let file {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(next).write(to: file, options: [.atomic, .completeFileProtection])
+        }
+        saved = next
+    }
+
+    // MARK: Secrets
+
+    private func write(_ value: String?, _ kind: SecretKind, for profile: ServerProfile) throws {
+        let data = try value.map { try JSONEncoder().encode(BoundSecret(value: $0, endpoint: profile.endpoint)) }
+        try store(for: profile.id).write(data, kind, for: profile.id, synced: isSynced)
+    }
+
+    private func read(_ kind: SecretKind, for profile: ServerProfile) throws -> String? {
+        guard let data = try store(for: profile.id).read(kind, for: profile.id) else { return nil }
+        let bound = try JSONDecoder().decode(BoundSecret.self, from: data)
+        guard bound.endpoint == profile.endpoint else { throw AppError.addressChanged }
+        return bound.value
+    }
+
+    func hasSecret(_ kind: SecretKind, for profile: ServerProfile) -> Bool {
+        (try? read(kind, for: profile)) != nil
+    }
+
+    func trustedFingerprint(for profile: ServerProfile) throws -> String? {
+        do {
+            return try read(.identity, for: profile)
+        } catch AppError.addressChanged {
+            return nil
+        }
+    }
+
+    func trust(_ identity: ServerIdentity, for profile: ServerProfile) throws {
+        try write(identity.fingerprint, .identity, for: profile)
+    }
+
+    func credential(for profile: ServerProfile) throws -> Credential {
+        switch profile.signInMethod {
+        case .password:
+            guard let password = try read(.password, for: profile) else { throw AppError.credentialMissing }
+            return .password(password: password)
+        case .privateKey:
+            guard let key = try read(.privateKey, for: profile) else { throw AppError.credentialMissing }
+            return .privateKey(text: key, passphrase: try read(.passphrase, for: profile))
+        case .deviceKey:
+            guard let key = try DeviceKey.load() else { throw AppError.deviceKeyMissing }
+            return .hardwareKey(point: key.point, signer: key)
+        }
+    }
+
+    /// Rewrites every secret so it starts or stops travelling through iCloud Keychain.
+    func setSynced(_ synced: Bool) throws {
+        for profile in saved.profiles {
+            for kind in SecretKind.allCases {
+                if let value = try keychain.read(kind, for: profile.id) {
+                    try keychain.write(value, kind, for: profile.id, synced: synced)
+                }
+            }
+        }
+        AppFolders.defaults.set(synced, forKey: Self.syncSettingKey)
+        didChange?()
+    }
+}

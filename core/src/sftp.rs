@@ -338,8 +338,8 @@ impl SftpConnection {
     ) -> Result<u64> {
         self.run(async {
             let (mut file, total) = local::open_source(source)?;
-            let exists = self.sftp.symlink_metadata(target).await.is_ok();
-            if exists && !options.replace_existing {
+            let old = self.sftp.symlink_metadata(target).await.ok();
+            if old.is_some() && !options.replace_existing {
                 return Err(FiuuuError::AlreadyExists);
             }
             let written = if options.write_directly { target.to_owned() } else { partial_path(target, &options.transfer_id)? };
@@ -390,7 +390,12 @@ impl SftpConnection {
                 let _ = self.sftp.set_metadata(&written, attributes).await;
             }
             if written != target {
-                self.put_in_place(&written, target, exists, &options.transfer_id).await?;
+                // A replaced script stays executable and a private file stays private.
+                if let Some(mode) = old.as_ref().filter(|old| old.is_regular()).and_then(|old| old.permissions) {
+                    let attributes = FileAttributes { permissions: Some(mode & 0o777), ..FileAttributes::empty() };
+                    let _ = self.sftp.set_metadata(&written, attributes).await;
+                }
+                self.put_in_place(&written, target, old.is_some(), &options.transfer_id).await?;
             }
             progress.finish(total);
             Ok(done - offset)

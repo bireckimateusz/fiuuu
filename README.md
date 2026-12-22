@@ -1,26 +1,42 @@
 # Fiuuu
 
-Fiuuu is a native iPhone and iPad file-client project. The intended App Store price is a one-time $9 purchase. It has no subscription or in-app paywall.
+A file client for SFTP, FTPS and FTP on the Mac, iPhone and iPad. One purchase, no subscription, no account.
 
-Open `Fiuuu.xcodeproj` in Xcode 16 or newer and run the **Fiuuu** target on iOS/iPadOS 18 or newer.
+On the Mac it is laid out like FileZilla: quick connect and a log at the top, your files on the left, the server on the right, the transfer queue at the bottom. On the iPhone and iPad it also adds "Send to a server" to the share sheet.
 
-## In this build
+## Help
 
-- Four native sections: Servers, Files, Transfers, and Settings. Files is the first screen.
-- Saved SFTP, FTPS, and explicitly enabled FTP server profiles. There is no five-server cap.
-- Passwords, imported Ed25519/RSA (3072-bit minimum) private keys, and key passphrases stored in Keychain; server profiles do not contain credentials.
-- SFTP host keys are read before login, shown for explicit approval, and pinned to the server profile. A changed key blocks login until the user verifies and accepts it.
-- SFTP password and imported-key login, browsing, directory creation, upload/download, rename, and deletion are wired to a Rust core over UniFFI. Uploads use a temporary remote name before final rename; downloads are size checked and written into protected app storage.
-- Files imported from the Files app are copied into protected app storage and can be previewed, shared, or uploaded.
-- The Transfers tab records running, completed, and failed operations without inventing percentage progress.
-- Finishot's $9 lifetime referral offer is shown as pending. The separate checkout is a draft PR and has not passed a test checkout.
-- Original Fiuuu mark, 1024-pixel app icon, and an interactive HTML layout preview in `Preview/index.html`.
-- The linked Expo project builds this native Xcode project for the iOS Simulator on pull requests. The shared `Fiuuu` scheme and pinned Rust toolchain are committed; a signed device/TestFlight build still needs Apple Developer credentials.
+**The app asks whether this is the right server.** Every SSH server has a key, and its fingerprint is like a face. Compare the one on screen with the one from your administrator or hosting panel. Fiuuu remembers it and warns you if it changes. Your password is sent only after you approve.
 
-## Still to implement
+**FTPS fails with "no encryption".** The server offers only plain FTP. Ask for SFTP or FTPS. If there is no other way, choose FTP in the server details and confirm that you accept a connection anyone on the network can read.
 
-This project is not ready for sale yet. Secure Enclave key generation/signing, FTPS and FTP, transfer cancellation/resume/background handling, CloudKit profile sync, the share extension, server permissions, and protocol compatibility/security review remain outstanding. The iOS app has not been built with Xcode or exercised on a device in this environment.
+**An agency server rejects uploads.** Fiuuu first writes to a temporary name and then renames, so nobody picks up half a photo. Some accounts are not allowed to rename. Turn on "Write directly under the final name" for that server.
 
-The separate Finishot checkout is in [draft PR #1](https://github.com/bireckimateusz/finishot-web/pull/1). It remains disabled until the $9 USD one-time `FIUUU9` discount for the $169 lifetime product is verified in a test checkout and the route is deployed.
+**Moving from FileZilla.** In FileZilla choose File, Export and save the Site Manager entries. In Fiuuu choose Import From FileZilla. Delete the exported file afterwards, because the passwords in it are readable.
 
-`Preview/index.html` uses sample server and transfer data to show the intended layout. It is not a running client or a substitute for reviewing the native build in an iOS simulator.
+**Signing in with this device's key.** Choose "This device's key" in the server details, copy the public key and add it as a line in `~/.ssh/authorized_keys` on the server.
+
+Found a problem? [Open an issue](https://github.com/bireckimateusz/fiuuu/issues). Please leave out addresses and passwords.
+
+See also: [Privacy](PRIVACY.md), [Security](SECURITY.md).
+
+## Building
+
+You need Xcode 26, [rustup](https://rustup.rs) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+| Folder | What is in it |
+| --- | --- |
+| `core` | Protocols and transfers in Rust |
+| `Shared` | Models, keychain, queue, sync and views used on every device |
+| `Mac`, `iOS`, `ShareExtension` | The apps |
+| `Tests` | Unit and interface tests, with a demo server |
+
+`project.yml` is the source of `Fiuuu.xcodeproj`; run `xcodegen` after changing it. After changing the public part of the core, run `core/regenerate-bindings.sh`.
+
+Core tests need Python packages from `core/tests/servers/requirements.txt`:
+
+```sh
+cd core && FIUUU_TEST_PYTHON=/path/to/venv/bin/python cargo test
+```
+
+Every push runs the core tests, vsftpd and ProFTPD, a check for known vulnerabilities, and the interface tests on simulators and a Mac.
