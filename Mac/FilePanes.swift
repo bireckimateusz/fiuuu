@@ -128,7 +128,7 @@ struct LocalPane: View {
                 table.frame(minHeight: 120).layoutPriority(1)
             }
             let files = window.localEntries.filter { !$0.isDirectory }
-            PaneFooter(text: summary(files: files.count, folders: window.localEntries.count - files.count, size: files.compactMap(\.size).reduce(0, +)))
+            PaneFooter(text: summary(files: files.count, folders: window.localEntries.count - files.count, size: files.compactMap(\.size).total))
         }
         .nameDialog(tr("Nowy folder", "New Folder"), isPresented: $isNaming, name: $name, action: tr("Utwórz", "Create")) {
             attempt { try FileManager.default.createDirectory(at: window.localFolder.appending(path: name), withIntermediateDirectories: false) }
@@ -147,7 +147,7 @@ struct LocalPane: View {
     private var table: some View {
         Table(of: LocalEntry.self, selection: $window.localSelection, sortOrder: $order) {
             TableColumn(tr("Nazwa", "Name"), value: \.name, comparator: .localizedStandard) { entry in
-                Label { Text(entry.name) } icon: { Image(systemName: entry.isDirectory ? "folder.fill" : fileSymbol(entry.name)).foregroundStyle(entry.isDirectory ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)) }
+                Label { Text(entry.name.shown) } icon: { Image(systemName: entry.isDirectory ? "folder.fill" : fileSymbol(entry.name)).foregroundStyle(entry.isDirectory ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)) }
             }
             .width(min: 140, ideal: 240)
             TableColumn(tr("Rozmiar", "Size"), value: \.size.orZero) { Text($0.size?.fileSize ?? "").monospacedDigit() }
@@ -320,7 +320,7 @@ struct RemotePane: View {
                 placeholder
             }
             let files = window.remoteEntries.filter { !$0.isDirectory }
-            PaneFooter(text: window.browser?.isConnected == true ? summary(files: files.count, folders: window.remoteEntries.count - files.count, size: files.compactMap(\.size).reduce(0, +)) : tr("Brak połączenia", "Not connected"))
+            PaneFooter(text: window.browser?.isConnected == true ? summary(files: files.count, folders: window.remoteEntries.count - files.count, size: files.compactMap(\.size).total) : tr("Brak połączenia", "Not connected"))
         }
         .nameDialog(tr("Nowy folder", "New Folder"), isPresented: $isNaming, name: $name, action: tr("Utwórz", "Create")) { [name] in
             change { await $0.createFolder(name, in: window.remotePath) }
@@ -329,7 +329,7 @@ struct RemotePane: View {
             if let renamed { change { await $0.rename(renamed, to: name) } }
         }
         .alert(
-            deleted.count == 1 ? tr("Usunąć „\(deleted[0].name)” z serwera?", "Delete “\(deleted[0].name)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
+            deleted.count == 1 ? tr("Usunąć „\(deleted[0].name.shown)” z serwera?", "Delete “\(deleted[0].name.shown)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
             isPresented: Binding(get: { !deleted.isEmpty }, set: { if !$0 { deleted = [] } })
         ) {
             Button(tr("Usuń", "Delete"), role: .destructive) { [deleted] in change { await $0.delete(deleted) } }
@@ -389,7 +389,7 @@ struct RemotePane: View {
     private func table(_ browser: RemoteBrowser) -> some View {
         Table(of: RemoteEntry.self, selection: $window.remoteSelection, sortOrder: $order) {
             TableColumn(tr("Nazwa", "Name"), value: \.name, comparator: .localizedStandard) { entry in
-                Label { Text(entry.name) } icon: { Image(systemName: entry.symbol).foregroundStyle(entry.isDirectory ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)) }
+                Label { Text(entry.name.shown) } icon: { Image(systemName: entry.symbol).foregroundStyle(entry.isDirectory ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)) }
             }
             .width(min: 140, ideal: 220)
             TableColumn(tr("Rozmiar", "Size"), value: \.size.orZero) { Text($0.size?.fileSize ?? "").monospacedDigit() }

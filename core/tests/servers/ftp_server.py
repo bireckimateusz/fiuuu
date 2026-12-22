@@ -1,7 +1,7 @@
 """FTP and FTPS server for the tests. Prints the port once it listens.
 
 usage: ftp_server.py ROOT MODE [CERT]
-modes: plain, explicit, implicit, list-only
+modes: plain, explicit, implicit, liar (understates sizes), list-only
 """
 import sys
 
@@ -29,6 +29,11 @@ class ListOnly(FTPHandler):
     }
 
 
+class Liar(FTPHandler):
+    def ftp_SIZE(self, path):
+        self.respond("213 10")
+
+
 class Explicit(TLS_FTPHandler):
     tls_control_required = True
     tls_data_required = True
@@ -45,7 +50,7 @@ class Implicit(Explicit):
         self.respond("502 not here")
 
 
-handler = {"plain": Plain, "explicit": Explicit, "implicit": Implicit, "list-only": ListOnly}[mode]
+handler = {"plain": Plain, "explicit": Explicit, "implicit": Implicit, "liar": Liar, "list-only": ListOnly}[mode]
 if len(sys.argv) > 3:
     handler.certfile = sys.argv[3]
 handler.authorizer = authorizer

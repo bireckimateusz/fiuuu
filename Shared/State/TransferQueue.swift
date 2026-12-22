@@ -49,8 +49,8 @@ final class TransferQueue {
     /// Progress of everything that still runs, by size.
     var overall: (done: UInt64, total: UInt64) {
         transfers.lazy.filter(\.isActive).reduce(into: (0, 0)) { sum, transfer in
-            sum.done += transfer.transferred
-            sum.total += transfer.total ?? transfer.transferred
+            sum.done = [sum.done, transfer.transferred].total
+            sum.total = [sum.total, transfer.total ?? transfer.transferred].total
         }
     }
 

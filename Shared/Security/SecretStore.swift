@@ -7,28 +7,39 @@ enum SecretKind: String, CaseIterable {
     case identity
 }
 
+/// Every secret stays on this device. With sync on there is a second copy in iCloud Keychain,
+/// so turning sync off somewhere never takes a password away from another device.
+enum SecretPlace { case device, cloud }
+
 protocol SecretStore: AnyObject, Sendable {
-    func read(_ kind: SecretKind, for server: UUID) throws -> Data?
-    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, synced: Bool) throws
+    func read(_ kind: SecretKind, for server: UUID, in place: SecretPlace) throws -> Data?
+    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, in place: SecretPlace) throws
 }
 
-/// Keeps secrets in the system keychain. Synced ones travel through iCloud Keychain,
-/// which is end-to-end encrypted; the others never leave the device.
+/// iCloud Keychain is end-to-end encrypted. The copies on the device are never backed up elsewhere.
 final class KeychainStore: SecretStore {
-    private let service = "com.mateuszbirecki.Fiuuu.server"
+    func read(_ kind: SecretKind, for server: UUID, in place: SecretPlace) throws -> Data? {
+        try Keychain.read("\(server.uuidString).\(kind.rawValue)", in: place)
+    }
 
-    private func query(_ kind: SecretKind, _ server: UUID) -> [CFString: Any] {
+    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, in place: SecretPlace) throws {
+        try Keychain.write(value, "\(server.uuidString).\(kind.rawValue)", in: place)
+    }
+}
+
+enum Keychain {
+    private static func query(_ account: String, _ place: SecretPlace) -> [CFString: Any] {
         [
             kSecClass: kSecClassGenericPassword,
-            kSecAttrService: service,
-            kSecAttrAccount: "\(server.uuidString).\(kind.rawValue)",
-            kSecAttrSynchronizable: kSecAttrSynchronizableAny,
+            kSecAttrService: "com.mateuszbirecki.Fiuuu.server",
+            kSecAttrAccount: account,
+            kSecAttrSynchronizable: place == .cloud,
             kSecUseDataProtectionKeychain: true,
         ]
     }
 
-    func read(_ kind: SecretKind, for server: UUID) throws -> Data? {
-        var query = query(kind, server)
+    static func read(_ account: String, in place: SecretPlace) throws -> Data? {
+        var query = query(account, place)
         query[kSecReturnData] = true
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
@@ -37,25 +48,21 @@ final class KeychainStore: SecretStore {
         return result as? Data
     }
 
-    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, synced: Bool) throws {
-        let previous = try read(kind, for: server)
-        let status = SecItemDelete(query(kind, server) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else { throw AppError.keychain(status) }
-        guard let value else { return }
-        do {
-            try add(value, kind, server, synced)
-        } catch {
-            if let previous { try? add(previous, kind, server, synced) }
-            throw error
+    static func write(_ value: Data?, _ account: String, in place: SecretPlace) throws {
+        let query = query(account, place)
+        var status: OSStatus
+        if let value {
+            status = SecItemUpdate(query as CFDictionary, [kSecValueData: value] as CFDictionary)
+            if status == errSecItemNotFound {
+                var item = query
+                item[kSecValueData] = value
+                item[kSecAttrAccessible] = place == .cloud ? kSecAttrAccessibleWhenUnlocked : kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+                status = SecItemAdd(item as CFDictionary, nil)
+            }
+        } else {
+            status = SecItemDelete(query as CFDictionary)
+            if status == errSecItemNotFound { return }
         }
-    }
-
-    private func add(_ value: Data, _ kind: SecretKind, _ server: UUID, _ synced: Bool) throws {
-        var item = query(kind, server)
-        item[kSecValueData] = value
-        item[kSecAttrSynchronizable] = synced
-        item[kSecAttrAccessible] = synced ? kSecAttrAccessibleWhenUnlocked : kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else { throw AppError.keychain(status) }
     }
 }
@@ -65,11 +72,11 @@ final class MemoryStore: SecretStore, @unchecked Sendable {
     private let lock = NSLock()
     private var values: [String: Data] = [:]
 
-    func read(_ kind: SecretKind, for server: UUID) -> Data? {
-        lock.withLock { values["\(server)\(kind)"] }
+    func read(_ kind: SecretKind, for server: UUID, in place: SecretPlace) -> Data? {
+        lock.withLock { values["\(server)\(kind)\(place)"] }
     }
 
-    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, synced: Bool) {
-        lock.withLock { values["\(server)\(kind)"] = value }
+    func write(_ value: Data?, _ kind: SecretKind, for server: UUID, in place: SecretPlace) {
+        lock.withLock { values["\(server)\(kind)\(place)"] = value }
     }
 }

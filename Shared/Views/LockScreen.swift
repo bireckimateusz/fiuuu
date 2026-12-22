@@ -17,36 +17,45 @@ struct LockScreen: View {
     }
 }
 
-/// Covers the content while the app is locked, and in the app switcher.
+/// Covers one window or the share extension while the app is locked. On iPhone and iPad the app
+/// itself uses `AppCover`, which also lies above open sheets.
 struct LockCover: ViewModifier {
     let lock: AppLock
-    @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         content
+            .disabled(lock.isLocked)
             .allowsHitTesting(!lock.isLocked)
             .accessibilityHidden(lock.isLocked)
-            .overlay {
-                if lock.isLocked {
-                    LockScreen(lock: lock)
-                } else if hidesContent {
-                    Rectangle().fill(.background).ignoresSafeArea()
-                }
-            }
-            .onChange(of: phase) { _, phase in
-                switch phase {
-                case .background: lock.didLeave()
-                case .active: lock.didReturn()
-                default: break
-                }
-            }
-    }
-
-    private var hidesContent: Bool {
-        #if os(iOS)
-        phase != .active && AppLock.isOn && !lock.isChecking
-        #else
-        false
-        #endif
+            .overlay { if lock.isLocked { LockScreen(lock: lock) } }
+            #if os(macOS)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in lock.didLeave() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in lock.didReturn() }
+            .onChange(of: lock.isLocked) { SheetCover.update(lock) }
+            #endif
     }
 }
+
+#if os(macOS)
+/// An open sheet is a window of its own, so the cover of its parent does not hide it.
+private final class SheetCover: NSHostingView<LockScreen> {
+    static func update(_ lock: AppLock) {
+        for window in NSApp.windows where window.sheetParent != nil {
+            guard let content = window.contentView else { continue }
+            let covers = content.subviews.filter { $0 is SheetCover }
+            if !lock.isLocked {
+                covers.forEach { $0.removeFromSuperview() }
+            } else if covers.isEmpty {
+                let cover = SheetCover(rootView: LockScreen(lock: lock))
+                cover.frame = content.bounds
+                cover.autoresizingMask = [.width, .height]
+                content.addSubview(cover)
+                window.makeFirstResponder(cover)
+            }
+        }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) ?? (frame.contains(point) ? self : nil) }
+    override func isAccessibilityModal() -> Bool { true }
+}
+#endif

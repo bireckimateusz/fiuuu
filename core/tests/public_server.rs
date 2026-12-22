@@ -18,5 +18,10 @@ fn trusts_a_public_certificate_without_asking() {
         };
         let session = RemoteSession::connect(address.clone(), Credential::Password { password: "password".into() }).unwrap();
         assert!(session.list("/").unwrap().iter().any(|entry| entry.name == "readme.txt"));
+
+        // A certificate approved by hand is not replaced silently by one the system trusts.
+        let pinned = ServerAddress { trusted_fingerprint: Some("SHA256:something else".into()), ..address };
+        let error = RemoteSession::connect(pinned, Credential::Password { password: "password".into() }).err().unwrap();
+        assert!(matches!(error, FiuuuError::IdentityChanged { .. }), "{error:?}");
     }
 }

@@ -87,7 +87,7 @@ private struct ShareFolder: View {
             Section {
                 ForEach((browser.listings[path] ?? []).filter(\.isDirectory)) { entry in
                     NavigationLink { ShareFolder(model: model, browser: browser, folder: entry.path) } label: {
-                        FileRow(name: entry.name, symbol: entry.symbol, isFolder: true, detail: nil)
+                        FileRow(name: entry.name.shown, symbol: entry.symbol, isFolder: true, detail: nil)
                     }
                 }
             } header: {

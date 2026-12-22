@@ -120,18 +120,20 @@ extension RemoteBrowser {
         let items = try await perform(tr("Przygotowanie pobierania: \(itemCount(entries.count))", "Preparing to download \(itemCount(entries.count))")) { session in
             var items: [TransferPlan.Item] = []
             var pending = entries.map { ($0, folder, 0) }
+            var folders = 0
             while let (entry, parent, depth) = pending.popLast() {
                 let local = parent.appending(path: entry.name)
                 if entry.isDirectory {
                     // A link inside a folder may lead back to it.
                     if depth > 0, entry.isSymlink { continue }
                     guard depth < 64 else { continue }
+                    folders += 1
                     try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
                     pending += try session.list(folder: entry.path).map { ($0, local, depth + 1) }.reversed()
                 } else {
                     items.append(.init(remotePath: entry.path, local: local, size: entry.size, modifiedAt: entry.modifiedAt, isTaken: FileManager.default.fileExists(atPath: local.path)))
                 }
-                guard items.count <= Self.maxItems else { throw Self.tooMany }
+                guard items.count + folders <= Self.maxItems else { throw Self.tooMany }
             }
             return items
         }

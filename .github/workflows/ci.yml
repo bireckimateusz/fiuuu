@@ -125,6 +125,9 @@ jobs:
         run: |
           xcodebuild test -project Fiuuu.xcodeproj -scheme FiuuuMac -derivedDataPath build -resultBundlePath result.xcresult \
             -destination 'platform=macOS' CODE_SIGN_IDENTITY=- MAC_ENTITLEMENTS=Mac/Test.entitlements | Tests/ci-filter.sh
+      - name: What the build said
+        if: failure()
+        run: grep -nE "error:|fatal error|^(cd|\+) " -B4 -A12 xcodebuild.log | tail -n 200 || true
       - name: Collect pictures
         if: ${{ !cancelled() }}
         run: xcrun xcresulttool export attachments --path result.xcresult --output-path screens

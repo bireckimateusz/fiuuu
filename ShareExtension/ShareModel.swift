@@ -23,7 +23,8 @@ final class ShareModel {
     let queue: TransferQueue
     @ObservationIgnored private var browsers: [UUID: RemoteBrowser] = [:]
     @ObservationIgnored private let providers: [NSItemProvider]
-    @ObservationIgnored private let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    @ObservationIgnored private let folder = shared.appending(path: UUID().uuidString)
+    private static let shared = URL.temporaryDirectory.appending(path: "Shared", directoryHint: .isDirectory)
 
     init(providers: [NSItemProvider]) {
         self.providers = providers
@@ -33,7 +34,8 @@ final class ShareModel {
     func collect() async {
         guard phase == .collecting else { return }
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            deleteForgottenCopies()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
             for provider in providers {
                 files.append(try await copy(provider))
             }
@@ -41,6 +43,16 @@ final class ShareModel {
             phase = .choosing
         } catch {
             phase = .failed(tr("Nie udało się odczytać udostępnionych plików.", "The shared files could not be read."))
+        }
+    }
+
+    /// The system may end the extension without a word. Another copy of it can be at work right now,
+    /// so only old folders go.
+    private func deleteForgottenCopies() {
+        let old = (try? FileManager.default.contentsOfDirectory(at: Self.shared, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        for url in old {
+            let created = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
+            if created < .now.addingTimeInterval(-3_600) { try? FileManager.default.removeItem(at: url) }
         }
     }
 

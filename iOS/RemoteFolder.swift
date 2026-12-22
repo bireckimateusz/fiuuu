@@ -119,10 +119,10 @@ struct RemoteFolder: View {
 
     @ViewBuilder private func row(_ entry: RemoteEntry) -> some View {
         if entry.isDirectory {
-            NavigationLink(value: entry.path) { FileRow(name: entry.name, symbol: entry.symbol, isFolder: true, detail: date(entry)) }
+            NavigationLink(value: entry.path) { FileRow(name: entry.name.shown, symbol: entry.symbol, isFolder: true, detail: date(entry)) }
         } else {
             Button { show(entry) } label: {
-                FileRow(name: entry.name, symbol: entry.symbol, isFolder: false, detail: [entry.size?.fileSize, date(entry)].compactMap { $0 }.joined(separator: ", "))
+                FileRow(name: entry.name.shown, symbol: entry.symbol, isFolder: false, detail: [entry.size?.fileSize, date(entry)].compactMap { $0 }.joined(separator: ", "))
             }
             .buttonStyle(.plain)
             .tag(entry.path)
@@ -309,7 +309,7 @@ private struct FolderDialogs: ViewModifier {
                 if let renamed { Task { await browser.rename(renamed, to: name) } }
             }
             .alert(
-                deleted.count == 1 ? tr("Usunąć „\(deleted[0].name)” z serwera?", "Delete “\(deleted[0].name)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
+                deleted.count == 1 ? tr("Usunąć „\(deleted[0].name.shown)” z serwera?", "Delete “\(deleted[0].name.shown)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
                 isPresented: Binding(get: { !deleted.isEmpty }, set: { if !$0 { deleted = [] } })
             ) {
                 Button(tr("Usuń", "Delete"), role: .destructive) { [deleted] in

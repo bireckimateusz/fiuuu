@@ -106,6 +106,8 @@ impl Progress {
 }
 
 pub const MAX_ENTRIES: usize = 200_000;
+/// The longest folder listing that is read, in bytes.
+pub const MAX_LISTING: u64 = 64 * 1024 * 1024;
 pub const MAX_DEPTH: usize = 64;
 
 pub fn partial_path(target: &str, transfer_id: &str) -> Result<String> {

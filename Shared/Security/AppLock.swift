@@ -13,17 +13,15 @@ final class AppLock {
     /// Coming back within a minute does not ask again, so picking a photo elsewhere is painless.
     private let grace: TimeInterval = 60
 
-    static let settingKey = "appLock"
+    /// Kept in the keychain, where other programs cannot switch the lock off.
+    private(set) var isOn: Bool
+    private static let account = "appLock"
 
     #if os(iOS)
-    static let isOnByDefault = true
+    private static let isOnByDefault = true
     #else
-    static let isOnByDefault = false
+    private static let isOnByDefault = false
     #endif
-
-    static var isOn: Bool {
-        AppFolders.defaults.object(forKey: settingKey) as? Bool ?? isOnByDefault
-    }
 
     /// Without a passcode there is nothing to ask for, and locking would shut the owner out.
     static var isPossible: Bool {
@@ -31,7 +29,10 @@ final class AppLock {
     }
 
     init(startsLocked: Bool? = nil) {
-        isLocked = startsLocked ?? (Self.isOn && Self.isPossible)
+        let saved = try? Keychain.read(Self.account, in: .device)
+        let isOn = saved.map { $0 == Data([1]) } ?? Self.isOnByDefault
+        self.isOn = isOn
+        isLocked = startsLocked ?? (isOn && Self.isPossible)
     }
 
     func didLeave() {
@@ -39,7 +40,7 @@ final class AppLock {
     }
 
     func didReturn() {
-        if let leftAt, Date.now.timeIntervalSince(leftAt) > grace, Self.isOn, Self.isPossible {
+        if let leftAt, Date.now.timeIntervalSince(leftAt) > grace, isOn, Self.isPossible {
             isLocked = true
         }
         leftAt = nil
@@ -47,15 +48,23 @@ final class AppLock {
 
     func unlock() async {
         guard isLocked, !isChecking else { return }
-        guard Self.isPossible else {
-            isLocked = false
-            return
+        if await isOwner(tr("Odblokuj dostęp do swoich serwerów.", "Unlock access to your servers.")) { isLocked = false }
+    }
+
+    /// Turning the lock off takes the same proof as opening it.
+    func setOn(_ on: Bool) async throws {
+        guard on != isOn, !isLocked, !isChecking else { return }
+        if !on {
+            guard await isOwner(tr("Wyłącz blokadę Fiuuu.", "Turn off the Fiuuu lock.")) else { return }
         }
+        try Keychain.write(Data([on ? 1 : 0]), Self.account, in: .device)
+        isOn = on
+    }
+
+    private func isOwner(_ reason: String) async -> Bool {
+        guard Self.isPossible else { return true }
         isChecking = true
         defer { isChecking = false }
-        let reason = tr("Odblokuj dostęp do swoich serwerów.", "Unlock access to your servers.")
-        if (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true {
-            isLocked = false
-        }
+        return (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
     }
 }

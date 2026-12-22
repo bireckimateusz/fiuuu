@@ -26,6 +26,23 @@ extension UInt64 {
     var fileSize: String { Int64(clamping: self).formatted(.byteCount(style: .file, spellsOutZero: false)) }
 }
 
+extension [UInt64] {
+    /// Servers report any size they like, so the sum must not overflow.
+    var total: UInt64 { reduce(0) { $0.addingReportingOverflow($1).overflow ? .max : $0 + $1 } }
+}
+
+extension String {
+    /// A name for the screen. Characters that reverse or hide text could show `gpj.exe` as `exe.jpg`.
+    var shown: String {
+        String(String.UnicodeScalarView(unicodeScalars.map { scalar in
+            switch scalar.value {
+            case 0..<0x20, 0x7F..<0xA0, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: "\u{FFFD}"
+            default: scalar
+            }
+        }))
+    }
+}
+
 /// What failed and what to do about it, for any error the app can meet.
 func explain(_ error: Error) -> String {
     switch error {

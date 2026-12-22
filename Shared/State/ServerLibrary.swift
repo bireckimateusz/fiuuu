@@ -97,9 +97,6 @@ final class ServerLibrary {
         for case let (kind, value?) in kinds {
             try write(value.isEmpty ? nil : value, kind, for: profile)
         }
-        if let old = self.profile(profile.id), old.endpoint != profile.endpoint || old.protocolType != profile.protocolType {
-            try keychain.write(nil, .identity, for: profile.id, synced: isSynced)
-        }
         var next = saved
         next.profiles.removeAll { $0.id == profile.id }
         next.profiles.append(profile)
@@ -114,7 +111,7 @@ final class ServerLibrary {
         next.deleted[profile.id] = .now
         try store(next)
         for kind in SecretKind.allCases {
-            try keychain.write(nil, kind, for: profile.id, synced: isSynced)
+            try store(nil, kind, for: profile.id)
         }
         didChange?()
     }
@@ -126,9 +123,10 @@ final class ServerLibrary {
         try store(next)
         for profile in removed {
             for kind in SecretKind.allCases {
-                try keychain.write(nil, kind, for: profile.id, synced: isSynced)
+                try store(nil, kind, for: profile.id)
             }
         }
+        copySecretsFromCloud()
     }
 
     private func store(_ next: SavedServers) throws {
@@ -147,15 +145,34 @@ final class ServerLibrary {
     }
 
     private func write(_ value: String?, _ kind: SecretKind, for profile: ServerProfile) throws {
-        let data = try value.map { try JSONEncoder().encode(BoundSecret(value: $0, endpoint: place(of: kind, profile))) }
-        try store(for: profile.id).write(data, kind, for: profile.id, synced: isSynced)
+        try store(value.map { try JSONEncoder().encode(BoundSecret(value: $0, endpoint: place(of: kind, profile))) }, kind, for: profile.id)
+    }
+
+    private func store(_ data: Data?, _ kind: SecretKind, for id: UUID) throws {
+        let store = store(for: id)
+        try store.write(data, kind, for: id, in: .device)
+        if isSynced, store === keychain { try store.write(data, kind, for: id, in: .cloud) }
     }
 
     private func read(_ kind: SecretKind, for profile: ServerProfile) throws -> String? {
-        guard let data = try store(for: profile.id).read(kind, for: profile.id) else { return nil }
+        let store = store(for: profile.id)
+        var data = try store.read(kind, for: profile.id, in: .device)
+        if isSynced, store === keychain, let shared = try store.read(kind, for: profile.id, in: .cloud), shared != data {
+            // Changed on another device.
+            try store.write(shared, kind, for: profile.id, in: .device)
+            data = shared
+        }
+        guard let data else { return nil }
         let bound = try JSONDecoder().decode(BoundSecret.self, from: data)
         guard bound.endpoint == place(of: kind, profile) else { throw AppError.addressChanged }
         return bound.value
+    }
+
+    /// Keeps this device independent of what happens in iCloud later.
+    func copySecretsFromCloud() {
+        for profile in saved.profiles {
+            for kind in SecretKind.allCases { _ = try? read(kind, for: profile) }
+        }
     }
 
     func hasSecret(_ kind: SecretKind, for profile: ServerProfile) -> Bool {
@@ -188,16 +205,28 @@ final class ServerLibrary {
         }
     }
 
-    /// Rewrites every secret so it starts or stops travelling through iCloud Keychain.
     func setSynced(_ synced: Bool) throws {
-        for profile in saved.profiles {
-            for kind in SecretKind.allCases {
-                if let value = try keychain.read(kind, for: profile.id) {
-                    try keychain.write(value, kind, for: profile.id, synced: synced)
+        if synced {
+            try eachSecret { id, kind in
+                // Another device may already have shared a newer one.
+                if try keychain.read(kind, for: id, in: .cloud) == nil {
+                    try keychain.write(keychain.read(kind, for: id, in: .device), kind, for: id, in: .cloud)
                 }
             }
+        } else {
+            copySecretsFromCloud()
         }
         AppFolders.defaults.set(synced, forKey: Self.syncSettingKey)
         didChange?()
+    }
+
+    func removeSecretsFromCloud() throws {
+        try eachSecret { try keychain.write(nil, $1, for: $0, in: .cloud) }
+    }
+
+    private func eachSecret(_ work: (UUID, SecretKind) throws -> Void) throws {
+        for profile in saved.profiles {
+            for kind in SecretKind.allCases { try work(profile.id, kind) }
+        }
     }
 }

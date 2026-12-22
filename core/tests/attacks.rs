@@ -153,6 +153,29 @@ fn survives_servers_that_talk_nonsense() {
 }
 
 #[test]
+fn stores_no_more_than_the_server_announced() {
+    let ftp_server = ftp("liar");
+    let sftp_server = password_sftp("liar");
+    for (server, protocol) in [(&ftp_server, TransferProtocol::Ftp), (&sftp_server, TransferProtocol::Sftp)] {
+        std::fs::write(server.root.path("small.txt"), noise(2_000_000)).unwrap();
+        let session = server.sign_in(protocol, "anna", password);
+        let files = Folder::new();
+        let received = files.text("received");
+        let result = session.download("/small.txt", &received, false, Arc::new(Watcher::default()));
+        assert_eq!(result, Err(FiuuuError::SizeMismatch), "{protocol:?}");
+        assert!(std::fs::metadata(&received).unwrap().len() <= 10, "{protocol:?}");
+    }
+}
+
+#[test]
+fn stops_reading_a_listing_without_an_end() {
+    let server = password_sftp("liar");
+    let session = server.sign_in(TransferProtocol::Sftp, "anna", password);
+    assert_eq!(session.list("/short").unwrap().len(), 1);
+    assert!(session.list("/endless").is_err());
+}
+
+#[test]
 fn reports_an_unreachable_server() {
     let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     assert_eq!(error(local(TransferProtocol::Sftp, port), password()), FiuuuError::HostUnreachable);

@@ -95,12 +95,42 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(entry.permissionText, "rwxr-xr--")
     }
 
-    func testKeychainKeepsSecretsOnThisDevice() throws {
+    func testKeychainKeepsSecrets() throws {
         let store = KeychainStore()
         let id = UUID()
-        try store.write(Data("x".utf8), .password, for: id, synced: false)
-        XCTAssertEqual(try store.read(.password, for: id), Data("x".utf8))
-        try store.write(nil, .password, for: id, synced: false)
-        XCTAssertNil(try store.read(.password, for: id))
+        for value in ["x", "y"] {
+            try store.write(Data(value.utf8), .password, for: id, in: .device)
+            XCTAssertEqual(try store.read(.password, for: id, in: .device), Data(value.utf8))
+        }
+        XCTAssertNil(try store.read(.password, for: id, in: .cloud))
+        try store.write(nil, .password, for: id, in: .device)
+        XCTAssertNil(try store.read(.password, for: id, in: .device))
+    }
+
+    func testEndingSyncElsewhereLeavesThePasswordHere() throws {
+        defer { AppFolders.defaults.removeObject(forKey: ServerLibrary.syncSettingKey) }
+        let store = MemoryStore()
+        let library = library(store)
+        let profile = ServerProfile(host: "example.com", username: "anna")
+        try library.save(profile, secrets: NewSecrets(password: "test"))
+        XCTAssertNil(store.read(.password, for: profile.id, in: .cloud))
+
+        try library.setSynced(true)
+        XCTAssertNotNil(store.read(.password, for: profile.id, in: .cloud))
+        store.write(nil, .password, for: profile.id, in: .cloud)
+        XCTAssertNoThrow(try library.credential(for: profile))
+
+        try library.setSynced(false)
+        XCTAssertNoThrow(try library.credential(for: profile))
+    }
+
+    func testHugeSizesDoNotOverflow() {
+        XCTAssertEqual([UInt64.max, 5].total, .max)
+        XCTAssertEqual([UInt64(2), 5].total, 7)
+    }
+
+    func testNamesCannotHideTheirEnding() {
+        XCTAssertEqual("zdjęcie 🏴󠁧󠁢󠁥󠁮󠁧󠁿.jpg".shown, "zdjęcie 🏴󠁧󠁢󠁥󠁮󠁧󠁿.jpg")
+        XCTAssertEqual("a\u{202E}gpj.command".shown, "a\u{FFFD}gpj.command")
     }
 }

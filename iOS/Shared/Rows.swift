@@ -33,7 +33,7 @@ struct TransferRow: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Label(transfer.name, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down").lineLimit(1).truncationMode(.middle)
+                Label(transfer.name.shown, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down").lineLimit(1).truncationMode(.middle)
                 Text(transfer.serverName).font(.footnote).foregroundStyle(.secondary)
                 if transfer.state == .running || transfer.state == .paused { ProgressView(value: transfer.fraction ?? 0) }
                 Text(status).font(.footnote).monospacedDigit().foregroundStyle(isFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))

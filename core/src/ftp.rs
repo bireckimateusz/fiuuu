@@ -14,7 +14,7 @@ use suppaftp::{DataStream, FtpError, FtpResult, ImplFtpStream, Mode, Status, Tls
 use crate::error::{local, network, printable, refused, FiuuuError, Result};
 use crate::local;
 use crate::path::is_safe_name;
-use crate::session::{partial_path, Progress, MAX_DEPTH, MAX_ENTRIES};
+use crate::session::{partial_path, Progress, MAX_DEPTH, MAX_ENTRIES, MAX_LISTING};
 use crate::tls::{CertificateCheck, SecureStream, TlsSetup};
 use crate::{
     join_remote_path, remote_parent, Credential, RemoteEntry, ServerAddress, TransferObserver,
@@ -24,7 +24,6 @@ use crate::{
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const IO_TIMEOUT: Duration = Duration::from_secs(45);
 const BUFFER: usize = 128 * 1024;
-const MAX_LISTING: u64 = 64 * 1024 * 1024;
 
 type Client = ImplFtpStream<SecureStream>;
 type Data = TransferStream<SecureStream>;
@@ -267,14 +266,42 @@ impl FtpSession {
     pub fn list(&mut self, folder: &str) -> Result<Vec<RemoteEntry>> {
         self.sockets.check()?;
         self.client.cwd(folder).map_err(failure)?;
-        let command = if self.machine_listing { "MLSD" } else { "LIST -a" };
-        let listing = match self.read_listing(command) {
+        if !self.machine_listing {
+            return self.list_as_text(folder);
+        }
+        let listing = match self.read_listing("MLSD") {
+            Err(FiuuuError::Unsupported | FiuuuError::NotFound | FiuuuError::ServerRefused { .. }) => return self.list_as_text(folder),
+            other => other?,
+        };
+        Ok(listing.lines().filter_map(|line| parse_mlsd(folder, line).or_else(|| parse_list(folder, line))).take(MAX_ENTRIES).collect())
+    }
+
+    /// Lists the folder the session is in with the older command, whose answer has no fixed form.
+    fn list_as_text(&mut self, folder: &str) -> Result<Vec<RemoteEntry>> {
+        let listing = match self.read_listing("LIST -a") {
             // Not every server accepts options here.
             Err(FiuuuError::Unsupported | FiuuuError::NotFound | FiuuuError::ServerRefused { .. }) => self.read_listing("LIST")?,
             other => other?,
         };
-        let parse = |line: &str| if self.machine_listing { parse_mlsd(folder, line).or_else(|| parse_list(folder, line)) } else { parse_list(folder, line) };
-        Ok(listing.lines().filter_map(parse).take(MAX_ENTRIES).collect())
+        Ok(listing.lines().filter_map(|line| parse_list(folder, line)).take(MAX_ENTRIES).collect())
+    }
+
+    /// Lists a folder before deleting from it. Many servers describe a link to a folder as a
+    /// folder in the machine listing, and entering it would delete files somewhere else.
+    /// The older listing shows links, so a folder counts as one only when both agree.
+    fn list_with_links(&mut self, folder: &str) -> Result<Vec<RemoteEntry>> {
+        let mut entries = self.list(folder)?;
+        if self.machine_listing && entries.iter().any(|entry| entry.is_directory) {
+            let shown = self.list_as_text(folder)?;
+            for entry in entries.iter_mut().filter(|entry| entry.is_directory) {
+                match shown.iter().find(|other| other.name == entry.name) {
+                    Some(other) if other.is_symlink => entry.is_symlink = true,
+                    Some(other) if other.is_directory => {}
+                    _ => return Err(refused(&format!("cannot tell whether {} is a folder or a link", printable(&entry.name)))),
+                }
+            }
+        }
+        Ok(entries)
     }
 
     fn read_listing(&mut self, command: &str) -> Result<String> {
@@ -345,7 +372,16 @@ impl FtpSession {
 
     pub fn delete(&mut self, target: &RemoteEntry) -> Result<()> {
         self.sockets.check()?;
-        if !target.is_directory || target.is_symlink {
+        // The listing on the screen may be old, and it may not know about links.
+        let is_folder = target.is_directory
+            && !target.is_symlink
+            && self
+                .list_with_links(&remote_parent(&target.path))?
+                .iter()
+                .find(|entry| entry.path == target.path)
+                .map(|entry| entry.is_directory && !entry.is_symlink)
+                .ok_or(FiuuuError::NotFound)?;
+        if !is_folder {
             return self.remove_file(&target.path);
         }
         let mut pending = vec![(target.path.clone(), 0)];
@@ -354,7 +390,7 @@ impl FtpSession {
             if depth > MAX_DEPTH {
                 return Err(refused("the folder is nested too deeply"));
             }
-            for item in self.list(&folder)? {
+            for item in self.list_with_links(&folder)? {
                 self.sockets.check()?;
                 if item.is_directory && !item.is_symlink {
                     pending.push((item.path, depth + 1));
@@ -502,6 +538,10 @@ impl FtpSession {
                     };
                     if count == 0 {
                         break;
+                    }
+                    // A server could otherwise fill the device with a file it called small.
+                    if total.is_some_and(|total| done + count as u64 > total) {
+                        return Err(FiuuuError::SizeMismatch);
                     }
                     file.write_all(&buffer[..count]).map_err(local)?;
                     done += count as u64;

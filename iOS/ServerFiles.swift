@@ -83,7 +83,7 @@ struct ActiveTransferRow: View {
             Button(action: open) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label(transfer.name, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down")
+                        Label(transfer.name.shown, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down")
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()

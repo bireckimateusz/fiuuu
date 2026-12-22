@@ -12,7 +12,7 @@ struct ConflictDialog: ViewModifier {
             Button(tr("Pomiń istniejące", "Skip existing")) { queue.add(plan.transfers(.skip)) }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         } message: { plan in
-            Text(plan.conflicts.prefix(3).map { ($0.remotePath as NSString).lastPathComponent }.joined(separator: ", ") + (plan.conflicts.count > 3 ? "…" : ""))
+            Text(plan.conflicts.prefix(3).map { ($0.remotePath as NSString).lastPathComponent.shown }.joined(separator: ", ") + (plan.conflicts.count > 3 ? "…" : ""))
         }
     }
 
@@ -72,7 +72,7 @@ struct PermissionsEditor: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(entry.name)
+            .navigationTitle(entry.name.shown)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #else
@@ -130,7 +130,7 @@ struct RemoteTextEditor: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(entry.name)
+            .navigationTitle(entry.name.shown)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -196,7 +196,7 @@ struct RemoteTextEditor: View {
                     guard now.size == known?.size, now.modifiedAt == known?.modifiedAt else { throw AppError.changedOnServer }
                 }
                 try Self.withTemporaryFile { file in
-                    try Data(content.utf8).write(to: file, options: Self.protection)
+                    try Data(content.utf8).write(to: file, options: .completeFileProtection)
                     let id = UUID().uuidString.replacingOccurrences(of: "-", with: "")
                     let options = UploadOptions(transferId: id, replaceExisting: true, writeDirectly: false, modifiedAt: nil)
                     _ = try session.upload(localPath: file.path, remotePath: path, options: options, observer: Reporter { _, _ in })
@@ -212,11 +212,9 @@ struct RemoteTextEditor: View {
         }
     }
 
-    nonisolated private static var protection: Data.WritingOptions { [.completeFileProtection] }
-
     nonisolated private static func withTemporaryFile<Value>(_ work: (URL) throws -> Value) throws -> Value {
-        let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: file) }
-        return try work(file)
+        let folder = try AppFolders.makePreviewFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        return try work(folder.appending(path: "text"))
     }
 }

@@ -1,8 +1,10 @@
 use std::borrow::Cow;
 use std::future::Future;
-use std::io::{ErrorKind, Read, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::io::{self, ErrorKind, Read, Write};
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::task::{Context, Poll};
 use std::time::Duration;
 
 use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
@@ -11,7 +13,7 @@ use russh::MethodKind;
 use russh_sftp::client::error::Error as SftpError;
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{FileAttributes, OpenFlags, StatusCode};
-use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncSeekExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::runtime::Runtime;
 use tokio::sync::Notify;
 
@@ -19,7 +21,7 @@ use crate::error::{local, network, refused, FiuuuError, Result};
 use crate::keys::{read_private_key, EnclaveLogin, LoginError};
 use crate::local;
 use crate::path::is_safe_name;
-use crate::session::{partial_path, Progress, MAX_DEPTH, MAX_ENTRIES};
+use crate::session::{partial_path, Progress, MAX_DEPTH, MAX_ENTRIES, MAX_LISTING};
 use crate::{
     join_remote_path, Credential, IdentityProblem, RemoteEntry, ServerAddress, ServerIdentity,
     TransferObserver, UploadOptions,
@@ -35,6 +37,63 @@ const BUFFER: usize = 256 * 1024;
 /// Resuming steps back over everything that may have been in flight.
 const RESUME_STEP_BACK: u64 = 16 * 256 * 1024;
 const MAX_RESOLVED_LINKS: usize = 200;
+
+/// The library reads a whole listing before it returns. This cuts off one that never ends.
+#[derive(Clone)]
+struct ListingLimit(Arc<AtomicU64>);
+
+impl Default for ListingLimit {
+    fn default() -> Self {
+        Self(Arc::new(AtomicU64::new(u64::MAX)))
+    }
+}
+
+impl ListingLimit {
+    fn start(&self) {
+        self.0.store(MAX_LISTING, Ordering::SeqCst);
+    }
+
+    fn stop(&self) {
+        self.0.store(u64::MAX, Ordering::SeqCst);
+    }
+
+    fn spend(&self, bytes: u64) -> io::Result<()> {
+        let spent = self.0.try_update(Ordering::SeqCst, Ordering::SeqCst, |left| {
+            if left == u64::MAX { Some(left) } else { left.checked_sub(bytes) }
+        });
+        spent.map(|_| ()).map_err(|_| io::Error::other("the folder listing does not end"))
+    }
+}
+
+struct Metered<S> {
+    stream: S,
+    limit: ListingLimit,
+}
+
+impl<S: AsyncRead + Unpin> AsyncRead for Metered<S> {
+    fn poll_read(mut self: Pin<&mut Self>, context: &mut Context<'_>, buffer: &mut ReadBuf<'_>) -> Poll<io::Result<()>> {
+        let before = buffer.filled().len();
+        let result = Pin::new(&mut self.stream).poll_read(context, buffer);
+        if let Poll::Ready(Ok(())) = result {
+            self.limit.spend((buffer.filled().len() - before) as u64)?;
+        }
+        result
+    }
+}
+
+impl<S: AsyncWrite + Unpin> AsyncWrite for Metered<S> {
+    fn poll_write(mut self: Pin<&mut Self>, context: &mut Context<'_>, bytes: &[u8]) -> Poll<io::Result<usize>> {
+        Pin::new(&mut self.stream).poll_write(context, bytes)
+    }
+
+    fn poll_flush(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.stream).poll_flush(context)
+    }
+
+    fn poll_shutdown(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.stream).poll_shutdown(context)
+    }
+}
 
 fn runtime() -> &'static Runtime {
     static RUNTIME: OnceLock<Runtime> = OnceLock::new();
@@ -81,6 +140,7 @@ pub struct SftpConnection {
     handle: client::Handle<HostKeyCheck>,
     sftp: SftpSession,
     home: String,
+    listing: ListingLimit,
     closed: AtomicBool,
     closing: Notify,
 }
@@ -194,13 +254,15 @@ impl SftpConnection {
         within(LOGIN_TIMEOUT, async {
             let channel = handle.channel_open_session().await.map_err(ssh)?;
             channel.request_subsystem(true, "sftp").await.map_err(ssh)?;
-            let session = SftpSession::new(channel.into_stream()).await.map_err(sftp)?;
+            let listing = ListingLimit::default();
+            let stream = Metered { stream: channel.into_stream(), limit: listing.clone() };
+            let session = SftpSession::new(stream).await.map_err(sftp)?;
             session.set_timeout(REQUEST_TIMEOUT.as_secs());
             let home = session.canonicalize(".").await.ok().filter(|home| home.starts_with('/'));
-            Ok((session, home.unwrap_or_else(|| "/".into())))
+            Ok((session, listing, home.unwrap_or_else(|| "/".into())))
         })
         .await
-        .map(|(sftp, home)| Self { handle, sftp, home, closed: AtomicBool::new(false), closing: Notify::new() })
+        .map(|(sftp, listing, home)| Self { handle, sftp, listing, home, closed: AtomicBool::new(false), closing: Notify::new() })
     }
 
     pub fn home(&self) -> &str {
@@ -239,7 +301,10 @@ impl SftpConnection {
     }
 
     async fn read_folder(&self, folder: &str, resolve_links: bool) -> Result<Vec<RemoteEntry>> {
-        let items = self.sftp.read_dir(folder).await.map_err(sftp)?;
+        self.listing.start();
+        let items = self.sftp.read_dir(folder).await;
+        self.listing.stop();
+        let items = items.map_err(sftp)?;
         let mut entries = Vec::new();
         let mut links = 0;
         for item in items.take(MAX_ENTRIES) {
@@ -445,6 +510,10 @@ impl SftpConnection {
                 let count = remote.read(&mut buffer).await.map_err(remote_io)?;
                 if count == 0 {
                     break;
+                }
+                // A server could otherwise fill the device with a file it called small.
+                if total.is_some_and(|total| done + count as u64 > total) {
+                    return Err(FiuuuError::SizeMismatch);
                 }
                 file.write_all(&buffer[..count]).map_err(local)?;
                 done += count as u64;

@@ -74,17 +74,20 @@ fn full_round(server: &Server, session: &RemoteSession, base: &str, has_modes: b
     }
 
     // Deleting a folder removes links, not what they point to.
-    let keep = server.keys.path("keep");
-    fs::create_dir_all(&keep).unwrap();
-    fs::write(keep.join("precious"), b"x").unwrap();
     fs::create_dir_all(server.root.path("Mecz 1; żółć/a/b")).unwrap();
     fs::write(server.root.path("Mecz 1; żółć/a/b/c"), b"x").unwrap();
     std::os::unix::fs::symlink(server.root.path("large.bin"), server.root.path("Mecz 1; żółć/link")).unwrap();
-    let entry = session.list(base).unwrap().into_iter().find(|entry| entry.path == folder).unwrap();
-    session.delete(entry).unwrap();
-    assert!(!server.root.path("Mecz 1; żółć").exists());
+    fs::create_dir_all(server.root.path("cel/a")).unwrap();
+    fs::write(server.root.path("cel/a/wazne"), b"x").unwrap();
+    std::os::unix::fs::symlink(server.root.path("cel"), server.root.path("Mecz 1; żółć/link do folderu")).unwrap();
+    std::os::unix::fs::symlink(server.root.path("cel"), server.root.path("aktualny")).unwrap();
+    for name in ["Mecz 1; żółć", "aktualny"] {
+        let entry = session.list(base).unwrap().into_iter().find(|entry| entry.name == name).unwrap();
+        session.delete(entry).unwrap();
+        assert!(fs::symlink_metadata(server.root.path(name)).is_err());
+    }
+    assert!(server.root.path("cel/a/wazne").exists(), "deleting followed a link");
     assert!(server.root.path("large.bin").exists());
-    assert!(keep.join("precious").exists());
 }
 
 fn user_key(kind: &str, bits: &str, passphrase: &str) -> (Folder, String, String) {

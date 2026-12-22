@@ -31,6 +31,18 @@ enum AppFolders {
     static var outgoing: URL { support.appending(path: "Outgoing", directoryHint: .isDirectory) }
     static var previews: URL { URL.temporaryDirectory.appending(path: "Preview", directoryHint: .isDirectory) }
 
+    /// A folder for one short-lived copy, unreadable while the device is locked. Whatever a crash
+    /// leaves behind is deleted at the next launch.
+    static func makePreviewFolder() throws -> URL {
+        let folder = previews.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        #if os(iOS)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+        #else
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #endif
+        return folder
+    }
+
     /// On iOS this is the Fiuuu folder in the Files app.
     static var documents: URL { URL.documentsDirectory }
 

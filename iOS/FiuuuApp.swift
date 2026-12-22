@@ -9,7 +9,7 @@ struct FiuuuApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(app: app)
-                .modifier(LockCover(lock: app.lock))
+                .modifier(AppCover(lock: app.lock))
                 .onAppear { if background == nil { background = BackgroundTransfers(queue: app.queue) } }
                 .onChange(of: app.queue.activeCount) { old, new in
                     if old == 0, new > 0 { background?.transfersStarted() }

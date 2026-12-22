@@ -23,14 +23,35 @@ concurrency:
   group: testflight
 
 jobs:
+  # Code from dependencies runs only here, on a machine that never sees the signing key.
+  core:
+    name: Transfer core
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          export SRCROOT="$PWD" TARGET_NAME=core
+          PLATFORM_NAME=iphoneos ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=17.0 core/build-rust.sh
+          PLATFORM_NAME=macosx ARCHS="arm64 x86_64" MACOSX_DEPLOYMENT_TARGET=14.0 core/build-rust.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core
+          path: core/build
+          if-no-files-found: error
+
   upload:
     name: ${{ matrix.name }}
+    needs: core
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: iPhone and iPad, scheme: Fiuuu, destination: "generic/platform=iOS", platform: iphoneos, archs: arm64 }
-          - { name: Mac, scheme: FiuuuMac, destination: "generic/platform=macOS", platform: macosx, archs: arm64 x86_64 }
+          - { name: iPhone and iPad, scheme: Fiuuu, destination: "generic/platform=iOS" }
+          - { name: Mac, scheme: FiuuuMac, destination: "generic/platform=macOS" }
     runs-on: macos-26
     environment: app-store
     timeout-minutes: 60
@@ -38,16 +59,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core
+          path: core/build
       - name: Newest Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)"
           xcodebuild -version
-      # Code from dependencies runs only here, before the signing key exists on this machine.
-      - name: Transfer core
-        env:
-          PLATFORM_NAME: ${{ matrix.platform }}
-          ARCHS: ${{ matrix.archs }}
-        run: SRCROOT="$PWD" TARGET_NAME=core IPHONEOS_DEPLOYMENT_TARGET=17.0 MACOSX_DEPLOYMENT_TARGET=14.0 core/build-rust.sh
       - name: Archive and upload
         env:
           FIUUU_CORE_READY: "yes"

@@ -6,7 +6,7 @@ export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 output="$SRCROOT/core/build/$PLATFORM_NAME"
 mkdir -p "$output"
 if [ "${FIUUU_CORE_READY:-}" = yes ] && [ -f "$output/libfiuuu_core.a" ]; then
-  # The release workflow builds the core first, in a step that has no signing key.
+  # The release workflow builds the core on another machine, away from the signing key.
   exit 0
 fi
 libraries=""
@@ -21,10 +21,12 @@ for arch in $ARCHS; do
   esac
   (
     cd "$SRCROOT/core"
-    rustup target add "$target" >/dev/null 2>&1 || true
-    # For iOS, Cargo finds the SDK itself; Xcode's value would break the tools built for this Mac.
-    [ "$PLATFORM_NAME" = macosx ] || unset SDKROOT
-    cargo build --locked --release --lib --target "$target"
+    # Xcode's own settings would leak into the tools that Cargo builds for this Mac.
+    env -i HOME="$HOME" PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+      ${DEVELOPER_DIR:+DEVELOPER_DIR="$DEVELOPER_DIR"} \
+      ${MACOSX_DEPLOYMENT_TARGET:+MACOSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET"} \
+      ${IPHONEOS_DEPLOYMENT_TARGET:+IPHONEOS_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET"} \
+      sh -c 'rustup target add "$1" >/dev/null 2>&1 || true; exec cargo build --locked --release --lib --target "$1"' sh "$target"
   )
   libraries="$libraries $SRCROOT/core/target/$target/release/libfiuuu_core.a"
 done

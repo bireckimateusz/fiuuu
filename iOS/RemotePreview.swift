@@ -8,6 +8,7 @@ struct RemotePreview: View {
     let entry: RemoteEntry
     @Environment(\.dismiss) private var dismiss
     @State private var file: URL?
+    @State private var folder: URL?
     @State private var fraction = 0.0
     @State private var problem: String?
     @State private var isAllowed = false
@@ -23,9 +24,9 @@ struct RemotePreview: View {
                     QuickLookView(url: file).ignoresSafeArea(edges: .bottom)
                 } else if let problem {
                     ContentUnavailableView(tr("Nie można pokazać pliku", "The file cannot be shown"), systemImage: "eye.slash", description: Text(problem))
-                } else if !isAllowed, (entry.size ?? 0) > quietLimit {
+                } else if !isAllowed, !isSmall {
                     ContentUnavailableView {
-                        Label(entry.size?.fileSize ?? "", systemImage: entry.symbol)
+                        Label(entry.size?.fileSize ?? tr("Nieznany rozmiar", "Unknown size"), systemImage: entry.symbol)
                     } description: {
                         Text(tr("Podgląd wymaga pobrania całego pliku.", "The whole file has to be downloaded for a preview."))
                     } actions: {
@@ -37,25 +38,27 @@ struct RemotePreview: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(entry.name)
+            .navigationTitle(entry.name.shown)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Zamknij", "Close")) { dismiss() } }
                 if let file { ToolbarItem(placement: .primaryAction) { ShareLink(item: file) } }
             }
         }
-        .task(id: isAllowed) { if isAllowed || (entry.size ?? 0) <= quietLimit { await load() } }
+        .task(id: isAllowed) { if isAllowed || isSmall { await load() } }
         .onDisappear {
             connection?.close()
-            if let file { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+            if let folder { try? FileManager.default.removeItem(at: folder) }
         }
     }
+
+    private var isSmall: Bool { entry.size.map { $0 <= quietLimit } ?? false }
 
     private func load() async {
         guard file == nil else { return }
         do {
-            let folder = AppFolders.previews.appending(path: UUID().uuidString)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+            let folder = try AppFolders.makePreviewFolder()
+            self.folder = folder
             let opened = try await library.connect(to: profile)
             connection = opened
             let (target, source) = (folder.appending(path: entry.name), entry.path)

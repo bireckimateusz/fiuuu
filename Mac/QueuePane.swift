@@ -62,8 +62,8 @@ struct QueuePane: View {
     private var table: some View {
         Table(shown, selection: $selection) {
             TableColumn(tr("Plik", "File")) { transfer in
-                Label(transfer.name, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down")
-                    .accessibilityLabel((transfer.direction == .upload ? tr("Wysyłanie", "Upload") : tr("Pobieranie", "Download")) + " " + transfer.name)
+                Label(transfer.name.shown, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down")
+                    .accessibilityLabel((transfer.direction == .upload ? tr("Wysyłanie", "Upload") : tr("Pobieranie", "Download")) + " " + transfer.name.shown)
             }
             .width(min: 140, ideal: 240)
             TableColumn(tr("Serwer i folder", "Server and folder")) { Text("\($0.serverName) \($0.folder)").foregroundStyle(.secondary) }

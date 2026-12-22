@@ -3,13 +3,13 @@ import SwiftUI
 /// Settings shared by both platforms.
 struct SettingsRows: View {
     let app: AppModel
-    @AppStorage(AppLock.settingKey, store: AppFolders.defaults) private var isLockOn = AppLock.isOnByDefault
     @AppStorage(ServerLibrary.syncSettingKey, store: AppFolders.defaults) private var isSynced = false
     @State private var problem: String?
+    @State private var asksToStop = false
 
     var body: some View {
         Section {
-            Toggle(tr("Blokuj aplikację", "Lock the app"), isOn: $isLockOn)
+            Toggle(tr("Blokuj aplikację", "Lock the app"), isOn: Binding(get: { app.lock.isOn }, set: { setLocked($0) }))
                 .disabled(!AppLock.isPossible)
         } footer: {
             Text(AppLock.isPossible
@@ -18,7 +18,14 @@ struct SettingsRows: View {
         }
 
         Section {
-            Toggle(tr("Te same serwery na moich urządzeniach", "Same servers on all my devices"), isOn: Binding(get: { isSynced }, set: { setSynced($0) }))
+            Toggle(tr("Te same serwery na moich urządzeniach", "Same servers on all my devices"), isOn: Binding(get: { isSynced }, set: { if $0 { change { try app.sync?.start() } } else { asksToStop = true } }))
+                .alert(tr("Wyłączyć wspólną listę?", "Stop sharing the list?"), isPresented: $asksToStop) {
+                    Button(tr("Tylko tutaj", "Only here")) { change { try app.sync?.stopHere() } }
+                    Button(tr("Wszędzie i usuń z iCloud", "Everywhere, and delete from iCloud"), role: .destructive) { change { try app.sync?.stopEverywhere() } }
+                    Button(tr("Anuluj", "Cancel"), role: .cancel) {}
+                } message: {
+                    Text(tr("Serwery i hasła zostaną na każdym urządzeniu.", "Servers and passwords stay on every device."))
+                }
         } footer: {
             Text(tr("Lista serwerów przechodzi przez Twój iCloud, a hasła przez pęk kluczy iCloud, który jest szyfrowany od końca do końca. Włącz to na każdym urządzeniu. Klucz urządzenia nigdy go nie opuszcza.", "The server list travels through your iCloud, and passwords through iCloud Keychain, which is end-to-end encrypted. Turn this on on every device. A device key never leaves its device.")).footer()
         }
@@ -37,15 +44,14 @@ struct SettingsRows: View {
         .alert(tr("Nie zmieniono ustawienia", "The setting was not changed"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
     }
 
-    private func setSynced(_ synced: Bool) {
-        do {
-            if !synced { app.sync?.removeFromCloud() }
-            try app.library.setSynced(synced)
-            isSynced = synced
-            app.sync?.receive()
-        } catch {
-            problem = explain(error)
+    private func setLocked(_ on: Bool) {
+        Task {
+            do { try await app.lock.setOn(on) } catch { problem = explain(error) }
         }
+    }
+
+    private func change(_ work: () throws -> Void) {
+        do { try work() } catch { problem = explain(error) }
     }
 }
 

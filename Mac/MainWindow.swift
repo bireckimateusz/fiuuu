@@ -40,9 +40,9 @@ struct MainWindow: View {
             Divider()
             StatusBar(window: window, queue: app.queue)
         }
-        .navigationTitle(window.browser?.profile.displayName ?? "Fiuuu")
-        .navigationSubtitle(window.browser?.profile.address ?? "")
-        .toolbar { toolbar }
+        .navigationTitle(app.lock.isLocked ? "Fiuuu" : window.browser?.profile.displayName ?? "Fiuuu")
+        .navigationSubtitle(app.lock.isLocked ? "" : window.browser?.profile.address ?? "")
+        .toolbar { if !app.lock.isLocked { toolbar } }
         .focusedSceneValue(\.mainWindow, window)
         .identityQuestion(for: window.browser)
         .conflictDialog($window.plan, queue: app.queue)

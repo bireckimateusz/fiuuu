@@ -13,7 +13,7 @@ struct FiuuuMacApp: App {
                 .onAppear { delegate.queue = app.queue }
         }
         .defaultSize(width: 1240, height: 800)
-        .commands { MainCommands() }
+        .commands { MainCommands(isLocked: app.lock.isLocked) }
 
         Window(tr("Menedżer serwerów", "Site Manager"), id: "sites") {
             SiteManager(app: app)
@@ -22,7 +22,7 @@ struct FiuuuMacApp: App {
         .defaultSize(width: 760, height: 620)
         .keyboardShortcut("s", modifiers: [.command, .shift])
 
-        Settings { MacSettings(app: app) }
+        Settings { MacSettings(app: app).modifier(LockCover(lock: app.lock)) }
     }
 }
 
@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 /// Menu commands act on the window in front.
 struct MainCommands: Commands {
+    let isLocked: Bool
     @FocusedValue(\.mainWindow) private var window
 
     var body: some Commands {
@@ -53,17 +54,18 @@ struct MainCommands: Commands {
         CommandMenu(tr("Serwer", "Server")) {
             Button(tr("Odśwież", "Refresh")) { window?.refresh() }
                 .keyboardShortcut("r")
+                .disabled(isLocked)
             Button(tr("Rozłącz", "Disconnect")) { window?.disconnect() }
                 .keyboardShortcut("d")
-                .disabled(window?.browser == nil)
+                .disabled(isLocked || window?.browser == nil)
         }
         CommandMenu(tr("Transfer", "Transfer")) {
             Button(tr("Wyślij zaznaczone", "Upload Selection")) { window?.uploadSelection() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-                .disabled(window?.canUpload != true)
+                .disabled(isLocked || window?.canUpload != true)
             Button(tr("Pobierz zaznaczone", "Download Selection")) { window?.downloadSelection() }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-                .disabled(window?.canDownload != true)
+                .disabled(isLocked || window?.canDownload != true)
         }
     }
 }
