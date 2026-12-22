@@ -89,7 +89,27 @@ final class MacScreensTests: XCTestCase {
         XCTAssertTrue(text("2025").waitForExistence(timeout: 10))
     }
 
-    func test6Rename() {
+    func test6EditorKeepsQuotesAndDashes() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        text("public_html").click()
+        press(XCUIKeyboardKey.return.rawValue)
+        XCTAssertTrue(text("index.html").waitForExistence(timeout: 10))
+        text("index.html").click()
+        press("e", .command)
+        let editor = app.children(matching: .window).descendants(matching: .textView).firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 15))
+        editor.click()
+        editor.typeText("\"a\" -- b ")
+        let typed = editor.value as? String ?? ""
+        XCTAssertTrue(typed.contains("\"a\" -- b"), "the editor changed what was typed: \(typed)")
+        shoot("mac 6 edytor")
+        button("Zapisz").click()
+        expectation(for: NSPredicate(format: "enabled == false"), evaluatedWith: button("Zapisz"))
+        waitForExpectations(timeout: 15)
+    }
+
+    func test7Rename() {
         // The dialog shows the app icon, and on GitHub's Intel Macs icons can take minutes.
         XCTExpectFailure("Slow icons on GitHub's Macs", strict: false)
         start()
@@ -97,6 +117,6 @@ final class MacScreensTests: XCTestCase {
         text("archiwum").click()
         press(XCUIKeyboardKey.F2.rawValue)
         XCTAssertTrue(button("Zmień nazwę").waitForExistence(timeout: 10))
-        shoot("mac 6 zmiana nazwy")
+        shoot("mac 7 zmiana nazwy")
     }
 }

@@ -584,7 +584,7 @@ struct RemotePane: View {
         if !entries.isEmpty {
             Button(tr("Pobierz", "Download")) { window.download(entries) }
             if entries.count == 1, let entry = entries.first {
-                if !entry.isDirectory { Button(tr("Edytuj…", "Edit…")) { edited = entry } }
+                if !entry.isDirectory, canBeText(entry.name) { Button(tr("Edytuj…", "Edit…")) { edited = entry } }
                 Button(tr("Zmień nazwę…", "Rename…")) { rename(entry) }
                 Button(tr("Uprawnienia…", "Permissions…")) { permissions = entry }
                 Button(tr("Kopiuj ścieżkę", "Copy Path")) { copyText(entry.path) }
