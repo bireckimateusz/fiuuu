@@ -82,7 +82,7 @@ pub fn python_server(script: &str, arguments: &[&str]) -> (Child, u16) {
 pub fn ftp(mode: &str) -> Server {
     let (root, keys) = (Folder::new(), Folder::new());
     let mut arguments = vec![root.text(""), mode.to_owned()];
-    if mode == "explicit" || mode == "implicit" {
+    if ["explicit", "implicit", "slow"].contains(&mode) {
         let (key, certificate, both) = (keys.text("key"), keys.text("certificate"), keys.text("both.pem"));
         run("openssl", &["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=localhost", "-keyout", &key, "-out", &certificate]);
         fs::write(&both, fs::read_to_string(key).unwrap() + &fs::read_to_string(certificate).unwrap()).unwrap();

@@ -419,7 +419,7 @@ impl FtpSession {
                     progress.update(done);
                 }
                 data.flush().map_err(|error| network(&error))?;
-                keep_session_tickets(data);
+                finish_upload(data);
                 Ok(done)
             },
         )?;
@@ -519,16 +519,26 @@ impl FtpSession {
     }
 }
 
-/// Servers that insist on TLS session reuse hand out single-use tickets. An upload never reads
-/// from its data connection, so the ticket for the next file has to be collected on purpose.
-fn keep_session_tickets(data: &mut Data) {
-    if let DataStream::Ssl(stream) = data.get_mut() {
-        let tls = stream.mut_ref();
-        if tls.sock.set_nonblocking(true).is_ok() {
-            if tls.conn.read_tls(&mut tls.sock).is_ok() {
-                let _ = tls.conn.process_new_packets();
-            }
-            let _ = tls.sock.set_nonblocking(false);
+/// Ends an upload the way TCP needs it: say that everything was sent, then wait until the
+/// server has read it and hangs up. Closing at once would reset the connection when the
+/// server's session tickets are still on their way, and a slow server would lose the end of
+/// the file. Reading also collects those tickets, which the next data connection has to show
+/// to servers that insist on session reuse.
+fn finish_upload(data: &mut Data) {
+    let DataStream::Ssl(stream) = data.get_mut() else { return };
+    let tls = stream.mut_ref();
+    tls.conn.send_close_notify();
+    while tls.conn.wants_write() {
+        if tls.conn.write_tls(&mut tls.sock).is_err() {
+            return;
+        }
+    }
+    if tls.sock.shutdown(Shutdown::Write).is_err() {
+        return;
+    }
+    while let Ok(count) = tls.conn.read_tls(&mut tls.sock) {
+        if count == 0 || tls.conn.process_new_packets().is_err() {
+            break;
         }
     }
 }

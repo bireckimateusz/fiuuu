@@ -35,6 +35,7 @@ struct RemoteFolder: View {
     let open: (String) -> Void
     let replacePath: (String) -> Void
 
+    @Environment(\.horizontalSizeClass) private var width
     @AppStorage("fileOrder") private var order = FileOrder.name
     @State private var search = ""
     @State private var selection: Set<String> = []
@@ -60,7 +61,8 @@ struct RemoteFolder: View {
     }
 
     var body: some View {
-        List(selection: $selection) {
+        // Outside of selecting, a selection would swallow the taps that open folders.
+        List(selection: editMode.isEditing ? $selection : nil) {
             Section {
                 ForEach(entries) { entry in
                     row(entry)
@@ -90,7 +92,7 @@ struct RemoteFolder: View {
         .task { await browser.load(folder) }
         .onChange(of: app.queue.changes(in: folder, on: browser.profile.id)) { Task { await browser.load(folder, refresh: true) } }
         .navigationTitle(isTop ? browser.profile.displayName : (folder as NSString).lastPathComponent)
-        .navigationBarTitleDisplayMode(isTop ? .automatic : .inline)
+        .navigationBarTitleDisplayMode(isTop && width == .compact ? .automatic : .inline)
         .toolbar { toolbar }
         .dropDestination(for: URL.self) { urls, _ in
             send { try OutgoingFiles.copy(urls) }
@@ -306,14 +308,15 @@ private struct FolderDialogs: ViewModifier {
             .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed] in
                 if let renamed { Task { await browser.rename(renamed, to: name) } }
             }
-            .confirmationDialog(
+            .alert(
                 deleted.count == 1 ? tr("Usunąć „\(deleted[0].name)” z serwera?", "Delete “\(deleted[0].name)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
-                isPresented: Binding(get: { !deleted.isEmpty }, set: { if !$0 { deleted = [] } }), titleVisibility: .visible
+                isPresented: Binding(get: { !deleted.isEmpty }, set: { if !$0 { deleted = [] } })
             ) {
                 Button(tr("Usuń", "Delete"), role: .destructive) { [deleted] in
                     finishDeleting()
                     Task { await browser.delete(deleted) }
                 }
+                Button(tr("Anuluj", "Cancel"), role: .cancel) {}
             } message: {
                 Text(tr("Na serwerze nie ma kosza, więc tego nie da się cofnąć. Foldery znikną razem z zawartością.", "The server has no trash, so this cannot be undone. Folders are deleted with everything in them."))
             }

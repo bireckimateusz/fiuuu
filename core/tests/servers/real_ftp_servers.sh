@@ -3,8 +3,13 @@
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq vsftpd proftpd-core proftpd-mod-crypto openssl >/dev/null
-systemctl stop vsftpd proftpd 2>/dev/null || true
+# The two packages exclude each other, so a copy of vsftpd stays when ProFTPD replaces it.
+apt-get install -y -qq vsftpd openssl >/dev/null
+systemctl stop vsftpd 2>/dev/null || true
+cp "$(command -v vsftpd)" /usr/local/bin/fiuuu-vsftpd
+cp /etc/pam.d/vsftpd /etc/pam.d/fiuuu-vsftpd
+apt-get install -y -qq proftpd-core proftpd-mod-crypto >/dev/null
+systemctl stop proftpd 2>/dev/null || true
 
 useradd -m -s /bin/bash fiuuu
 echo 'fiuuu:fiuuu-test' | chpasswd
@@ -26,10 +31,10 @@ force_local_data_ssl=YES
 require_ssl_reuse=YES
 rsa_cert_file=$work/cert.pem
 rsa_private_key_file=$work/key.pem
-pam_service_name=vsftpd
+pam_service_name=fiuuu-vsftpd
 secure_chroot_dir=/var/run/vsftpd/empty
 CONF
-vsftpd "$work/vsftpd.conf" > /var/log/fiuuu-vsftpd.log 2>&1 &
+fiuuu-vsftpd "$work/vsftpd.conf" > /var/log/fiuuu-vsftpd.log 2>&1 &
 
 for port in 2122 2123; do
   cat > "$work/proftpd-$port.conf" <<CONF

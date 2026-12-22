@@ -1,12 +1,13 @@
 """FTP and FTPS server for the tests. Prints the port once it listens.
 
 usage: ftp_server.py ROOT MODE [CERT]
-modes: plain, explicit, implicit, list-only
+modes: plain, explicit, implicit, slow, list-only
 """
 import sys
+import time
 
 from pyftpdlib.authorizers import DummyAuthorizer
-from pyftpdlib.handlers import FTPHandler, TLS_FTPHandler
+from pyftpdlib.handlers import FTPHandler, TLS_DTPHandler, TLS_FTPHandler
 from pyftpdlib.servers import ThreadedFTPServer
 
 root, mode = sys.argv[1], sys.argv[2]
@@ -45,7 +46,19 @@ class Implicit(Explicit):
         self.respond("502 not here")
 
 
-handler = {"plain": Plain, "explicit": Explicit, "implicit": Implicit, "list-only": ListOnly}[mode]
+class SlowData(TLS_DTPHandler):
+    """Sends its session tickets only after the client has written the whole file."""
+
+    def _do_ssl_handshake(self):
+        time.sleep(0.2)
+        super()._do_ssl_handshake()
+
+
+class Slow(Explicit):
+    dtp_handler = SlowData
+
+
+handler = {"plain": Plain, "explicit": Explicit, "implicit": Implicit, "slow": Slow, "list-only": ListOnly}[mode]
 if len(sys.argv) > 3:
     handler.certfile = sys.argv[3]
 handler.authorizer = authorizer

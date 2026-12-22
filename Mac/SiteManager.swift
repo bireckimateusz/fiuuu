@@ -81,8 +81,9 @@ struct SiteManager: View {
         .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported sites: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
             Text(tr("Hasła są teraz w pęku kluczy. FileZilla trzyma je w pliku, który może przeczytać każdy program na tym Macu. Usuń je tam, jeśli już jej nie używasz.", "The passwords are now in the keychain. FileZilla keeps them in a file that any program on this Mac can read. Delete them there if you no longer use it."))
         }
-        .confirmationDialog(tr("Usunąć serwer „\(removed?.displayName ?? "")” z listy?", "Delete “\(removed?.displayName ?? "")” from the list?"), isPresented: .present($removed)) { [removed] in
+        .alert(tr("Usunąć serwer „\(removed?.displayName ?? "")” z listy?", "Delete “\(removed?.displayName ?? "")” from the list?"), isPresented: .present($removed)) { [removed] in
             Button(tr("Usuń", "Delete"), role: .destructive) { if let removed { remove(removed) } }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         } message: {
             Text(tr("Zniknie też zapisane hasło lub klucz. Pliki na serwerze zostaną.", "The saved password or key is deleted too. Files on the server stay."))
         }

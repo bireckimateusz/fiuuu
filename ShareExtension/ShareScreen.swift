@@ -24,10 +24,11 @@ struct ShareScreen: View {
         }
         .modifier(LockCover(lock: model.lock))
         .task { await model.collect() }
-        .confirmationDialog(tr("Pliki o tych nazwach już tam są", "Files with these names are already there"), isPresented: .present($model.plan), titleVisibility: .visible, presenting: model.plan) { plan in
+        .alert(tr("Pliki o tych nazwach już tam są", "Files with these names are already there"), isPresented: .present($model.plan), presenting: model.plan) { plan in
             Button(tr("Zastąp", "Replace"), role: .destructive) { model.start(plan.transfers(.replace)) }
             Button(tr("Zachowaj oba", "Keep both")) { model.start(plan.transfers(.keepBoth)) }
             Button(tr("Pomiń istniejące", "Skip existing")) { model.start(plan.transfers(.skip)) }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
         .alert(tr("Nie udało się", "That did not work"), isPresented: .present($model.problem)) {} message: { Text(model.problem ?? "") }
     }

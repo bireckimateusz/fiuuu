@@ -6,7 +6,7 @@ struct ConflictDialog: ViewModifier {
     let queue: TransferQueue
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(title, isPresented: .present($plan), titleVisibility: .visible, presenting: plan) { plan in
+        content.alert(title, isPresented: .present($plan), presenting: plan) { plan in
             Button(tr("Zastąp", "Replace"), role: .destructive) { queue.add(plan.transfers(.replace)) }
             Button(tr("Zachowaj oba", "Keep both")) { queue.add(plan.transfers(.keepBoth)) }
             Button(tr("Pomiń istniejące", "Skip existing")) { queue.add(plan.transfers(.skip)) }
@@ -151,11 +151,13 @@ struct RemoteTextEditor: View {
         .interactiveDismissDisabled(hasChanges)
         .task { await load() }
         .alert(tr("Nie zapisano", "Not saved"), isPresented: Binding(get: { problem != nil && original != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
-        .confirmationDialog(AppError.changedOnServer.text, isPresented: $asksToOverwrite, titleVisibility: .visible) {
+        .alert(AppError.changedOnServer.text, isPresented: $asksToOverwrite) {
             Button(tr("Zastąp moją wersją", "Replace with my version"), role: .destructive) { Task { await save(overwriting: true) } }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
-        .confirmationDialog(tr("Odrzucić zmiany?", "Discard your changes?"), isPresented: $asksToDiscard, titleVisibility: .visible) {
+        .alert(tr("Odrzucić zmiany?", "Discard your changes?"), isPresented: $asksToDiscard) {
             Button(tr("Odrzuć zmiany", "Discard changes"), role: .destructive) { dismiss() }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
     }
 

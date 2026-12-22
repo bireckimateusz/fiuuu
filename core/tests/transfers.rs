@@ -190,10 +190,25 @@ fn continues_a_broken_upload() {
             kept[7_000_000..7_100_000].fill(0);
         }
         fs::write(server.root.path(".fiuuu-d1.part"), kept).unwrap();
-        let sent = session.upload(&source, "/big.bin", options("d1"), Arc::new(Watcher::default())).unwrap();
+        let sent = session.upload(&source, "/big.bin", options("d1"), Arc::new(Watcher::default()));
+        let sent = sent.unwrap_or_else(|error| panic!("{protocol:?}: {error:?}"));
         assert!(sent < 9_000_000, "{protocol:?} started over");
         assert!(fs::read(server.root.path("big.bin")).unwrap() == content, "{protocol:?}");
         assert!(!server.root.path(".fiuuu-d1.part").exists());
+    }
+}
+
+#[test]
+fn a_slow_ftps_server_gets_the_whole_file() {
+    let server = ftp("slow");
+    let session = server.sign_in(TransferProtocol::FtpsExplicit, "anna", password);
+    let files = Folder::new();
+    let content = noise(120_000);
+    let source = files.write("source", &content);
+    for number in 0..10 {
+        let name = format!("/{number}.jpg");
+        session.upload(&source, &name, options(&format!("s{number}")), Arc::new(Watcher::default())).unwrap();
+        assert!(fs::read(server.root.path(&name[1..])).unwrap() == content, "{name} is damaged");
     }
 }
 

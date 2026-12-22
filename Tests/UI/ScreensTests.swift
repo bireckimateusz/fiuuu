@@ -126,7 +126,7 @@ final class ScreensTests: XCTestCase {
         app.buttons["Usuń"].firstMatch.tap()
         wait("tego nie da się cofnąć")
         shoot("12 usuwanie")
-        app.buttons["Usuń"].firstMatch.tap()
+        app.alerts.buttons["Usuń"].tap()
         XCTAssertTrue(find("test-ui").waitForNonExistence(timeout: 15))
     }
 

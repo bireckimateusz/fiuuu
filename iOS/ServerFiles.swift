@@ -15,7 +15,7 @@ struct ServerFiles: View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
                 if hasTwoPanes(geometry.size.width) {
-                    NavigationStack { DeviceFolder(app: app, folder: AppFolders.documents) }
+                    NavigationStack { DeviceFolder(app: app, folder: AppFolders.documents, isPane: true) }
                     Divider()
                 }
                 NavigationStack(path: $path) {

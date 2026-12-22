@@ -5,9 +5,12 @@ import SwiftUI
 struct DeviceFolder: View {
     let app: AppModel
     let folder: URL
+    /// Shown beside a server, where a large title would take over the screen.
+    var isPane = false
     @State private var entries: [LocalEntry] = []
     @State private var previewed: URL?
     @State private var renamed: LocalEntry?
+    @State private var deleted: LocalEntry?
     @State private var name = ""
     @State private var problem: String?
     @State private var plan: TransferPlan?
@@ -19,7 +22,7 @@ struct DeviceFolder: View {
             ForEach(entries) { entry in
                 row(entry)
                     .swipeActions {
-                        Button(tr("Usuń", "Delete"), role: .destructive) { attempt { try FileManager.default.removeItem(at: entry.url) } }
+                        Button(tr("Usuń", "Delete"), role: .destructive) { deleted = entry }
                     }
                     .contextMenu {
                         ShareLink(item: entry.url)
@@ -27,7 +30,7 @@ struct DeviceFolder: View {
                             name = entry.name
                             renamed = entry
                         }
-                        Button(tr("Usuń", "Delete"), systemImage: "trash", role: .destructive) { attempt { try FileManager.default.removeItem(at: entry.url) } }
+                        Button(tr("Usuń", "Delete"), systemImage: "trash", role: .destructive) { deleted = entry }
                     }
                     .draggable(entry.url)
             }
@@ -39,8 +42,8 @@ struct DeviceFolder: View {
             }
         }
         .navigationTitle(isTop ? tr("Pobrane", "Downloads") : folder.lastPathComponent)
-        .navigationBarTitleDisplayMode(isTop ? .automatic : .inline)
-        .navigationDestination(for: URL.self) { DeviceFolder(app: app, folder: $0) }
+        .navigationBarTitleDisplayMode(isTop && !isPane ? .automatic : .inline)
+        .navigationDestination(for: URL.self) { DeviceFolder(app: app, folder: $0, isPane: isPane) }
         .refreshable { reload() }
         .onAppear(perform: reload)
         .onChange(of: app.queue.activeCount) { reload() }
@@ -54,6 +57,10 @@ struct DeviceFolder: View {
         .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed] in
             guard let renamed else { return }
             attempt { try FileManager.default.moveItem(at: renamed.url, to: folder.appending(path: name)) }
+        }
+        .alert(tr("Usunąć „\(deleted?.name ?? "")” z urządzenia?", "Delete “\(deleted?.name ?? "")” from this device?"), isPresented: .present($deleted), presenting: deleted) { entry in
+            Button(tr("Usuń", "Delete"), role: .destructive) { attempt { try FileManager.default.removeItem(at: entry.url) } }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
         .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
     }

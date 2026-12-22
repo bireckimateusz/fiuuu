@@ -82,7 +82,7 @@ final class WindowModel {
     }
 
     func goLocal(to folder: URL) {
-        localFolder = folder.standardizedFileURL
+        localFolder = folder.resolvingSymlinksInPath().standardizedFileURL
         localSelection = []
         reloadLocal()
     }
@@ -143,17 +143,20 @@ final class FolderAccess {
         }
     }
 
-    /// The first folder the user added, or Downloads, which needs no permission.
+    /// In the sandbox the usual path is a link, and links cannot be listed.
+    private var downloads: URL { URL.downloadsDirectory.resolvingSymlinksInPath() }
+
+    /// The last folder the user added, or Downloads, which needs no permission.
     var startFolder: URL {
         #if DEBUG
         if let demo = UserDefaults.standard.string(forKey: "demo-folder") { return URL(filePath: demo) }
         #endif
-        return folders.last ?? .downloadsDirectory
+        return folders.last ?? downloads
     }
 
     /// What the tree on the left starts from.
     var roots: [URL] {
-        let all = folders + [folders.isEmpty ? startFolder : .downloadsDirectory]
+        let all = folders + [folders.isEmpty ? startFolder : downloads]
         return all.filter { url in !all.contains { $0 != url && url.path.hasPrefix($0.path + "/") } }
     }
 

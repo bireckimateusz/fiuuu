@@ -328,11 +328,12 @@ struct RemotePane: View {
         .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed, name] in
             if let renamed { change { await $0.rename(renamed, to: name) } }
         }
-        .confirmationDialog(
+        .alert(
             deleted.count == 1 ? tr("Usunąć „\(deleted[0].name)” z serwera?", "Delete “\(deleted[0].name)” from the server?") : tr("Usunąć z serwera \(itemCount(deleted.count))?", "Delete \(itemCount(deleted.count)) from the server?"),
             isPresented: Binding(get: { !deleted.isEmpty }, set: { if !$0 { deleted = [] } })
         ) {
             Button(tr("Usuń", "Delete"), role: .destructive) { [deleted] in change { await $0.delete(deleted) } }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         } message: {
             Text(tr("Na serwerze nie ma kosza, więc tego nie da się cofnąć. Foldery znikną razem z zawartością.", "The server has no trash, so this cannot be undone. Folders are deleted with everything in them."))
         }
@@ -343,7 +344,7 @@ struct RemotePane: View {
             if let browser = window.browser { RemoteTextEditor(browser: browser, entry: entry) }
         }
         .onChange(of: window.browser.map { window.app.queue.changes(in: window.remotePath, on: $0.profile.id) }) {
-            if let browser = window.browser { Task { await browser.load(window.remotePath, refresh: true) } }
+            if let browser = window.browser, browser.isConnected { Task { await browser.load(window.remotePath, refresh: true) } }
         }
     }
 

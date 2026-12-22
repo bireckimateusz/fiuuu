@@ -11,7 +11,9 @@ struct ServerForm: View {
     var body: some View {
         Form {
             Section {
-                TextField(tr("Nazwa (opcjonalnie)", "Name (optional)"), text: $draft.profile.name)
+                Field(tr("Nazwa (opcjonalnie)", "Name (optional)")) {
+                    TextField(tr("Nazwa (opcjonalnie)", "Name (optional)"), text: $draft.profile.name)
+                }
                 Picker(tr("Protokół", "Protocol"), selection: protocolType) {
                     ForEach(ServerProtocol.allCases) { Text($0.title).tag($0) }
                 }
@@ -19,17 +21,25 @@ struct ServerForm: View {
             }
 
             Section(tr("Adres", "Address")) {
-                TextField("Host", text: $draft.profile.host, prompt: Text("ftp.example.com"))
-                    .plainTextEntry(.address)
-                TextField("Port", value: $draft.profile.port, format: .number.grouping(.never))
-                    .plainTextEntry(.number)
-                TextField(tr("Folder startowy (opcjonalnie)", "Starting folder (optional)"), text: $draft.profile.startFolder, prompt: Text("/public_html"))
-                    .plainTextEntry(.path)
+                Field("Host") {
+                    TextField("Host", text: $draft.profile.host, prompt: Text("ftp.example.com"))
+                        .plainTextEntry(.address)
+                }
+                Field("Port") {
+                    TextField("Port", value: $draft.profile.port, format: .number.grouping(.never))
+                        .plainTextEntry(.number)
+                }
+                Field(tr("Folder startowy (opcjonalnie)", "Starting folder (optional)")) {
+                    TextField(tr("Folder startowy (opcjonalnie)", "Starting folder (optional)"), text: $draft.profile.startFolder, prompt: Text("/public_html"))
+                        .plainTextEntry(.path)
+                }
             }
 
             Section {
-                TextField(tr("Użytkownik", "User name"), text: $draft.profile.username)
-                    .plainTextEntry(.path)
+                Field(tr("Użytkownik", "User name")) {
+                    TextField(tr("Użytkownik", "User name"), text: $draft.profile.username)
+                        .plainTextEntry(.path)
+                }
                 if draft.profile.protocolType == .sftp {
                     Picker(tr("Sposób", "Method"), selection: $draft.profile.signInMethod) {
                         ForEach(SignInMethod.allCases.filter { $0 != .deviceKey || DeviceKey.isSupported }) { Text($0.title).tag($0) }
@@ -71,8 +81,10 @@ struct ServerForm: View {
     }
 
     private var passwordField: some View {
-        SecureField(tr("Hasło", "Password"), text: $draft.password, prompt: Text(library.hasSecret(.password, for: draft.profile) ? tr("Zapisane", "Saved") : tr("Wymagane", "Required")))
-            .textContentType(.password)
+        Field(tr("Hasło", "Password")) {
+            SecureField(tr("Hasło", "Password"), text: $draft.password, prompt: Text(library.hasSecret(.password, for: draft.profile) ? tr("Zapisane", "Saved") : tr("Wymagane", "Required")))
+                .textContentType(.password)
+        }
     }
 
     @ViewBuilder private var privateKeyFields: some View {
@@ -83,7 +95,9 @@ struct ServerForm: View {
         } else if library.hasSecret(.privateKey, for: draft.profile) {
             LabeledContent(tr("Klucz", "Key"), value: tr("Zapisany", "Saved"))
         }
-        SecureField(tr("Hasło do klucza", "Key passphrase"), text: $draft.passphrase, prompt: Text(tr("Jeśli klucz je ma", "If the key has one")))
+        Field(tr("Hasło do klucza", "Key passphrase")) {
+            SecureField(tr("Hasło do klucza", "Key passphrase"), text: $draft.passphrase, prompt: Text(tr("Jeśli klucz je ma", "If the key has one")))
+        }
         Button(tr("Wybierz plik klucza…", "Choose a key file…")) { isImportingKey = true }
     }
 

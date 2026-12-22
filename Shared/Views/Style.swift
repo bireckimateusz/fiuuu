@@ -6,6 +6,29 @@ extension Color {
     static let ink = Color(red: 0.122, green: 0.122, blue: 0.122)
 }
 
+/// A form field whose name stays visible while it is filled in. iOS drops the name otherwise.
+struct Field<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        #if os(iOS)
+        LabeledContent {
+            content.multilineTextAlignment(.trailing).accessibilityLabel(title)
+        } label: {
+            Text(title)
+        }
+        #else
+        content
+        #endif
+    }
+}
+
 /// The one main action on a screen.
 struct MainActionStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -53,18 +76,36 @@ func fileSymbol(_ name: String) -> String {
     }
 }
 
+/// A small symbol beside text. A `Label` in a list keeps a wide column for its symbol.
+struct IconText: View {
+    let text: String
+    let symbol: String
+
+    init(_ text: String, _ symbol: String) {
+        self.text = text
+        self.symbol = symbol
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Image(systemName: symbol).imageScale(.small).accessibilityHidden(true)
+            Text(text)
+        }
+    }
+}
+
 /// How the connection is protected, always written out and never shown by colour alone.
 struct TrustLabel: View {
     let profile: ServerProfile
 
     var body: some View {
         if profile.protocolType.isEncrypted {
-            Label(profile.protocolType == .sftp
+            IconText(profile.protocolType == .sftp
                 ? tr("SFTP, klucz serwera sprawdzony", "SFTP, server key verified")
-                : tr("FTPS, certyfikat sprawdzony", "FTPS, certificate verified"), systemImage: "lock.fill")
+                : tr("FTPS, certyfikat sprawdzony", "FTPS, certificate verified"), "lock.fill")
                 .foregroundStyle(.secondary)
         } else {
-            Label(tr("FTP bez szyfrowania", "FTP, not encrypted"), systemImage: "exclamationmark.triangle.fill")
+            IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
         }
     }

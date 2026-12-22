@@ -71,8 +71,9 @@ struct ServersScreen: View {
                 }
             }
         }
-        .confirmationDialog(tr("Usunąć serwer „\(removed?.displayName ?? "")”?", "Delete “\(removed?.displayName ?? "")”?"), isPresented: .present($removed), titleVisibility: .visible, presenting: removed) { profile in
+        .alert(tr("Usunąć serwer „\(removed?.displayName ?? "")”?", "Delete “\(removed?.displayName ?? "")”?"), isPresented: .present($removed), presenting: removed) { profile in
             Button(tr("Usuń", "Delete"), role: .destructive) { remove(profile) }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         } message: { _ in
             Text(tr("Zniknie też zapisane hasło lub klucz. Pliki na serwerze zostaną.", "The saved password or key is deleted too. Files on the server stay."))
         }
@@ -107,12 +108,12 @@ private struct ServerRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(profile.displayName).font(.headline)
-            Text(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            Text(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
             HStack(spacing: 12) {
                 if profile.protocolType.isEncrypted {
-                    Label(profile.protocolType.title, systemImage: "lock.fill").foregroundStyle(.secondary)
+                    IconText(profile.protocolType.title, "lock.fill").foregroundStyle(.secondary)
                 } else {
-                    Label(tr("FTP bez szyfrowania", "FTP, not encrypted"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                    IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill").foregroundStyle(.red)
                 }
                 if isConnected { Text(tr("Połączono", "Connected")).foregroundStyle(.secondary) }
             }

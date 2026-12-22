@@ -23,7 +23,7 @@ func itemCount(_ number: Int) -> String {
 }
 
 extension UInt64 {
-    var fileSize: String { Int64(clamping: self).formatted(.byteCount(style: .file)) }
+    var fileSize: String { Int64(clamping: self).formatted(.byteCount(style: .file, spellsOutZero: false)) }
 }
 
 /// What failed and what to do about it, for any error the app can meet.
