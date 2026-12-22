@@ -70,4 +70,16 @@ final class MacScreensTests: XCTestCase {
         XCTAssertTrue(sent.waitForExistence(timeout: 20))
         shoot("mac 5 upuszczono")
     }
+
+    func test5Keyboard() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        app.tables.staticTexts.matching(NSPredicate(format: "value == 'archiwum'")).firstMatch.click()
+        app.typeKey(XCUIKeyboardKey.F2.rawValue, modifierFlags: [])
+        XCTAssertTrue(app.buttons["Zmień nazwę"].waitForExistence(timeout: 10))
+        shoot("mac 6 zmiana nazwy")
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        XCTAssertTrue(text("2025").waitForExistence(timeout: 10))
+    }
 }

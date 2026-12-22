@@ -123,6 +123,7 @@ jobs:
           lipo -archs build-release/Build/Products/Release/Fiuuu.app/Contents/MacOS/Fiuuu
       - name: Tests
         run: |
+          cp "$RUNNER_TEMP"/demo/mac/Ekstraklasa/* ~/Downloads/ # the only folder a sandboxed app sees without asking
           xcodebuild test -project Fiuuu.xcodeproj -scheme FiuuuMac -derivedDataPath build -resultBundlePath result.xcresult \
             -destination 'platform=macOS' CODE_SIGN_IDENTITY=- MAC_ENTITLEMENTS=Mac/Test.entitlements | Tests/ci-filter.sh
       - name: What the build said
