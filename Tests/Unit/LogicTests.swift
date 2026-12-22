@@ -15,6 +15,18 @@ final class LogicTests: XCTestCase {
         XCTAssertFalse(library.hasSecret(.password, for: profile))
     }
 
+    func testPasswordIsNotReusedWithoutEncryptionOrForAnotherUser() throws {
+        let library = library()
+        var profile = ServerProfile(host: "example.com", port: 21, protocolType: .ftpsExplicit, username: "anna")
+        try library.save(profile, secrets: NewSecrets(password: "test"))
+        XCTAssertNoThrow(try library.credential(for: profile))
+        profile.protocolType = .ftp
+        XCTAssertThrowsError(try library.credential(for: profile))
+        profile.protocolType = .ftpsExplicit
+        profile.username = "piotr"
+        XCTAssertThrowsError(try library.credential(for: profile))
+    }
+
     func testRemovingAServerRemovesItsSecrets() throws {
         let secrets = MemoryStore()
         let library = library(secrets)

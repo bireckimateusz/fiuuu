@@ -199,20 +199,6 @@ fn continues_a_broken_upload() {
 }
 
 #[test]
-fn a_slow_ftps_server_gets_the_whole_file() {
-    let server = ftp("slow");
-    let session = server.sign_in(TransferProtocol::FtpsExplicit, "anna", password);
-    let files = Folder::new();
-    let content = noise(120_000);
-    let source = files.write("source", &content);
-    for number in 0..10 {
-        let name = format!("/{number}.jpg");
-        session.upload(&source, &name, options(&format!("s{number}")), Arc::new(Watcher::default())).unwrap();
-        assert!(fs::read(server.root.path(&name[1..])).unwrap() == content, "{name} is damaged");
-    }
-}
-
-#[test]
 fn disconnect_stops_a_running_transfer() {
     let ftp_server = ftp("explicit");
     let sftp_server = password_sftp("password");

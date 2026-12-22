@@ -45,7 +45,14 @@ impl ServerCertVerifier for CertificateCheck {
         now: UnixTime,
     ) -> std::result::Result<ServerCertVerified, TlsError> {
         let error = match self.system.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now) {
-            Ok(verified) => return Ok(verified),
+            Ok(verified) => match &self.trusted {
+                // The user approved one certificate by hand. Any other one needs a new decision,
+                // even when this device trusts whoever signed it.
+                Some(trusted) if *trusted != certificate_fingerprint(end_entity) => {
+                    TlsError::InvalidCertificate(CertificateError::ApplicationVerificationFailure)
+                }
+                _ => return Ok(verified),
+            },
             Err(error) => error,
         };
         if matches!(error, TlsError::InvalidCertificate(CertificateError::Revoked)) {

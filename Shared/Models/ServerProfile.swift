@@ -71,8 +71,12 @@ struct ServerProfile: Codable, Hashable, Identifiable, Sendable {
         port == protocolType.defaultPort ? "\(username)@\(host)" : "\(username)@\(host):\(port)"
     }
 
-    /// A saved secret belongs to this place only.
-    var endpoint: String { "\(host.lowercased()):\(port)" }
+    /// A remembered server identity belongs to this place only.
+    var endpoint: String { "\(protocolType.rawValue)://\(host.lowercased()):\(port)" }
+
+    /// A password or key also belongs to one user. Changing FTPS to FTP, here or on another
+    /// device, must never send an old password without encryption.
+    var account: String { "\(username)@\(endpoint)" }
 
     var isComplete: Bool {
         !host.trimmingCharacters(in: .whitespaces).isEmpty && !username.isEmpty && (1...65_535).contains(port)

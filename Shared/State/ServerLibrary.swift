@@ -142,15 +142,19 @@ final class ServerLibrary {
 
     // MARK: Secrets
 
+    private func place(of kind: SecretKind, _ profile: ServerProfile) -> String {
+        kind == .identity ? profile.endpoint : profile.account
+    }
+
     private func write(_ value: String?, _ kind: SecretKind, for profile: ServerProfile) throws {
-        let data = try value.map { try JSONEncoder().encode(BoundSecret(value: $0, endpoint: profile.endpoint)) }
+        let data = try value.map { try JSONEncoder().encode(BoundSecret(value: $0, endpoint: place(of: kind, profile))) }
         try store(for: profile.id).write(data, kind, for: profile.id, synced: isSynced)
     }
 
     private func read(_ kind: SecretKind, for profile: ServerProfile) throws -> String? {
         guard let data = try store(for: profile.id).read(kind, for: profile.id) else { return nil }
         let bound = try JSONDecoder().decode(BoundSecret.self, from: data)
-        guard bound.endpoint == profile.endpoint else { throw AppError.addressChanged }
+        guard bound.endpoint == place(of: kind, profile) else { throw AppError.addressChanged }
         return bound.value
     }
 

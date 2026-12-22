@@ -42,6 +42,15 @@ jobs:
       - name: Tests
         working-directory: core
         run: cargo test --locked
+      # A busy server used to lose the end of a file sent over FTPS. It shows only under load.
+      - name: Interrupted uploads on a busy machine
+        working-directory: core
+        run: |
+          for worker in $(seq 8); do (while :; do :; done) & done
+          for round in $(seq 20); do
+            cargo test --quiet --locked --test transfers continues_a_broken > round.log 2>&1 || { cat round.log; exit 1; }
+          done
+          kill $(jobs -p)
       - name: vsftpd and ProFTPD
         run: |
           sudo core/tests/servers/real_ftp_servers.sh
