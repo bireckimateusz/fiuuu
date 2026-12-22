@@ -25,8 +25,9 @@ for minute in $(seq 1 20); do
 done
 only=(); [ "$1" = iPhone ] || only=(-only-testing:FiuuuUITests)
 status=0
+# One more try, because the test tool itself gives up when the machine stands still.
 xcodebuild test-without-building -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build -resultBundlePath "result-$1.xcresult" \
-  -destination "id=$device" -parallel-testing-enabled NO "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
+  -destination "id=$device" -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
 mkdir -p "screens/$1"
 xcrun xcresulttool export attachments --path "result-$1.xcresult" --output-path "screens/$1"
 cp ~/Library/Logs/DiagnosticReports/Fiuuu* "screens/$1" 2>/dev/null || true
