@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Saved servers. On an iPad the list stays beside the open folder.
+/// Saved servers. On an iPad the list stays beside the open folder, and a wide one also shows the files on the device.
 struct ServersScreen: View {
     let app: AppModel
     let showTransfers: () -> Void
@@ -11,8 +11,43 @@ struct ServersScreen: View {
     @State private var isImporting = false
     @State private var imported: FileZillaImport.Result?
     @State private var problem: Problem?
+    @AppStorage("showsDevicePane") private var showsDevicePane = true
+    @State private var available = 0.0
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.scenePhase) private var phase
+
+    private var browser: RemoteBrowser? { app.library.profile(selection).map(app.browser(for:)) }
+    private var hasRoomForPane: Bool { width == .regular && available >= 1_100 }
 
     var body: some View {
+        // An open folder replaces the whole last column of the split view, so what has to stay in view is outside it.
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                columns
+                if browser != nil, hasRoomForPane, showsDevicePane {
+                    Divider()
+                    DevicePane(app: app).frame(width: min(420, available * 0.3))
+                }
+            }
+            ActiveTransferRow(queue: app.queue, open: showTransfers)
+        }
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { available = $0 }
+        .identityQuestion(for: browser)
+        .onChange(of: phase) { _, phase in
+            if phase == .active, let browser { Task { await browser.refreshAfterBreak(browser.path.last ?? browser.startFolder) } }
+        }
+        .sheet(item: $draft) { ServerEditor(app: app, draft: $0) }
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
+        .problemAlert($problem)
+        .alert(imported?.title ?? "", isPresented: .present($imported), presenting: imported) { _ in } message: {
+            Text($0.message(tr("Hasła są teraz w pęku kluczy. Usuń plik eksportu, bo zapisano w nim hasła, które każdy może odczytać.", "The passwords are now in the keychain. Delete the export file, because anyone can read the passwords in it.")))
+        }
+        #if DEBUG
+        .onAppear { if CommandLine.arguments.contains("-connect") { selection = app.library.profiles.first?.id } }
+        #endif
+    }
+
+    private var columns: some View {
         NavigationSplitView {
             list
                 .navigationTitle(tr("Serwery", "Servers"))
@@ -26,21 +61,12 @@ struct ServersScreen: View {
                 }
         } detail: {
             if let profile = app.library.profile(selection) {
-                ServerFiles(app: app, browser: app.browser(for: profile), edit: { draft = ServerDraft(profile) }, showTransfers: showTransfers)
+                ServerFiles(app: app, browser: app.browser(for: profile), edit: { draft = ServerDraft(profile) }, devicePane: hasRoomForPane ? $showsDevicePane : nil)
                     .id(profile)
             } else if !app.library.profiles.isEmpty {
                 ContentUnavailableView(tr("Wybierz serwer", "Choose a server"), systemImage: "server.rack")
             }
         }
-        .sheet(item: $draft) { ServerEditor(app: app, draft: $0) }
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
-        .problemAlert($problem)
-        .alert(imported?.title ?? "", isPresented: .present($imported), presenting: imported) { _ in } message: {
-            Text($0.message(tr("Hasła są teraz w pęku kluczy. Usuń plik eksportu, bo zapisano w nim hasła, które każdy może odczytać.", "The passwords are now in the keychain. Delete the export file, because anyone can read the passwords in it.")))
-        }
-        #if DEBUG
-        .onAppear { if CommandLine.arguments.contains("-connect") { selection = app.library.profiles.first?.id } }
-        #endif
     }
 
     private var list: some View {

@@ -18,6 +18,8 @@ final class RemoteBrowser: Identifiable {
     private(set) var listings: [String: [RemoteEntry]] = [:]
     private(set) var loading: Set<String> = []
     private(set) var folderProblems: [String: String] = [:]
+    /// The folders opened from the starting folder on iPhone and iPad.
+    var path: [String] = []
     /// Set while the user has to decide whether to trust the server.
     var question: IdentityQuestion?
     /// A failed change, shown once.
@@ -50,6 +52,7 @@ final class RemoteBrowser: Identifiable {
         connection = nil
         if phase != .idle, phase != .disconnected { log.add(.status, profile.displayName, tr("Rozłączono.", "Disconnected.")) }
         phase = .disconnected
+        path = []
         listings = [:]
         loading = []
         folderProblems = [:]

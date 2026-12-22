@@ -1,40 +1,19 @@
 import SwiftUI
 
-/// The open server: its folders, and on a wide screen also the files on this device.
+/// The folders of the open server.
 struct ServerFiles: View {
     let app: AppModel
-    let browser: RemoteBrowser
+    @Bindable var browser: RemoteBrowser
     let edit: () -> Void
-    let showTransfers: () -> Void
-    @State private var path: [String] = []
-    @AppStorage("showsDevicePane") private var showsDevicePane = true
-    @State private var available = 0.0
-    @Environment(\.horizontalSizeClass) private var width
-    @Environment(\.scenePhase) private var phase
+    /// Only where there is room for the files on this device.
+    let devicePane: Binding<Bool>?
 
     var body: some View {
-        // Not an `inspector`: that one disappears when a folder opens.
-        HStack(spacing: 0) {
-            NavigationStack(path: $path) {
-                content.navigationDestination(for: String.self) { folder($0) }
-            }
-            if hasRoomForPane, showsDevicePane {
-                Divider()
-                DevicePane(app: app).frame(width: min(420, available * 0.4))
-            }
+        NavigationStack(path: $browser.path) {
+            content.navigationDestination(for: String.self) { folder($0) }
         }
-        .onGeometryChange(for: Double.self) { $0.size.width } action: { available = $0 }
-        .safeAreaInset(edge: .bottom) { ActiveTransferRow(queue: app.queue, open: showTransfers) }
-        .identityQuestion(for: browser)
         .task { await browser.connect() }
-        .onChange(of: browser.phase) { _, phase in if phase == .disconnected { path = [] } }
-        .onChange(of: phase) { _, phase in
-            if phase == .active { Task { await browser.refreshAfterBreak(path.last ?? browser.startFolder) } }
-        }
     }
-
-    /// The server keeps at least as much room as the files on this device.
-    private var hasRoomForPane: Bool { width == .regular && available >= 800 }
 
     @ViewBuilder private var content: some View {
         switch browser.phase {
@@ -69,7 +48,7 @@ struct ServerFiles: View {
     }
 
     private func folder(_ folder: String) -> some View {
-        RemoteFolder(app: app, browser: browser, folder: folder, isTop: folder == browser.startFolder, replacePath: { path = [$0] }, devicePane: hasRoomForPane ? $showsDevicePane : nil)
+        RemoteFolder(app: app, browser: browser, folder: folder, isTop: folder == browser.startFolder, replacePath: { browser.path = [$0] }, devicePane: devicePane)
     }
 }
 
