@@ -36,8 +36,8 @@ struct ServerForm: View {
             }
 
             Section {
-                Field(tr("Użytkownik", "User name")) {
-                    TextField(tr("Użytkownik", "User name"), text: $draft.profile.username)
+                Field(tr("Użytkownik", "Username")) {
+                    TextField(tr("Użytkownik", "Username"), text: $draft.profile.username)
                         .plainTextEntry(.path)
                 }
                 if draft.profile.protocolType == .sftp {
@@ -57,9 +57,9 @@ struct ServerForm: View {
             }
 
             Section {
-                Toggle(tr("Zapisuj od razu pod właściwą nazwą", "Write directly under the final name"), isOn: $draft.profile.writesDirectly)
+                Toggle(tr("Serwer nie pozwala zmieniać nazw", "The server does not allow renaming"), isOn: $draft.profile.writesDirectly)
             } footer: {
-                Text(tr("Włącz dla serwerów agencji, które nie pozwalają zmieniać nazw plików. Przerwane wysyłanie zacznie się wtedy od początku.", "Turn this on for agency servers that do not allow renaming. An interrupted upload then starts from the beginning.")).footer()
+                Text(tr("Włącz, jeśli serwer agencji odrzuca wysłane pliki. Przerwane wysyłanie zacznie się wtedy od początku.", "Turn this on if an agency server rejects your uploads. An interrupted upload then starts from the beginning.")).footer()
             }
         }
         .formStyle(.grouped)
@@ -76,7 +76,7 @@ struct ServerForm: View {
 
     @ViewBuilder private var plainFTPWarning: some View {
         Label(tr("FTP nie szyfruje. Każdy w tej samej sieci może odczytać hasło i pliki. Jeśli serwer ma SFTP lub FTPS, wybierz jedno z nich.", "FTP is not encrypted. Anyone on the same network can read the password and the files. If the server offers SFTP or FTPS, choose one of them."), systemImage: "exclamationmark.triangle.fill")
-            .foregroundStyle(.red)
+            .foregroundStyle(Color.alarm)
         Toggle(tr("Rozumiem i chcę używać FTP", "I understand and want to use FTP"), isOn: $draft.profile.allowsPlainFTP)
     }
 
@@ -147,12 +147,19 @@ struct ServerDraft: Identifiable {
 
     var method: SignInMethod { profile.protocolType == .sftp ? profile.signInMethod : .password }
 
+    @MainActor
+    func hasChanges(in library: ServerLibrary) -> Bool {
+        if !password.isEmpty || !passphrase.isEmpty || privateKey != nil { return true }
+        if let saved = library.profile(id) { return profile != saved }
+        return !profile.name.isEmpty || !profile.host.isEmpty || !profile.username.isEmpty
+    }
+
     /// The first thing that still has to be filled in.
     @MainActor
     func missing(in library: ServerLibrary) -> String? {
         if profile.host.trimmingCharacters(in: .whitespaces).isEmpty { return tr("Wpisz adres serwera.", "Enter the server address.") }
         if !(1...65_535).contains(profile.port) { return tr("Port to liczba od 1 do 65535.", "The port is a number from 1 to 65535.") }
-        if profile.username.isEmpty { return tr("Wpisz nazwę użytkownika.", "Enter the user name.") }
+        if profile.username.isEmpty { return tr("Wpisz nazwę użytkownika.", "Enter the username.") }
         if profile.protocolType == .ftp, !profile.allowsPlainFTP { return tr("Potwierdź, że chcesz używać FTP bez szyfrowania.", "Confirm that you want to use FTP without encryption.") }
         switch method {
         case .password where password.isEmpty && !library.hasSecret(.password, for: profile): return tr("Wpisz hasło.", "Enter the password.")
@@ -203,7 +210,7 @@ struct DeviceKeyRows: View {
             } else {
                 Button(tr("Utwórz klucz tego urządzenia", "Create this device’s key"), systemImage: "key") { show { try DeviceKey.loadOrCreate() } }
             }
-            if let problem { Text(problem).foregroundStyle(.red) }
+            if let problem { Text(problem).foregroundStyle(Color.alarm) }
         }
         .onAppear { show { try DeviceKey.load() } }
     }

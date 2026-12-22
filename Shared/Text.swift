@@ -55,7 +55,7 @@ func explain(_ error: Error) -> String {
 private func explain(_ error: FiuuuError) -> String {
     switch error {
     case .InvalidAddress:
-        tr("Adres serwera, port albo nazwa użytkownika są nieprawidłowe. Popraw dane serwera.", "The server address, port or user name is not valid. Correct the server details.")
+        tr("Adres serwera, port albo nazwa użytkownika są nieprawidłowe. Popraw dane serwera.", "The server address, port or username is not valid. Correct the server details.")
     case .InvalidPath:
         tr("Nazwa nie może być pusta ani zawierać ukośnika.", "The name cannot be empty or contain a slash.")
     case .HostUnreachable:
@@ -69,11 +69,11 @@ private func explain(_ error: FiuuuError) -> String {
     case .IdentityChanged:
         tr("Serwer przedstawił inną tożsamość niż zwykle. Otwórz ten serwer i sprawdź odcisk.", "The server presented a different identity than usual. Open this server and check the fingerprint.")
     case .EncryptionUnavailable:
-        tr("Serwer nie obsługuje szyfrowania FTPS. Hasło nie zostało wysłane. Zapytaj administratora o SFTP lub FTPS.", "The server does not support FTPS encryption. The password was not sent. Ask the administrator about SFTP or FTPS.")
+        tr("Serwer nie obsługuje szyfrowania FTPS. Hasło nie zostało wysłane. Zapytaj administratora o SFTP lub FTPS. Zwykłe FTP możesz włączyć w danych serwera.", "The server does not support FTPS encryption. The password was not sent. Ask the administrator about SFTP or FTPS. You can allow plain FTP in the server’s details.")
     case .EncryptionFailed(let detail):
         tr("Nie udało się nawiązać bezpiecznego połączenia (\(detail)).", "A secure connection could not be set up (\(detail)).")
     case .AuthenticationRejected:
-        tr("Serwer odrzucił logowanie. Sprawdź użytkownika i hasło lub klucz.", "The server rejected the login. Check the user name and the password or key.")
+        tr("Serwer odrzucił logowanie. Sprawdź użytkownika i hasło lub klucz.", "The server rejected the login. Check the username and the password or key.")
     case .KeyUnreadable:
         tr("Nie udało się odczytać klucza. Sprawdź plik i hasło do klucza.", "The key could not be read. Check the file and its passphrase.")
     case .KeyPassphraseNeeded:

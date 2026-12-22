@@ -8,7 +8,6 @@ struct MainWindow: View {
     @AppStorage("showsLog") private var showsLog = true
     @AppStorage("showsQueue") private var showsQueue = true
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.controlActiveState) private var controlActive
 
     init(app: AppModel) {
         self.app = app
@@ -38,7 +37,7 @@ struct MainWindow: View {
                 }
             }
             Divider()
-            StatusBar(window: window, queue: app.queue)
+            StatusBar(window: window, queue: app.queue, showFailed: showFailed)
         }
         .navigationTitle(app.lock.isLocked ? "Fiuuu" : window.browser?.profile.displayName ?? "Fiuuu")
         .navigationSubtitle(app.lock.isLocked ? "" : window.browser?.profile.address ?? "")
@@ -54,14 +53,25 @@ struct MainWindow: View {
             if new < old { window.reloadLocal() }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in window.reloadLocal() }
-        .onChange(of: app.requestedServer) { _, profile in
-            guard let profile, controlActive != .inactive || NSApp.windows.filter({ $0.identifier?.rawValue.hasPrefix("main") == true }).count == 1 else { return }
+        .onChange(of: app.queue.failedCount) { old, new in
+            if new > old { showFailed() }
+        }
+        .background(WindowReader { FileWindows.add($0, window) })
+        .background { ShortcutKeys(window: window, isLocked: app.lock.isLocked) }
+        .onAppear {
+            // Set when the server manager had no file window to use and opened this one.
+            guard let profile = app.requestedServer else { return }
             app.requestedServer = nil
             window.open(profile)
         }
         #if DEBUG
         .task { if CommandLine.arguments.contains("-connect"), let first = app.library.profiles.first { window.open(first) } }
         #endif
+    }
+
+    private func showFailed() {
+        showsQueue = true
+        transferFilter = .failed
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -71,13 +81,13 @@ struct MainWindow: View {
                     Button("\(profile.displayName)  \(profile.address)") { window.open(profile) }
                 }
                 if !app.library.profiles.isEmpty { Divider() }
-                Button(tr("Menedżer serwerów…", "Site Manager…")) { openWindow(id: "sites") }
+                Button(tr("Menedżer serwerów…", "Server Manager…")) { openWindow(id: "sites") }
             } label: {
-                Label(tr("Serwery", "Sites"), systemImage: "server.rack")
+                Label(tr("Serwery", "Servers"), systemImage: "server.rack")
             } primaryAction: {
                 openWindow(id: "sites")
             }
-            .help(tr("Otwórz menedżera serwerów", "Open the Site Manager"))
+            .help(tr("Otwórz menedżera serwerów", "Open the Server Manager"))
 
             Button(tr("Odśwież", "Refresh"), systemImage: "arrow.clockwise") { window.refresh() }
                 .help(tr("Odczytaj oba foldery ponownie", "Read both folders again"))
@@ -135,7 +145,7 @@ struct QuickConnectBar: View {
     }
 
     /// Without a scheme the port decides. Plain FTP is never guessed: it has to be written out,
-    /// and then still confirmed in the Site Manager.
+    /// and then still confirmed in the server's details.
     static func profile(host: String, port: String, username: String) -> ServerProfile {
         var address = host.trimmingCharacters(in: .whitespaces)
         var type: ServerProtocol?
@@ -161,7 +171,7 @@ struct LogPane: View {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     ForEach(log.lines) { line in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(line.time, format: .dateTime.hour().minute().second()).foregroundStyle(.secondary)
+                            Text(line.time, format: .dateTime.hour().minute().second()).foregroundStyle(Color.quiet)
                             Text(title(line.kind)).frame(width: 80, alignment: .leading).foregroundStyle(color(line.kind))
                             Text("\(line.server): \(line.text)").foregroundStyle(color(line.kind))
                         }
@@ -197,23 +207,17 @@ struct LogPane: View {
     private func color(_ kind: ActivityLog.Kind) -> Color {
         switch kind {
         case .status: .primary
-        case .command: .blue
-        case .response: Color(nsColor: .systemGreen).mix(with: .primary, by: 0.35, or: .primary)
-        case .error: .red
+        case .command: Color.blue.readable
+        case .response: Color.green.readable
+        case .error: .alarm
         }
-    }
-}
-
-private extension Color {
-    /// Darker green in light mode for readable text. `mix` needs macOS 15.
-    func mix(with other: Color, by amount: Double, or fallback: Color) -> Color {
-        if #available(macOS 15, *) { mix(with: other, by: amount) } else { fallback }
     }
 }
 
 struct StatusBar: View {
     let window: WindowModel
     let queue: TransferQueue
+    let showFailed: () -> Void
 
     var body: some View {
         HStack(spacing: 16) {
@@ -225,12 +229,20 @@ struct StatusBar: View {
                 ProgressView().controlSize(.small)
                 Text(tr("Przygotowywanie listy plików…", "Preparing the file list…"))
             }
+            if queue.failedCount > 0 {
+                Button(action: showFailed) {
+                    IconText(tr("Nieudane: \(queue.failedCount)", "Failed: \(queue.failedCount)"), "exclamationmark.triangle.fill").fontWeight(.semibold)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.alarm)
+                .help(tr("Pokaż, co się nie udało", "Show what failed"))
+            }
             if queue.activeCount > 0 {
                 let overall = queue.overall
                 ProgressView(value: Double(overall.done), total: Double(max(overall.total, 1))).frame(width: 140)
                 Text(tr("W kolejce: \(fileCount(queue.activeCount)), \(overall.done.fileSize) z \(overall.total.fileSize)", "Queue: \(fileCount(queue.activeCount)), \(overall.done.fileSize) of \(overall.total.fileSize)"))
             } else {
-                Text(tr("Kolejka: pusta", "Queue: empty")).foregroundStyle(.secondary)
+                Text(tr("Kolejka: pusta", "Queue: empty")).foregroundStyle(Color.quiet)
             }
         }
         .font(.callout.monospacedDigit())

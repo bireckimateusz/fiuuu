@@ -15,11 +15,11 @@ struct FiuuuMacApp: App {
         .defaultSize(width: 1240, height: 800)
         .commands { MainCommands(isLocked: app.lock.isLocked) }
 
-        Window(tr("Menedżer serwerów", "Site Manager"), id: "sites") {
+        Window(tr("Menedżer serwerów", "Server Manager"), id: "sites") {
             SiteManager(app: app)
                 .modifier(LockCover(lock: app.lock))
         }
-        .defaultSize(width: 760, height: 620)
+        .defaultSize(width: 760, height: 720)
         .keyboardShortcut("s", modifiers: [.command, .shift])
 
         Settings { MacSettings(app: app).modifier(LockCover(lock: app.lock)) }
@@ -46,8 +46,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct MainCommands: Commands {
     let isLocked: Bool
     @FocusedValue(\.mainWindow) private var window
+    @FocusedValue(\.paneActions) private var pane
 
     var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Divider()
+            item(tr("Nowy folder…", "New Folder…"), pane?.newFolder).keyboardShortcut("n", modifiers: [.command, .shift])
+            item(tr("Zmień nazwę…", "Rename…"), pane?.rename).keyboardShortcut(.f2, modifiers: [])
+            item(tr("Edytuj plik na serwerze…", "Edit File on the Server…"), pane?.edit).keyboardShortcut("e")
+            item(tr("Uprawnienia…", "Permissions…"), pane?.permissions).keyboardShortcut("i")
+            item(tr("Usuń…", "Delete…"), pane?.delete).keyboardShortcut(.delete)
+        }
         CommandGroup(replacing: .help) {
             Link(tr("Pomoc Fiuuu", "Fiuuu Help"), destination: URL(string: "https://github.com/bireckimateusz/fiuuu#readme")!)
         }
@@ -70,11 +79,44 @@ struct MainCommands: Commands {
     }
 }
 
+private extension MainCommands {
+    func item(_ title: String, _ action: (() -> Void)?) -> some View {
+        Button(title) { action?() }.disabled(isLocked || action == nil)
+    }
+}
+
+extension KeyEquivalent {
+    static let f2 = KeyEquivalent(Character(UnicodeScalar(NSF2FunctionKey)!))
+    static let f5 = KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!))
+}
+
+/// A menu item has one shortcut. Refresh shows Command-R there and answers to F5 too, as in FileZilla.
+struct ShortcutKeys: View {
+    let window: WindowModel
+    let isLocked: Bool
+
+    var body: some View {
+        Button("") { window.refresh() }
+            .keyboardShortcut(.f5, modifiers: [])
+            .disabled(isLocked)
+            .opacity(0)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct PaneActionsKey: FocusedValueKey {
+    typealias Value = PaneActions
+}
+
 private struct MainWindowKey: FocusedValueKey {
     typealias Value = WindowModel
 }
 
 extension FocusedValues {
+    var paneActions: PaneActions? {
+        get { self[PaneActionsKey.self] }
+        set { self[PaneActionsKey.self] = newValue }
+    }
     var mainWindow: WindowModel? {
         get { self[MainWindowKey.self] }
         set { self[MainWindowKey.self] = newValue }

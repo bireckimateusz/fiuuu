@@ -66,7 +66,7 @@ struct QueuePane: View {
                     .accessibilityLabel((transfer.direction == .upload ? tr("Wysyłanie", "Upload") : tr("Pobieranie", "Download")) + " " + transfer.name.shown)
             }
             .width(min: 140, ideal: 240)
-            TableColumn(tr("Serwer i folder", "Server and folder")) { Text("\($0.serverName) \($0.folder)").foregroundStyle(.secondary) }
+            TableColumn(tr("Serwer i folder", "Server and folder")) { Text("\($0.serverName) \($0.folder)").foregroundStyle(Color.quiet) }
                 .width(min: 120, ideal: 240)
             TableColumn(tr("Rozmiar", "Size")) { Text($0.total?.fileSize ?? "").monospacedDigit() }
                 .width(min: 60, ideal: 80)
@@ -95,10 +95,10 @@ private struct TransferStatusCell: View {
                 Text([transfer.fraction?.formatted(.percent.precision(.fractionLength(0))), speed.map { "\(UInt64($0).fileSize)/s" }].compactMap { $0 }.joined(separator: ", "))
                     .monospacedDigit()
             }
-        case .waiting: Text(tr("Czeka", "Waiting")).foregroundStyle(.secondary)
-        case .paused: Text(tr("Wstrzymane", "Paused") + (transfer.fraction.map { ", " + $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")).foregroundStyle(.secondary)
+        case .waiting: Text(tr("Czeka", "Waiting")).foregroundStyle(Color.quiet)
+        case .paused: Text(tr("Wstrzymane", "Paused") + (transfer.fraction.map { ", " + $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")).foregroundStyle(Color.quiet)
         case .done: Text(tr("Gotowe", "Done"))
-        case .failed(let reason): Text(reason).foregroundStyle(.red).help(reason)
+        case .failed(let reason): Text(reason).foregroundStyle(Color.alarm).help(reason)
         }
     }
 }

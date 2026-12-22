@@ -34,7 +34,7 @@ targetTemplates:
       - path: Shared
     preBuildScripts:
       - name: Build the Rust core
-        path: core/build-rust.sh
+        script: '"$SRCROOT/core/build-rust.sh"'
         basedOnDependencyAnalysis: false
 
 targets:

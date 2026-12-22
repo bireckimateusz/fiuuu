@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Build
         run: |
-          export SRCROOT="$PWD" TARGET_NAME=core PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:$PATH"
+          export SRCROOT="$PWD" TARGET_NAME=core PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:/usr/local/opt/rustup/bin:$PATH"
           command -v rustup || brew install --quiet rustup
           PLATFORM_NAME=iphoneos ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=17.0 core/build-rust.sh
           PLATFORM_NAME=macosx ARCHS="arm64 x86_64" MACOSX_DEPLOYMENT_TARGET=14.0 core/build-rust.sh

@@ -4,6 +4,17 @@ extension Color {
     /// The brand colour. Put ink on it, never white, and never use it for text on a light background.
     static let amber = Color(red: 0.961, green: 0.722, blue: 0.239)
     static let ink = Color(red: 0.122, green: 0.122, blue: 0.122)
+
+    /// Red that stays readable as small text.
+    static var alarm: Color { Color.red.readable }
+
+    /// Small text that steps back. The system's secondary grey is too light for it.
+    static var quiet: Color { .primary.opacity(0.7) }
+
+    /// Closer to the text colour. `mix` needs iOS 18 and macOS 15.
+    var readable: Color {
+        if #available(iOS 18, macOS 15, *) { mix(with: .primary, by: 0.35) } else { .primary }
+    }
 }
 
 /// A form field whose name stays visible while it is filled in. iOS drops the name otherwise.
@@ -106,7 +117,7 @@ struct TrustLabel: View {
                 .foregroundStyle(.secondary)
         } else {
             IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(Color.alarm)
         }
     }
 }

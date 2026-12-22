@@ -10,9 +10,12 @@ struct SiteManager: View {
     @State private var removed: ServerProfile?
     @State private var isImporting = false
     @State private var importedCount: Int?
-    @FocusedValue(\.mainWindow) private var window
+    /// Where the user wanted to go while the form still had unsaved changes.
+    @State private var next: Next?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+
+    private enum Next { case server(UUID?), new }
 
     var body: some View {
         NavigationSplitView {
@@ -20,21 +23,21 @@ struct SiteManager: View {
                 ForEach(app.library.profiles) { profile in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(profile.displayName)
-                        Text(profile.address).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(profile.address).font(.caption).foregroundStyle(Color.quiet).lineLimit(1)
                     }
                     .tag(profile.id)
                 }
-                if let draft, draft.isNew { Text(tr("Nowy serwer", "New site")).italic().tag(draft.id) }
+                if let draft, draft.isNew { Text(tr("Nowy serwer", "New Server")).italic().tag(draft.id) }
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 230)
             .onDeleteCommand { removed = app.library.profile(selection) }
             .safeAreaInset(edge: .bottom) {
                 HStack {
-                    Button(tr("Nowy serwer", "New Site"), systemImage: "plus") { startNew() }
+                    Button(tr("Nowy serwer", "New Server"), systemImage: "plus") { startNew() }
                     Spacer()
                     Menu(tr("Więcej", "More"), systemImage: "ellipsis.circle") {
                         Button(tr("Importuj z FileZilli…", "Import From FileZilla…")) { isImporting = true }
-                        Button(tr("Usuń serwer…", "Delete Site…"), role: .destructive) { removed = app.library.profile(selection) }
+                        Button(tr("Usuń serwer…", "Delete Server…"), role: .destructive) { removed = app.library.profile(selection) }
                             .disabled(app.library.profile(selection) == nil)
                     }
                     .labelStyle(.iconOnly)
@@ -61,24 +64,39 @@ struct SiteManager: View {
                 }
             } else {
                 ContentUnavailableView {
-                    Label(tr("Brak serwerów", "No sites yet"), systemImage: "server.rack")
+                    Label(tr("Brak serwerów", "No servers yet"), systemImage: "server.rack")
                 } description: {
                     Text(tr("Dodaj serwer albo przenieś listę z FileZilli.", "Add a server, or bring your list over from FileZilla."))
                 } actions: {
-                    Button(tr("Nowy serwer", "New Site")) { startNew() }
+                    Button(tr("Nowy serwer", "New Server")) { startNew() }
                     Button(tr("Importuj z FileZilli…", "Import From FileZilla…")) { isImporting = true }
                 }
             }
         }
         .onAppear { if selection == nil { selection = app.library.profiles.first?.id } }
         .onChange(of: selection) { _, id in
-            if draft?.id != id { draft = app.library.profile(id).map(ServerDraft.init) }
+            guard draft?.id != id else { return }
+            if let draft, draft.hasChanges(in: app.library) {
+                next = .server(id)
+                selection = draft.id
+            } else {
+                draft = app.library.profile(id).map(ServerDraft.init)
+            }
+        }
+        .alert(tr("Zapisać zmiany w „\(draftName)”?", "Save the changes to “\(draftName)”?"), isPresented: .present($next), presenting: next) { next in
+            if draft?.missing(in: app.library) == nil {
+                Button(tr("Zapisz", "Save")) { if save() != nil { go(to: next) } }
+            }
+            Button(tr("Nie zapisuj", "Don’t Save"), role: .destructive) { go(to: next) }
+            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(draft?.missing(in: app.library).map { tr("Nie da się jeszcze zapisać. \($0)", "It cannot be saved yet. \($0)") } ?? "")
         }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
         .fileDialogDefaultDirectory(getpwuid(getuid()).map { URL(filePath: String(cString: $0.pointee.pw_dir)).appending(path: ".config/filezilla") })
         .fileDialogBrowserOptions(.includeHiddenFiles)
         .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
-        .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported sites: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
+        .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported servers: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
             Text(tr("Hasła są teraz w pęku kluczy. FileZilla trzyma je w pliku, który może przeczytać każdy program na tym Macu. Usuń je tam, jeśli już jej nie używasz.", "The passwords are now in the keychain. FileZilla keeps them in a file that any program on this Mac can read. Delete them there if you no longer use it."))
         }
         .alert(tr("Usunąć serwer „\(removed?.displayName ?? "")” z listy?", "Delete “\(removed?.displayName ?? "")” from the list?"), isPresented: .present($removed)) { [removed] in
@@ -89,7 +107,26 @@ struct SiteManager: View {
         }
     }
 
+    private var draftName: String {
+        guard let profile = draft?.profile else { return "" }
+        return profile.name.isEmpty && profile.host.isEmpty ? tr("Nowy serwer", "New Server") : profile.displayName
+    }
+
+    private func go(to next: Next) {
+        draft = nil
+        switch next {
+        case .new: startNew()
+        case .server(let id):
+            draft = app.library.profile(id).map(ServerDraft.init)
+            selection = id
+        }
+    }
+
     private func startNew() {
+        if let draft, draft.hasChanges(in: app.library) {
+            next = .new
+            return
+        }
         let new = ServerDraft()
         draft = new
         selection = new.id
@@ -110,8 +147,10 @@ struct SiteManager: View {
     }
 
     private func connect(_ profile: ServerProfile) {
-        app.requestedServer = profile
-        openWindow(id: "main")
+        if !FileWindows.open(profile) {
+            app.requestedServer = profile
+            openWindow(id: "main")
+        }
         dismissWindow(id: "sites")
     }
 

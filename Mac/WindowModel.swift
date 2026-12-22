@@ -61,8 +61,20 @@ final class WindowModel {
 
     func refresh() {
         reloadLocal()
-        guard let browser, browser.isConnected else { return }
-        Task { await browser.load(remotePath, refresh: true) }
+        guard let browser, browser.phase != .connecting else { return }
+        if browser.listings.isEmpty {
+            open(browser.profile)
+        } else {
+            // Connects again when the connection is gone.
+            Task { await browser.load(remotePath, refresh: true) }
+        }
+    }
+
+    /// Why the list on the right may be out of date.
+    var remoteTrouble: String? {
+        guard let browser, !browser.listings.isEmpty else { return nil }
+        if case .failed(let reason) = browser.phase { return reason }
+        return browser.folderProblems[remotePath]
     }
 
     var remoteEntries: [RemoteEntry] { browser?.listings[remotePath] ?? [] }
@@ -92,17 +104,24 @@ final class WindowModel {
     var canUpload: Bool { browser?.isConnected == true && !localSelection.isEmpty }
     var canDownload: Bool { browser?.isConnected == true && !remoteSelection.isEmpty }
 
-    func uploadSelection() { upload(Array(localSelection)) }
+    func uploadSelection() { _ = upload(Array(localSelection)) }
     func downloadSelection() { download(selectedRemote) }
 
-    func upload(_ urls: [URL], to folder: String? = nil) {
-        guard let browser, browser.isConnected, !urls.isEmpty else { return }
+    /// Returns false when nothing will be sent, so that a drop flies back.
+    @discardableResult
+    func upload(_ urls: [URL], to folder: String? = nil) -> Bool {
+        guard !urls.isEmpty else { return false }
+        guard let browser, browser.isConnected else {
+            problem = tr("Najpierw połącz się z serwerem.", "Connect to a server first.")
+            return false
+        }
         let target = folder ?? remotePath
         prepare {
             let plan = try await browser.planUpload(urls, to: target)
             await browser.load(target, refresh: true)
             return plan
         }
+        return true
     }
 
     func download(_ entries: [RemoteEntry], to folder: URL? = nil) {
@@ -123,6 +142,44 @@ final class WindowModel {
             }
         }
     }
+}
+
+/// The open file windows, so that the server manager can use the one in front.
+@MainActor
+enum FileWindows {
+    private static let known = NSMapTable<NSWindow, WindowModel>.weakToWeakObjects()
+
+    static func add(_ window: NSWindow, _ model: WindowModel) { known.setObject(model, forKey: window) }
+
+    /// Opens a server in the front window. Returns false when there is none.
+    static func open(_ profile: ServerProfile) -> Bool {
+        let windows = NSApp.orderedWindows + NSApp.windows.filter(\.isMiniaturized)
+        guard let window = windows.first(where: { ($0.isVisible || $0.isMiniaturized) && known.object(forKey: $0) != nil }),
+              let model = known.object(forKey: window) else { return false }
+        window.makeKeyAndOrderFront(nil)
+        model.open(profile)
+        return true
+    }
+}
+
+/// Tells which system window a view ended up in.
+struct WindowReader: NSViewRepresentable {
+    let found: (NSWindow) -> Void
+
+    final class Probe: NSView {
+        var found: ((NSWindow) -> Void)?
+        override func viewDidMoveToWindow() {
+            if let window { found?(window) }
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.found = found
+        return probe
+    }
+
+    func updateNSView(_ probe: Probe, context: Context) {}
 }
 
 /// Folders the user let the app use. The sandbox forgets them at quit, so bookmarks keep them.

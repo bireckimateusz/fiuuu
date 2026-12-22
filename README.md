@@ -10,7 +10,7 @@ On the Mac it is laid out like FileZilla: quick connect and a log at the top, yo
 
 **FTPS fails with "no encryption".** The server offers only plain FTP. Ask for SFTP or FTPS. If there is no other way, choose FTP in the server details and confirm that you accept a connection anyone on the network can read.
 
-**An agency server rejects uploads.** Fiuuu first writes to a temporary name and then renames, so nobody picks up half a photo. Some accounts are not allowed to rename. Turn on "Write directly under the final name" for that server.
+**An agency server rejects uploads.** Fiuuu first writes to a temporary name and then renames, so nobody picks up half a photo. Some accounts are not allowed to rename. Turn on "The server does not allow renaming" for that server.
 
 **Moving from FileZilla.** In FileZilla choose File, Export and save the Site Manager entries. In Fiuuu choose Import From FileZilla. Delete the exported file afterwards, because the passwords in it are readable.
 

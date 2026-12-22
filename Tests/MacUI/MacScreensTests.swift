@@ -48,4 +48,26 @@ final class MacScreensTests: XCTestCase {
         XCTAssertTrue(text("Blokuj aplikację").waitForExistence(timeout: 10))
         shoot("mac 4 ustawienia")
     }
+
+    func test3ConnectFromTheManagerUsesTheOpenWindow() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        app.typeKey("d", modifierFlags: .command)
+        XCTAssertTrue(text("Brak połączenia z serwerem").waitForExistence(timeout: 10))
+        app.typeKey("s", modifierFlags: [.command, .shift])
+        let manager = app.windows["Menedżer serwerów"]
+        XCTAssertTrue(manager.waitForExistence(timeout: 10))
+        manager.buttons["Połącz"].click()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertEqual(app.windows.count, 1)
+    }
+
+    func test4DropOnFolder() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        text("BIR_5101.jpg").press(forDuration: 0.6, thenDragTo: text("archiwum"))
+        let sent = app.staticTexts.matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "/archiwum/BIR_5101.jpg", "/archiwum/BIR_5101.jpg")).firstMatch
+        XCTAssertTrue(sent.waitForExistence(timeout: 20))
+        shoot("mac 5 upuszczono")
+    }
 }

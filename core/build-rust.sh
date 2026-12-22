@@ -1,7 +1,7 @@
 #!/bin/sh
 # Xcode build phase: builds the Rust core for the current platform and architectures.
 set -eu
-export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:/usr/local/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 output="$SRCROOT/core/build/$PLATFORM_NAME"
 mkdir -p "$output"
