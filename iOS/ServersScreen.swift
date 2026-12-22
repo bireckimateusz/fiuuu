@@ -9,8 +9,8 @@ struct ServersScreen: View {
     @State private var draft: ServerDraft?
     @State private var removed: ServerProfile?
     @State private var isImporting = false
-    @State private var importedCount: Int?
-    @State private var problem: String?
+    @State private var imported: FileZillaImport.Result?
+    @State private var problem: Problem?
 
     var body: some View {
         NavigationSplitView {
@@ -34,9 +34,9 @@ struct ServersScreen: View {
         }
         .sheet(item: $draft) { ServerEditor(app: app, draft: $0) }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
-        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
-        .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported servers: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
-            Text(tr("Hasła są teraz w pęku kluczy. Usuń plik eksportu, bo zapisano w nim hasła, które każdy może odczytać.", "The passwords are now in the keychain. Delete the export file, because anyone can read the passwords in it."))
+        .problemAlert($problem)
+        .alert(imported?.title ?? "", isPresented: .present($imported), presenting: imported) { _ in } message: {
+            Text($0.message(tr("Hasła są teraz w pęku kluczy. Usuń plik eksportu, bo zapisano w nim hasła, które każdy może odczytać.", "The passwords are now in the keychain. Delete the export file, because anyone can read the passwords in it.")))
         }
         #if DEBUG
         .onAppear { if CommandLine.arguments.contains("-connect") { selection = app.library.profiles.first?.id } }
@@ -58,7 +58,9 @@ struct ServersScreen: View {
             }
         }
         .overlay {
-            if app.library.profiles.isEmpty {
+            if app.library.loadError != nil {
+                UnreadableServers(library: app.library)
+            } else if app.library.profiles.isEmpty {
                 ContentUnavailableView {
                     Label { Text(tr("Dodaj pierwszy serwer", "Add your first server")) } icon: {
                         Image("FiuuuMark").resizable().scaledToFit().frame(width: 72, height: 72)
@@ -85,7 +87,7 @@ struct ServersScreen: View {
             app.forget(profile.id)
             try app.library.remove(profile)
         } catch {
-            problem = explain(error)
+            problem = Problem(tr("Nie usunięto serwera", "The server was not deleted"), error)
         }
     }
 
@@ -94,9 +96,9 @@ struct ServersScreen: View {
             let url = try result.get()
             let hasAccess = url.startAccessingSecurityScopedResource()
             defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-            importedCount = try app.importFileZilla(Data(contentsOf: url))
+            imported = try app.importFileZilla(Data(contentsOf: url))
         } catch {
-            problem = explain(error)
+            problem = Problem(tr("Nie zaimportowano serwerów", "The servers were not imported"), error)
         }
     }
 }

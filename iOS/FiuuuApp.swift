@@ -18,7 +18,10 @@ struct FiuuuApp: App {
         .onChange(of: phase) { _, phase in
             switch phase {
             case .background: background?.enter()
-            case .active: background?.leave()
+            case .active:
+                background?.leave()
+                // The list cannot be read while the device is locked.
+                if app.library.loadError != nil { app.library.reload() }
             default: break
             }
         }
@@ -42,7 +45,7 @@ struct RootView: View {
             TransfersScreen(queue: app.queue)
                 .tabItem { Label(tr("Transfery", "Transfers"), systemImage: "arrow.up.arrow.down") }
                 .tag(AppTab.transfers)
-                .badge(app.queue.activeCount + app.queue.failedCount)
+                .badge(app.queue.unfinishedCount)
             NavigationStack {
                 Form { SettingsRows(app: app) }
                     .navigationTitle(tr("Ustawienia", "Settings"))

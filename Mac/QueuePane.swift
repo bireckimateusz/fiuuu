@@ -70,7 +70,7 @@ struct QueuePane: View {
                 .width(min: 120, ideal: 240)
             TableColumn(tr("Rozmiar", "Size")) { Text($0.total?.fileSize ?? "").monospacedDigit() }
                 .width(min: 60, ideal: 80)
-            TableColumn(tr("Stan", "Status")) { TransferStatusCell(transfer: $0, speed: queue.speeds[$0.id]) }
+            TableColumn(tr("Stan", "Status")) { TransferStatusCell(transfer: $0, speed: queue.speeds[$0.id], retry: queue.retries[$0.id]) }
                 .width(min: 200, ideal: 340)
         }
         .contextMenu(forSelectionType: UUID.self) { ids in
@@ -86,9 +86,12 @@ struct QueuePane: View {
 private struct TransferStatusCell: View {
     let transfer: Transfer
     let speed: Double?
+    let retry: Int?
 
     var body: some View {
         switch transfer.state {
+        case .running where retry != nil:
+            Text(tr("Brak połączenia. Następna próba w ciągu \(retry ?? 0) s.", "Connection lost. Trying again within \(retry ?? 0) s."))
         case .running:
             HStack(spacing: 8) {
                 ProgressView(value: transfer.fraction ?? 0).frame(minWidth: 60, maxWidth: 160)

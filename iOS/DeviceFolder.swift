@@ -52,7 +52,7 @@ struct DeviceFolder: View {
     @State private var renamed: LocalEntry?
     @State private var deleted: LocalEntry?
     @State private var name = ""
-    @State private var problem: String?
+    @State private var problem: Problem?
     @State private var plan: TransferPlan?
 
     var body: some View {
@@ -91,13 +91,13 @@ struct DeviceFolder: View {
         .conflictDialog($plan, queue: app.queue)
         .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed] in
             guard let renamed else { return }
-            attempt { try FileManager.default.moveItem(at: renamed.url, to: folder.appending(path: name)) }
+            attempt(tr("Nie zmieniono nazwy", "Not renamed")) { try FileManager.default.moveItem(at: renamed.url, to: folder.appending(path: name)) }
         }
         .alert(tr("Usunąć „\(deleted?.name ?? "")” z urządzenia?", "Delete “\(deleted?.name ?? "")” from this device?"), isPresented: .present($deleted), presenting: deleted) { entry in
-            Button(tr("Usuń", "Delete"), role: .destructive) { attempt { try FileManager.default.removeItem(at: entry.url) } }
+            Button(tr("Usuń", "Delete"), role: .destructive) { attempt(tr("Nie usunięto", "Not deleted")) { try FileManager.default.removeItem(at: entry.url) } }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
-        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
+        .problemAlert($problem)
     }
 
     @ViewBuilder private func row(_ entry: LocalEntry) -> some View {
@@ -119,8 +119,8 @@ struct DeviceFolder: View {
         entries = (try? LocalEntry.list(folder)) ?? []
     }
 
-    private func attempt(_ work: () throws -> Void) {
-        do { try work() } catch { problem = error.localizedDescription }
+    private func attempt(_ failure: String, _ work: () throws -> Void) {
+        do { try work() } catch { problem = Problem(failure, error.localizedDescription) }
         reload()
     }
 
@@ -132,7 +132,7 @@ struct DeviceFolder: View {
                     plan = app.queue.addOrAsk(try await app.browser(for: profile).planDownload(drag.entries, to: folder))
                 }
             } catch {
-                problem = explain(error)
+                problem = Problem(tr("Nie pobrano", "Not downloaded"), error)
             }
         }
     }

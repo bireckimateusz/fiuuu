@@ -3,6 +3,7 @@ import SwiftUI
 struct ShareScreen: View {
     @State var model: ShareModel
     let close: () -> Void
+    @State private var asksToStop = false
 
     var body: some View {
         NavigationStack {
@@ -18,22 +19,44 @@ struct ShareScreen: View {
             .navigationTitle(tr("Wyślij na serwer", "Send to a Server"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { if !isDone { Button(tr("Anuluj", "Cancel"), action: end) } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if isSending { Button(tr("Anuluj", "Cancel")) { asksToStop = true } }
+                    else if hasFailed { Button(tr("Zamknij", "Close"), action: end) }
+                    else if !isDone { Button(tr("Anuluj", "Cancel"), action: end) }
+                }
                 ToolbarItem(placement: .confirmationAction) { if isDone { Button(tr("Gotowe", "Done"), action: end) } }
             }
         }
         .modifier(LockCover(lock: model.lock))
         .task { await model.collect() }
         .alert(tr("Pliki o tych nazwach już tam są", "Files with these names are already there"), isPresented: .present($model.plan), presenting: model.plan) { plan in
-            Button(tr("Zastąp", "Replace"), role: .destructive) { model.start(plan.transfers(.replace)) }
-            Button(tr("Zachowaj oba", "Keep both")) { model.start(plan.transfers(.keepBoth)) }
-            Button(tr("Pomiń istniejące", "Skip existing")) { model.start(plan.transfers(.skip)) }
+            Button(tr("Zastąp", "Replace"), role: .destructive) { model.start(plan, .replace) }
+            Button(tr("Zachowaj oba", "Keep Both")) { model.start(plan, .keepBoth) }
+            Button(tr("Pomiń istniejące", "Skip Existing")) { model.start(plan, .skip) }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
-        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($model.problem)) {} message: { Text(model.problem ?? "") }
+        .alert(tr("Przerwać wysyłanie?", "Stop sending?"), isPresented: $asksToStop) {
+            Button(tr("Przerwij wysyłanie", "Stop Sending"), role: .destructive, action: end)
+            Button(tr("Wysyłaj dalej", "Keep Sending"), role: .cancel) {}
+        } message: {
+            Text(tr("Pozostałe pliki nie trafią na serwer.", "The remaining files will not reach the server."))
+        }
+        .problemAlert($model.problem)
     }
 
-    private var isDone: Bool { model.phase == .sending && model.queue.activeCount == 0 && model.queue.failedCount == 0 }
+    private var isDone: Bool { model.phase == .sending && model.queue.unfinishedCount == 0 }
+    private var hasFailed: Bool { model.queue.failedCount > 0 }
+    /// Something is still on its way or paused.
+    private var isSending: Bool { model.queue.unfinishedCount > model.queue.failedCount }
+
+    private var summary: String {
+        let queue = model.queue, sent = queue.transfers.count - queue.unfinishedCount
+        if isSending { return tr("Nie zamykaj tego okna, dopóki pliki się nie wyślą.", "Keep this window open until the files are sent.") }
+        if hasFailed { return tr("Nie wysłano: \(fileCount(queue.failedCount)). Ponów albo zamknij to okno.", "Not sent: \(fileCount(queue.failedCount)). Retry, or close this window.") }
+        if model.skipped == 0 { return tr("Wszystko wysłane.", "Everything was sent.") }
+        if sent == 0 { return tr("Nic nie wysłano, bo te pliki już są na serwerze.", "Nothing was sent, because these files are already on the server.") }
+        return tr("Wysłano: \(fileCount(sent)). Pominięto: \(fileCount(model.skipped)).", "Sent: \(fileCount(sent)). Skipped: \(fileCount(model.skipped)).")
+    }
 
     private func end() {
         model.finish()
@@ -49,14 +72,16 @@ struct ShareScreen: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(profile.displayName)
-                            ExactText(profile.address).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            ExactText(profile.address).font(.footnote).foregroundStyle(Color.quiet).lineLimit(1)
                         }
                     }
                 }
             }
         }
         .overlay {
-            if model.library.profiles.isEmpty {
+            if model.library.loadError != nil {
+                UnreadableServers(library: model.library)
+            } else if model.library.profiles.isEmpty {
                 ContentUnavailableView(tr("Brak serwerów", "No servers"), systemImage: "server.rack", description: Text(tr("Otwórz Fiuuu i dodaj serwer, a potem wróć tutaj.", "Open Fiuuu, add a server, then come back here.")))
             }
         }
@@ -65,9 +90,9 @@ struct ShareScreen: View {
     private var sending: some View {
         List {
             Section {
-                ForEach(model.queue.transfers) { TransferRow(transfer: $0, speed: model.queue.speeds[$0.id], queue: model.queue) }
+                ForEach(model.queue.transfers) { TransferRow(transfer: $0, queue: model.queue) }
             } footer: {
-                Text(isDone ? tr("Wszystko wysłane.", "Everything was sent.") : tr("Nie zamykaj tego okna, dopóki pliki się nie wyślą.", "Keep this window open until the files are sent.")).footer()
+                Text(summary).footer()
             }
         }
     }
@@ -94,7 +119,7 @@ private struct ShareFolder: View {
                 if browser.isConnected {
                     VStack(alignment: .leading, spacing: 2) {
                         TrustLabel(profile: browser.profile)
-                        Text(path)
+                        ExactText(path).foregroundStyle(Color.quiet)
                     }
                     .font(.footnote)
                     .textCase(nil)

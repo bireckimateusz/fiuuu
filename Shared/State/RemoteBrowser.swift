@@ -7,6 +7,8 @@ import Observation
 final class RemoteBrowser: Identifiable {
     enum Phase: Equatable {
         case idle, connecting, ready
+        /// The user ended the session, so nothing connects again by itself.
+        case disconnected
         case failed(String)
     }
 
@@ -19,7 +21,7 @@ final class RemoteBrowser: Identifiable {
     /// Set while the user has to decide whether to trust the server.
     var question: IdentityQuestion?
     /// A failed change, shown once.
-    var problem: String?
+    var problem: Problem?
 
     nonisolated let id = UUID()
     @ObservationIgnored private let library: ServerLibrary
@@ -46,8 +48,8 @@ final class RemoteBrowser: Identifiable {
         opening = nil
         connection?.close()
         connection = nil
-        if phase != .idle { log.add(.status, profile.displayName, tr("Rozłączono.", "Disconnected.")) }
-        phase = .idle
+        if phase != .idle, phase != .disconnected { log.add(.status, profile.displayName, tr("Rozłączono.", "Disconnected.")) }
+        phase = .disconnected
         listings = [:]
         loading = []
         folderProblems = [:]
@@ -161,17 +163,17 @@ final class RemoteBrowser: Identifiable {
 
     // MARK: Changes
 
-    private func change(_ folder: String, _ what: String, _ work: @escaping @Sendable (RemoteSession) throws -> Void) async {
+    private func change(_ folder: String, _ what: String, failure: String, _ work: @escaping @Sendable (RemoteSession) throws -> Void) async {
         do {
             try await perform(what, work)
         } catch {
-            problem = explain(error)
+            problem = Problem(failure, error)
         }
         await load(folder, refresh: true)
     }
 
     func createFolder(_ name: String, in folder: String) async {
-        await change(folder, tr("Nowy folder \(name)", "New folder \(name)")) {
+        await change(folder, tr("Nowy folder \(name)", "New folder \(name)"), failure: tr("Nie utworzono folderu", "The folder was not created")) {
             try $0.createFolder(path: joinRemotePath(folder: folder, name: name))
         }
     }
@@ -179,21 +181,21 @@ final class RemoteBrowser: Identifiable {
     func rename(_ entry: RemoteEntry, to name: String) async {
         let folder = remoteParent(path: entry.path)
         guard name != entry.name else { return }
-        await change(folder, tr("Zmiana nazwy \(entry.name) na \(name)", "Renaming \(entry.name) to \(name)")) {
+        await change(folder, tr("Zmiana nazwy \(entry.name) na \(name)", "Renaming \(entry.name) to \(name)"), failure: tr("Nie zmieniono nazwy", "Not renamed")) {
             try $0.rename(from: entry.path, to: joinRemotePath(folder: folder, name: name))
         }
     }
 
     func delete(_ entries: [RemoteEntry]) async {
         guard let first = entries.first else { return }
-        await change(remoteParent(path: first.path), tr("Usuwanie: \(itemCount(entries.count))", "Deleting \(itemCount(entries.count))")) { session in
+        await change(remoteParent(path: first.path), tr("Usuwanie: \(itemCount(entries.count))", "Deleting \(itemCount(entries.count))"), failure: tr("Nie usunięto wszystkiego", "Not everything was deleted")) { session in
             for entry in entries { try session.delete(entry: entry) }
         }
         for entry in entries { listings[entry.path] = nil }
     }
 
     func setPermissions(_ mode: UInt32, for entry: RemoteEntry) async {
-        await change(remoteParent(path: entry.path), "chmod \(String(mode, radix: 8)) \(entry.name)") {
+        await change(remoteParent(path: entry.path), "chmod \(String(mode, radix: 8)) \(entry.name)", failure: tr("Nie zmieniono uprawnień", "The permissions were not changed")) {
             try $0.setPermissions(path: entry.path, mode: mode)
         }
     }

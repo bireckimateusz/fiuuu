@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.messageText = tr("Transfery jeszcze trwają", "Transfers are still running")
         alert.informativeText = tr("Fiuuu zapamięta, gdzie przerwano. Po uruchomieniu wznowisz je z kolejki.", "Fiuuu remembers where they stopped. You can resume them from the queue next time.")
         alert.addButton(withTitle: tr("Zakończ", "Quit"))
-        alert.addButton(withTitle: tr("Nie zamykaj", "Keep running"))
+        alert.addButton(withTitle: tr("Nie zamykaj", "Keep Running"))
         guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
         queue.suspend()
         return .terminateNow

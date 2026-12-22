@@ -9,7 +9,7 @@ struct SettingsRows: View {
 
     var body: some View {
         Section {
-            Toggle(tr("Blokuj aplikację", "Lock the app"), isOn: Binding(get: { app.lock.isOn }, set: { setLocked($0) }))
+            Toggle(tr("Blokuj aplikację", "Lock the app"), isOn: Binding(get: { app.lock.isOn && AppLock.isPossible }, set: { setLocked($0) }))
                 .disabled(!AppLock.isPossible)
         } footer: {
             Text(AppLock.isPossible
@@ -18,10 +18,10 @@ struct SettingsRows: View {
         }
 
         Section {
-            Toggle(tr("Te same serwery na moich urządzeniach", "Same servers on all my devices"), isOn: Binding(get: { isSynced }, set: { if $0 { change { try app.sync?.start() } } else { asksToStop = true } }))
-                .alert(tr("Wyłączyć wspólną listę?", "Stop sharing the list?"), isPresented: $asksToStop) {
-                    Button(tr("Tylko tutaj", "Only here")) { change { try app.sync?.stopHere() } }
-                    Button(tr("Wszędzie i usuń z iCloud", "Everywhere, and delete from iCloud"), role: .destructive) { change { try app.sync?.stopEverywhere() } }
+            Toggle(tr("Synchronizuj serwery przez iCloud", "Sync servers with iCloud"), isOn: Binding(get: { isSynced }, set: { if $0 { change { try app.sync?.start() } } else { asksToStop = true } }))
+                .alert(tr("Wyłączyć synchronizację?", "Turn off syncing?"), isPresented: $asksToStop) {
+                    Button(tr("Tylko tutaj", "Only Here")) { change { try app.sync?.stopHere() } }
+                    Button(tr("Wszędzie i usuń z iCloud", "Everywhere, and Delete From iCloud"), role: .destructive) { change { try app.sync?.stopEverywhere() } }
                     Button(tr("Anuluj", "Cancel"), role: .cancel) {}
                 } message: {
                     Text(tr("Serwery i hasła zostaną na każdym urządzeniu.", "Servers and passwords stay on every device."))

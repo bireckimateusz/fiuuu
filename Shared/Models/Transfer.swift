@@ -32,10 +32,8 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
     }
 
     var isActive: Bool { state == .waiting || state == .running }
-    var isFinished: Bool {
-        if case .failed = state { return true }
-        return state == .done
-    }
+    var isFailed: Bool { if case .failed = state { true } else { false } }
+    var isFinished: Bool { state == .done || isFailed }
 }
 
 /// A file the queue can find again after a restart. On iOS the container moves between

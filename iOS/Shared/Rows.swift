@@ -16,7 +16,7 @@ struct FileRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 ExactText(name).lineLimit(2).truncationMode(.middle)
-                if let detail, !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(.secondary).monospacedDigit() }
+                if let detail, !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Color.quiet).monospacedDigit() }
             }
             Spacer(minLength: 0)
         }
@@ -28,16 +28,16 @@ struct FileRow: View {
 
 struct TransferRow: View {
     let transfer: Transfer
-    let speed: Double?
     let queue: TransferQueue
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 IconText(transfer.name.shown, transfer.direction == .upload ? "arrow.up" : "arrow.down").lineLimit(1).truncationMode(.middle)
-                Text(transfer.serverName).font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityLabel(transfer.direction == .upload ? tr("Wysyłanie, \(transfer.name.shown)", "Upload, \(transfer.name.shown)") : tr("Pobieranie, \(transfer.name.shown)", "Download, \(transfer.name.shown)"))
+                Text(transfer.serverName).font(.footnote).foregroundStyle(Color.quiet)
                 if transfer.state == .running || transfer.state == .paused { ProgressView(value: transfer.fraction ?? 0) }
-                Text(status).font(.footnote).monospacedDigit().foregroundStyle(isFailed ? AnyShapeStyle(Color.alarm) : AnyShapeStyle(.secondary))
+                Text(status).font(.footnote).monospacedDigit().foregroundStyle(transfer.isFailed ? Color.alarm : Color.quiet)
             }
             .accessibilityElement(children: .combine)
             switch transfer.state {
@@ -55,15 +55,16 @@ struct TransferRow: View {
             .font(.title2)
             .frame(minWidth: 44, minHeight: 44)
             .buttonStyle(.borderless)
+            .accessibilityLabel("\(title), \(transfer.name.shown)")
     }
-
-    private var isFailed: Bool { if case .failed = transfer.state { true } else { false } }
 
     private var status: String {
         let amount = transfer.total.map { tr("\(transfer.transferred.fileSize) z \($0.fileSize)", "\(transfer.transferred.fileSize) of \($0.fileSize)") } ?? transfer.transferred.fileSize
         return switch transfer.state {
         case .waiting: tr("Czeka", "Waiting")
-        case .running: [amount, speed.map { "\(UInt64($0).fileSize)/s" }].compactMap { $0 }.joined(separator: ", ")
+        case .running where queue.retries[transfer.id] != nil:
+            tr("Brak połączenia. Następna próba w ciągu \(queue.retries[transfer.id] ?? 0) s.", "Connection lost. Trying again within \(queue.retries[transfer.id] ?? 0) s.")
+        case .running: [amount, queue.speeds[transfer.id].map { "\(UInt64($0).fileSize)/s" }].compactMap { $0 }.joined(separator: ", ")
         case .paused: tr("Wstrzymane, \(amount)", "Paused, \(amount)")
         case .done: transfer.total?.fileSize ?? tr("Gotowe", "Done")
         case .failed(let reason): reason

@@ -17,7 +17,7 @@ private struct PathBar: View {
                 .autocorrectionDisabled()
                 .onSubmit { go(text) }
                 .accessibilityLabel(title)
-            Button(tr("Folder wyżej", "Enclosing folder"), systemImage: "arrow.up", action: up)
+            Button(tr("Folder wyżej", "Enclosing Folder"), systemImage: "arrow.up", action: up)
                 .labelStyle(.iconOnly)
                 .disabled(path == "/")
                 .help(tr("Przejdź do folderu wyżej", "Go to the enclosing folder"))
@@ -350,7 +350,7 @@ struct LocalPane: View {
     }
 
     private func attempt(_ work: () throws -> Void) {
-        do { try work() } catch { window.problem = error.localizedDescription }
+        do { try work() } catch { window.problem = Problem(tr("Nie zmieniono plików na tym Macu", "The files on this Mac were not changed"), error.localizedDescription) }
         window.reloadLocal()
     }
 }
@@ -483,7 +483,7 @@ struct RemotePane: View {
         if entries.count == 1 {
             actions.rename = { rename(entries[0]) }
             actions.permissions = { permissions = entries[0] }
-            if !entries[0].isDirectory { actions.edit = { edited = entries[0] } }
+            if !entries[0].isDirectory, canBeText(entries[0].name) { actions.edit = { edited = entries[0] } }
         }
         if !entries.isEmpty { actions.delete = { deleted = entries } }
         return actions

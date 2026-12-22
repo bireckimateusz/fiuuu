@@ -41,7 +41,7 @@ struct ServerForm: View {
                         .plainTextEntry(.path)
                 }
                 if draft.profile.protocolType == .sftp {
-                    Picker(tr("Sposób", "Method"), selection: $draft.profile.signInMethod) {
+                    Picker(tr("Metoda", "Method"), selection: $draft.profile.signInMethod) {
                         ForEach(SignInMethod.allCases.filter { $0 != .deviceKey || DeviceKey.isSupported }) { Text($0.title).tag($0) }
                     }
                 }
@@ -98,7 +98,7 @@ struct ServerForm: View {
         Field(tr("Hasło do klucza", "Key passphrase")) {
             SecureField(tr("Hasło do klucza", "Key passphrase"), text: $draft.passphrase, prompt: Text(tr("Jeśli klucz je ma", "If the key has one")))
         }
-        Button(tr("Wybierz plik klucza…", "Choose a key file…")) { isImportingKey = true }
+        Button(tr("Wybierz plik klucza…", "Choose a Key File…")) { isImportingKey = true }
     }
 
     private var secretNote: String {
@@ -200,15 +200,13 @@ struct DeviceKeyRows: View {
     var body: some View {
         Group {
             if let publicKey {
-                Text(publicKey.authorizedKey)
-                    .font(.caption.monospaced())
-                    .textSelection(.enabled)
-                Button(isCopied ? tr("Skopiowano", "Copied") : tr("Kopiuj klucz publiczny", "Copy public key"), systemImage: isCopied ? "checkmark" : "doc.on.doc") {
+                ExactText(publicKey.authorizedKey).font(.caption.monospaced())
+                Button(isCopied ? tr("Skopiowano", "Copied") : tr("Kopiuj klucz publiczny", "Copy Public Key"), systemImage: isCopied ? "checkmark" : "doc.on.doc") {
                     copyText(publicKey.authorizedKey)
                     isCopied = true
                 }
             } else {
-                Button(tr("Utwórz klucz tego urządzenia", "Create this device’s key"), systemImage: "key") { show { try DeviceKey.loadOrCreate() } }
+                Button(tr("Utwórz klucz tego urządzenia", "Create This Device’s Key"), systemImage: "key") { show { try DeviceKey.loadOrCreate() } }
             }
             if let problem { Text(problem).foregroundStyle(Color.alarm) }
         }

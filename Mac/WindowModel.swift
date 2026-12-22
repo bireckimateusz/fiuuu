@@ -14,7 +14,7 @@ final class WindowModel {
     var localSelection: Set<URL> = []
     var localProblem: String?
     var plan: TransferPlan?
-    var problem: String?
+    var problem: Problem?
     var isPreparing = false
 
     init(app: AppModel) {
@@ -55,7 +55,7 @@ final class WindowModel {
             remotePath = path
             remoteSelection = []
         } else if let problem = browser.folderProblems[path] {
-            self.problem = problem
+            self.problem = Problem(tr("Nie można otworzyć folderu", "The folder cannot be opened"), problem)
         }
     }
 
@@ -112,11 +112,11 @@ final class WindowModel {
     func upload(_ urls: [URL], to folder: String? = nil) -> Bool {
         guard !urls.isEmpty else { return false }
         guard let browser, browser.isConnected else {
-            problem = tr("Najpierw połącz się z serwerem.", "Connect to a server first.")
+            problem = Problem(tr("Nie wysłano", "Not uploaded"), tr("Najpierw połącz się z serwerem.", "Connect to a server first."))
             return false
         }
         let target = folder ?? remotePath
-        prepare {
+        prepare(tr("Nie wysłano", "Not uploaded")) {
             let plan = try await browser.planUpload(urls, to: target)
             await browser.load(target, refresh: true)
             return plan
@@ -127,10 +127,10 @@ final class WindowModel {
     func download(_ entries: [RemoteEntry], to folder: URL? = nil) {
         guard let browser, !entries.isEmpty else { return }
         let target = folder ?? localFolder
-        prepare { try await browser.planDownload(entries, to: target) }
+        prepare(tr("Nie pobrano", "Not downloaded")) { try await browser.planDownload(entries, to: target) }
     }
 
-    private func prepare(_ make: @escaping () async throws -> TransferPlan) {
+    private func prepare(_ failure: String, _ make: @escaping () async throws -> TransferPlan) {
         isPreparing = true
         Task {
             defer { isPreparing = false }
@@ -138,7 +138,7 @@ final class WindowModel {
                 plan = app.queue.addOrAsk(try await make())
                 reloadLocal()
             } catch {
-                problem = explain(error)
+                problem = Problem(failure, error)
             }
         }
     }

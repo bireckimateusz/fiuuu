@@ -39,13 +39,22 @@ final class AppModel {
         return browser
     }
 
-    /// Adds the servers from a FileZilla file and returns how many there were.
-    func importFileZilla(_ data: Data) throws -> Int {
-        let servers = try FileZillaImport.read(data)
-        for server in servers {
+    /// Adds the servers from a FileZilla file, except those already on the list.
+    func importFileZilla(_ data: Data) throws -> FileZillaImport.Result {
+        var result = FileZillaImport.Result()
+        for server in try FileZillaImport.read(data) {
+            let isKnown = library.profiles.contains {
+                $0.account == server.profile.account && $0.protocolType == server.profile.protocolType && $0.startFolder == server.profile.startFolder
+            }
+            if isKnown {
+                result.known += 1
+                continue
+            }
             try library.save(server.profile, secrets: NewSecrets(password: server.password))
+            result.added += 1
+            if server.password?.isEmpty ?? true { result.withoutPassword += 1 }
         }
-        return servers.count
+        return result
     }
 
     /// Ends the session after a server was edited or removed.

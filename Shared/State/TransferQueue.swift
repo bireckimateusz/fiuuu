@@ -7,6 +7,8 @@ import Observation
 final class TransferQueue {
     private(set) var transfers: [Transfer] = []
     private(set) var speeds: [UUID: Double] = [:]
+    /// Seconds until the next attempt, for transfers that lost their connection.
+    private(set) var retries: [UUID: Int] = [:]
     /// Bumped when an upload finishes, so open folders can refresh.
     private(set) var changedFolders: [String: Int] = [:]
 
@@ -39,7 +41,9 @@ final class TransferQueue {
     }
 
     var activeCount: Int { transfers.lazy.filter(\.isActive).count }
-    var failedCount: Int { transfers.lazy.filter { if case .failed = $0.state { true } else { false } }.count }
+    var pausedCount: Int { transfers.lazy.filter { $0.state == .paused }.count }
+    var unfinishedCount: Int { transfers.lazy.filter { $0.state != .done }.count }
+    var failedCount: Int { transfers.lazy.filter (\.isFailed).count }
 
     /// The transfer shown under the file list.
     var current: Transfer? {
@@ -76,11 +80,15 @@ final class TransferQueue {
     }
 
     func pauseAll() {
-        for transfer in transfers where transfer.isActive { pause(transfer.id) }
+        let active = transfers.filter(\.isActive).map(\.id)
+        for id in active { update(id) { $0.state = .paused } }
+        for id in active { stop(id) }
+        save()
     }
 
-    func resumeAll() {
-        for index in transfers.indices where !transfers[index].isActive && transfers[index].state != .done {
+    /// Continues what was paused and, unless told otherwise, tries again what failed.
+    func resumeAll(includingFailed: Bool = true) {
+        for index in transfers.indices where transfers[index].state == .paused || includingFailed && transfers[index].isFailed {
             transfers[index].state = .waiting
         }
         save()
@@ -101,6 +109,10 @@ final class TransferQueue {
 
     func clearFinished() {
         for transfer in transfers where transfer.isFinished { remove(transfer.id) }
+    }
+
+    func clearFailed() {
+        for transfer in transfers where transfer.isFailed { remove(transfer.id) }
     }
 
     private func stop(_ id: UUID) {
@@ -145,6 +157,7 @@ final class TransferQueue {
             active[id] = nil
             samples[id] = nil
             speeds[id] = nil
+            retries[id] = nil
             save()
             pump()
         }
@@ -170,7 +183,11 @@ final class TransferQueue {
                     return
                 }
                 log.add(.status, transfer.serverName, tr("\(transfer.name): ponowna próba za \(Int(retryDelays[attempt])) s", "\(transfer.name): trying again in \(Int(retryDelays[attempt])) s"))
+                samples[id] = nil
+                speeds[id] = nil
+                retries[id] = Int(retryDelays[attempt])
                 try? await Task.sleep(for: .seconds(retryDelays[attempt]))
+                retries[id] = nil
                 attempt += 1
                 if isSuspended {
                     update(id) { if $0.state == .running { $0.state = .waiting } }

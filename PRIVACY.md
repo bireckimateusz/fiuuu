@@ -14,6 +14,6 @@ Fiuuu niczego nie zbiera. Nie ma konta, statystyk, reklam ani własnego serwera.
 
 - Aplikacja łączy się tylko z serwerami, które dodasz.
 - Hasła, klucze prywatne i potwierdzone odciski serwerów są w pęku kluczy Apple. Lista serwerów to plik wewnątrz aplikacji.
-- Jeśli włączysz „Te same serwery na moich urządzeniach”, lista przechodzi przez Twój iCloud, a hasła przez pęk kluczy iCloud, którego Apple nie może odczytać. Domyślnie jest to wyłączone. Wyłączając, możesz też usunąć wszystko z iCloud.
+- Jeśli włączysz „Synchronizuj serwery przez iCloud”, lista przechodzi przez Twój iCloud, a hasła przez pęk kluczy iCloud, którego Apple nie może odczytać. Domyślnie jest to wyłączone. Wyłączając, możesz też usunąć wszystko z iCloud.
 - Pliki czekające na wysłanie są kopiowane do aplikacji i znikają po wysłaniu lub anulowaniu.
 - Linki w ustawieniach otwierają się w przeglądarce. Aplikacja nie dodaje do nich niczego, co by Cię identyfikowało.

@@ -10,10 +10,30 @@ struct IdentitySheet: View {
     @State private var hasCompared = false
 
     var body: some View {
+        #if os(iOS)
+        // The buttons stay in view when large text needs scrolling.
+        ScrollView { details.padding(24) }
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom) {
+                actions.padding(.horizontal, 24).padding(.vertical, 16).background(Color(uiColor: .systemBackground))
+            }
+            .interactiveDismissDisabled()
+        #else
+        VStack(alignment: .leading, spacing: 16) {
+            details
+            actions
+        }
+        .padding(24)
+        .frame(width: 480)
+        .interactiveDismissDisabled()
+        #endif
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label(title, systemImage: question.isChange ? "exclamationmark.shield.fill" : "checkmark.shield")
                 .font(.title3.bold())
-                .foregroundStyle(question.isChange ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                .foregroundStyle(question.isChange ? AnyShapeStyle(Color.alarm) : AnyShapeStyle(.primary))
             Text(explanation)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -35,30 +55,28 @@ struct IdentitySheet: View {
                 .foregroundStyle(.secondary)
 
             if question.isChange {
-                Toggle(tr("Porównałem odcisk z administratorem serwera", "I compared the fingerprint with the server administrator"), isOn: $hasCompared)
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack { Spacer(); buttons }
-                VStack(spacing: 8) { buttons }.frame(maxWidth: .infinity)
+                Toggle(tr("Odcisk zgadza się z tym od administratora", "The fingerprint matches the one from the administrator"), isOn: $hasCompared)
             }
         }
-        .padding(24)
-        #if os(macOS)
-        .frame(width: 480)
-        #endif
-        .interactiveDismissDisabled()
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack { Spacer(); buttons }
+            VStack(spacing: 8) { buttons }.frame(maxWidth: .infinity)
+        }
     }
 
     @ViewBuilder private var buttons: some View {
-        Button(tr("Nie łącz", "Do not connect"), role: .cancel, action: refuse)
+        Button(tr("Nie łącz", "Do Not Connect"), role: .cancel, action: refuse)
             .keyboardShortcut(.cancelAction)
             .buttonStyle(.bordered)
             #if os(iOS)
             .controlSize(.large)
             .buttonBorderShape(.roundedRectangle(radius: 12))
             #endif
-        Button(question.isChange ? tr("Zaufaj nowej tożsamości", "Trust the new identity") : tr("Zaufaj i połącz", "Trust and connect"), action: trust)
+        Button(question.isChange ? tr("Zaufaj nowej tożsamości", "Trust the New Identity") : tr("Zaufaj i połącz", "Trust and Connect"), action: trust)
             .buttonStyle(.mainAction)
             .disabled(question.isChange && !hasCompared)
     }
@@ -99,7 +117,7 @@ extension View {
                     browser.refuse()
                 }
                 #if os(iOS)
-                .presentationDetents([.medium, .large])
+                .presentationDetents(question.isChange ? [.large] : [.medium, .large])
                 .presentationBackground(Color(uiColor: .systemBackground))
                 #endif
             }

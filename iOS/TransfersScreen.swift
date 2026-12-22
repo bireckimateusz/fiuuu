@@ -7,7 +7,7 @@ struct TransfersScreen: View {
         NavigationStack {
             List {
                 section(tr("W kolejce", "Queue"), queue.transfers.filter { !$0.isFinished })
-                section(tr("Nieudane", "Failed"), queue.transfers.filter { $0.isFinished && $0.state != .done })
+                section(tr("Nieudane", "Failed"), queue.transfers.filter(\.isFailed))
                 section(tr("Zakończone", "Finished"), queue.transfers.filter { $0.state == .done }.reversed())
             }
             .overlay {
@@ -19,13 +19,15 @@ struct TransfersScreen: View {
             .toolbar {
                 if !queue.transfers.isEmpty {
                     ToolbarItem(placement: .primaryAction) {
-                        Menu(tr("Więcej", "More"), systemImage: "ellipsis.circle") {
+                        Menu(tr("Więcej", "More"), systemImage: "ellipsis") {
                             Button(tr("Wstrzymaj wszystko", "Pause All"), systemImage: "pause") { queue.pauseAll() }.disabled(queue.activeCount == 0)
                             Button(tr("Wznów wszystko", "Resume All"), systemImage: "play") { queue.resumeAll() }
                                 .disabled(!queue.transfers.contains { !$0.isActive && $0.state != .done })
                             Button(tr("Wyczyść zakończone", "Clear Finished"), systemImage: "checkmark") {
                                 for transfer in queue.transfers where transfer.state == .done { queue.remove(transfer.id) }
                             }
+                            .disabled(!queue.transfers.contains { $0.state == .done })
+                            Button(tr("Usuń nieudane z listy", "Clear Failed"), systemImage: "xmark") { queue.clearFailed() }.disabled(queue.failedCount == 0)
                         }
                     }
                 }
@@ -37,8 +39,8 @@ struct TransfersScreen: View {
         if !transfers.isEmpty {
             Section(title) {
                 ForEach(transfers) { transfer in
-                    TransferRow(transfer: transfer, speed: queue.speeds[transfer.id], queue: queue)
-                        .swipeActions { Button(transfer.state == .done ? tr("Usuń z listy", "Remove") : tr("Anuluj", "Cancel"), role: .destructive) { queue.remove(transfer.id) } }
+                    TransferRow(transfer: transfer, queue: queue)
+                        .swipeActions { Button(transfer.isFinished ? tr("Usuń z listy", "Remove") : tr("Anuluj", "Cancel"), role: .destructive) { queue.remove(transfer.id) } }
                 }
             }
         }

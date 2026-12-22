@@ -45,8 +45,8 @@ struct MainWindow: View {
         .focusedSceneValue(\.mainWindow, window)
         .identityQuestion(for: window.browser)
         .conflictDialog($window.plan, queue: app.queue)
-        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($window.problem)) {} message: { Text(window.problem ?? "") }
-        .alert(tr("Nie udało się", "That did not work"), isPresented: Binding(get: { window.browser?.problem != nil }, set: { if !$0 { window.browser?.problem = nil } })) {} message: { Text(window.browser?.problem ?? "") }
+        .problemAlert($window.problem)
+        .problemAlert(Binding(get: { window.browser?.problem }, set: { window.browser?.problem = $0 }))
         .onChange(of: window.browser?.phase) { window.didConnect() }
         .onChange(of: app.queue.activeCount) { old, new in
             // Finished downloads appear on the left without a manual refresh.
@@ -140,7 +140,7 @@ struct QuickConnectBar: View {
             password = ""
             window.open(profile)
         } catch {
-            window.problem = explain(error)
+            window.problem = Problem(tr("Nie połączono", "Not connected"), error)
         }
     }
 

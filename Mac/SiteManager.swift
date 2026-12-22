@@ -6,10 +6,10 @@ struct SiteManager: View {
     let app: AppModel
     @State private var selection: UUID?
     @State private var draft: ServerDraft?
-    @State private var problem: String?
+    @State private var problem: Problem?
     @State private var removed: ServerProfile?
     @State private var isImporting = false
-    @State private var importedCount: Int?
+    @State private var imported: FileZillaImport.Result?
     /// Where the user wanted to go while the form still had unsaved changes.
     @State private var next: Next?
     @Environment(\.openWindow) private var openWindow
@@ -62,6 +62,8 @@ struct SiteManager: View {
                     .disabled(self.draft?.missing(in: app.library) != nil)
                     .padding(12)
                 }
+            } else if app.library.loadError != nil {
+                UnreadableServers(library: app.library)
             } else {
                 ContentUnavailableView {
                     Label(tr("Brak serwerów", "No servers yet"), systemImage: "server.rack")
@@ -95,9 +97,9 @@ struct SiteManager: View {
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.xml]) { importServers($0) }
         .fileDialogDefaultDirectory(getpwuid(getuid()).map { URL(filePath: String(cString: $0.pointee.pw_dir)).appending(path: ".config/filezilla") })
         .fileDialogBrowserOptions(.includeHiddenFiles)
-        .alert(tr("Nie udało się", "That did not work"), isPresented: .present($problem)) {} message: { Text(problem ?? "") }
-        .alert(tr("Zaimportowano serwery: \(importedCount ?? 0)", "Imported servers: \(importedCount ?? 0)"), isPresented: .present($importedCount)) {} message: {
-            Text(tr("Hasła są teraz w pęku kluczy. FileZilla trzyma je w pliku, który może przeczytać każdy program na tym Macu. Usuń je tam, jeśli już jej nie używasz.", "The passwords are now in the keychain. FileZilla keeps them in a file that any program on this Mac can read. Delete them there if you no longer use it."))
+        .problemAlert($problem)
+        .alert(imported?.title ?? "", isPresented: .present($imported), presenting: imported) { _ in } message: {
+            Text($0.message(tr("Hasła są teraz w pęku kluczy. FileZilla trzyma je w pliku, który może przeczytać każdy program na tym Macu. Usuń je tam, jeśli już jej nie używasz.", "The passwords are now in the keychain. FileZilla keeps them in a file that any program on this Mac can read. Delete them there if you no longer use it.")))
         }
         .alert(tr("Usunąć serwer „\(removed?.displayName ?? "")” z listy?", "Delete “\(removed?.displayName ?? "")” from the list?"), isPresented: .present($removed)) { [removed] in
             Button(tr("Usuń", "Delete"), role: .destructive) { if let removed { remove(removed) } }
@@ -141,7 +143,7 @@ struct SiteManager: View {
             self.draft = app.library.profile(draft.id).map(ServerDraft.init)
             return app.library.profile(draft.id)
         } catch {
-            problem = explain(error)
+            problem = Problem(tr("Nie zapisano", "Not saved"), error)
             return nil
         }
     }
@@ -161,7 +163,7 @@ struct SiteManager: View {
             draft = nil
             selection = app.library.profiles.first?.id
         } catch {
-            problem = explain(error)
+            problem = Problem(tr("Nie usunięto serwera", "The server was not deleted"), error)
         }
     }
 
@@ -170,10 +172,10 @@ struct SiteManager: View {
             let url = try result.get()
             let hasAccess = url.startAccessingSecurityScopedResource()
             defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-            importedCount = try app.importFileZilla(Data(contentsOf: url))
+            imported = try app.importFileZilla(Data(contentsOf: url))
             selection = app.library.profiles.first?.id
         } catch {
-            problem = explain(error)
+            problem = Problem(tr("Nie zaimportowano serwerów", "The servers were not imported"), error)
         }
     }
 }

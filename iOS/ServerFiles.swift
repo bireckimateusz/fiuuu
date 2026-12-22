@@ -23,6 +23,7 @@ struct ServerFiles: View {
         .safeAreaInset(edge: .bottom) { ActiveTransferRow(queue: app.queue, open: showTransfers) }
         .identityQuestion(for: browser)
         .task { await browser.connect() }
+        .onChange(of: browser.phase) { _, phase in if phase == .disconnected { path = [] } }
         .onChange(of: phase) { _, phase in
             if phase == .active { Task { await browser.refreshAfterBreak(path.last ?? browser.startFolder) } }
         }
@@ -45,6 +46,13 @@ struct ServerFiles: View {
                 Button(tr("Dane serwera", "Server Details"), action: edit).frame(minHeight: 44)
             }
             .navigationTitle(browser.profile.displayName)
+        case .disconnected:
+            ContentUnavailableView {
+                Label(tr("Rozłączono", "Disconnected"), systemImage: "bolt.horizontal.circle")
+            } actions: {
+                Button(tr("Połącz", "Connect")) { Task { await browser.connect() } }.buttonStyle(.mainAction)
+            }
+            .navigationTitle(browser.profile.displayName)
         case .idle where browser.listings.isEmpty, .connecting where browser.listings.isEmpty:
             VStack(spacing: 12) {
                 ProgressView()
@@ -61,7 +69,7 @@ struct ServerFiles: View {
     }
 }
 
-/// The transfer that runs now, above the tab bar. Tapping it opens the queue.
+/// The transfer that runs now, above the tab bar, or what still waits to be resumed. Tapping it opens the queue.
 struct ActiveTransferRow: View {
     let queue: TransferQueue
     let open: () -> Void
@@ -90,6 +98,21 @@ struct ActiveTransferRow: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(tr("Otwiera listę transferów", "Opens the list of transfers"))
+        } else if queue.pausedCount > 0 {
+            HStack {
+                Button(action: open) {
+                    IconText(tr("Wstrzymano: \(fileCount(queue.pausedCount))", "Paused: \(fileCount(queue.pausedCount))"), "pause.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(tr("Otwiera listę transferów", "Opens the list of transfers"))
+                Button(tr("Wznów", "Resume")) { queue.resumeAll(includingFailed: false) }.frame(minHeight: 44)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 16)
+            .background(.bar)
+            .overlay(alignment: .top) { Divider() }
         }
     }
 }

@@ -67,12 +67,18 @@ extension ButtonStyle where Self == MainActionStyle {
 extension View {
     /// Grouped forms on the Mac push footers to the right edge.
     func footer() -> some View {
-        frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading).foregroundStyle(.secondary)
+        frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading).foregroundStyle(Color.quiet)
     }
 }
 
 extension RemoteEntry {
     var symbol: String { isDirectory ? "folder.fill" : fileSymbol(name) }
+}
+
+/// Editing these as text could only end in an error.
+func canBeText(_ name: String) -> Bool {
+    let ending = (name as NSString).pathExtension.lowercased()
+    return ending == "svg" || !(["photo", "film", "waveform", "doc.zipper"].contains(fileSymbol(name)) || ["pdf", "doc", "docx"].contains(ending))
 }
 
 func fileSymbol(_ name: String) -> String {
@@ -123,9 +129,8 @@ struct TrustLabel: View {
 
     var body: some View {
         if profile.protocolType.isEncrypted {
-            IconText(profile.protocolType == .sftp
-                ? tr("SFTP, klucz serwera sprawdzony", "SFTP, server key verified")
-                : tr("FTPS, certyfikat sprawdzony", "FTPS, certificate verified"), "lock.fill")
+            let name = profile.protocolType == .sftp ? "SFTP" : "FTPS"
+            IconText(tr("\(name), połączenie szyfrowane", "\(name), encrypted connection"), "lock.fill")
                 .foregroundStyle(Color.quiet)
         } else {
             IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill")

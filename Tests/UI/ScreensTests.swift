@@ -114,7 +114,9 @@ final class ScreensTests: XCTestCase {
         find("opisy.txt").tap()
         let editor = app.textViews.firstMatch
         XCTAssertTrue(editor.waitForExistence(timeout: 15))
-        type("x", into: editor)
+        type("\"a\" -- b\n", into: editor)
+        let typed = editor.value as? String ?? ""
+        XCTAssertTrue(typed.contains("\"a\" -- b"), "the editor changed what was typed: \(typed)")
         shoot("11 edytor")
         app.buttons["Zapisz"].tap()
         let save = app.buttons["Zapisz"]
@@ -142,6 +144,11 @@ final class ScreensTests: XCTestCase {
         shoot("12 usuwanie")
         app.alerts.buttons["Usuń"].tap()
         XCTAssertTrue(find("test-ui").waitForNonExistence(timeout: 15))
+        app.buttons["Więcej"].firstMatch.tap()
+        app.buttons["Rozłącz"].tap()
+        wait("Rozłączono")
+        app.buttons["Połącz"].firstMatch.tap()
+        wait("public_html")
     }
 
     func test6EnglishAndLargeText() {

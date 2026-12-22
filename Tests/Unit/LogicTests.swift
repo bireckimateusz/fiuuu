@@ -67,6 +67,11 @@ final class LogicTests: XCTestCase {
         XCTAssertThrowsError(try FileZillaImport.read(Data("<html/>".utf8)))
     }
 
+    func testFilesThatCanBeText() {
+        XCTAssertTrue([".htaccess", "index.php", "logo.svg", "opisy.txt", "README"].allSatisfy(canBeText))
+        XCTAssertFalse(["BIR_4041.jpg", "gol.MOV", "kopia.zip", "umowa.pdf"].contains(where: canBeText))
+    }
+
     func testKeepingBothFilesPicksFreeNames() {
         let server = ServerProfile(host: "a", username: "b")
         let item = { (name: String, taken: Bool) in

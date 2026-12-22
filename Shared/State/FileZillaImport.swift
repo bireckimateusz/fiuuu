@@ -7,6 +7,23 @@ final class FileZillaImport: NSObject, XMLParserDelegate {
         var password: String?
     }
 
+    struct Result: Sendable {
+        var added = 0
+        var known = 0
+        var withoutPassword = 0
+
+        var title: String { tr("Zaimportowano serwery: \(added)", "Imported servers: \(added)") }
+
+        /// `advice` is about the passwords left in FileZilla's file.
+        func message(_ advice: String) -> String {
+            var parts: [String] = []
+            if known > 0 { parts.append(tr("Pominięto, bo już są na liście: \(known).", "Skipped, because they are already on the list: \(known).")) }
+            if withoutPassword > 0 { parts.append(tr("Bez hasła: \(withoutPassword). Wpisz je w danych tych serwerów.", "Without a password: \(withoutPassword). Enter it in the details of those servers.")) }
+            if added > withoutPassword { parts.append(advice) }
+            return parts.joined(separator: "\n\n")
+        }
+    }
+
     private var servers: [Server] = []
     private var fields: [String: String]?
     private var passwordEncoding = ""

@@ -8,8 +8,8 @@ struct ConflictDialog: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(title, isPresented: .present($plan), presenting: plan) { plan in
             Button(tr("Zastąp", "Replace"), role: .destructive) { queue.add(plan.transfers(.replace)) }
-            Button(tr("Zachowaj oba", "Keep both")) { queue.add(plan.transfers(.keepBoth)) }
-            Button(tr("Pomiń istniejące", "Skip existing")) { queue.add(plan.transfers(.skip)) }
+            Button(tr("Zachowaj oba", "Keep Both")) { queue.add(plan.transfers(.keepBoth)) }
+            Button(tr("Pomiń istniejące", "Skip Existing")) { queue.add(plan.transfers(.skip)) }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         } message: { plan in
             Text(plan.conflicts.prefix(3).map { ($0.remotePath as NSString).lastPathComponent.shown }.joined(separator: ", ") + (plan.conflicts.count > 3 ? "…" : ""))
@@ -69,6 +69,10 @@ struct PermissionsEditor: View {
                     LabeledContent(tr("Zapis liczbowy", "Numeric value")) {
                         Text(String(format: "%03o", mode)).monospacedDigit()
                     }
+                } footer: {
+                    if entry.permissions == nil {
+                        Text(tr("Serwer nie podał obecnych uprawnień. Przełączniki pokazują typowe wartości.", "The server did not report the current permissions. The switches show common defaults.")).footer()
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -120,10 +124,7 @@ struct RemoteTextEditor: View {
         NavigationStack {
             Group {
                 if original != nil {
-                    TextEditor(text: $text)
-                        .font(.body.monospaced())
-                        .plainTextEntry(.path)
-                        .padding(.horizontal, 12)
+                    CodeEditor(text: $text)
                 } else if let problem {
                     ContentUnavailableView(tr("Nie można edytować pliku", "The file cannot be edited"), systemImage: "doc.badge.ellipsis", description: Text(problem))
                 } else {
@@ -153,11 +154,11 @@ struct RemoteTextEditor: View {
         .task { await load() }
         .alert(tr("Nie zapisano", "Not saved"), isPresented: Binding(get: { problem != nil && original != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
         .alert(AppError.changedOnServer.text, isPresented: $asksToOverwrite) {
-            Button(tr("Zastąp moją wersją", "Replace with my version"), role: .destructive) { Task { await save(overwriting: true) } }
+            Button(tr("Zastąp moją wersją", "Replace With My Version"), role: .destructive) { Task { await save(overwriting: true) } }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
         .alert(tr("Odrzucić zmiany?", "Discard your changes?"), isPresented: $asksToDiscard) {
-            Button(tr("Odrzuć zmiany", "Discard changes"), role: .destructive) { dismiss() }
+            Button(tr("Odrzuć zmiany", "Discard Changes"), role: .destructive) { dismiss() }
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
         }
     }
