@@ -76,7 +76,7 @@ struct RemoteFolder: View {
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
                     TrustLabel(profile: browser.profile)
-                    Text(folder).foregroundStyle(.secondary).lineLimit(2).truncationMode(.head)
+                    ExactText(folder).foregroundStyle(Color.quiet).lineLimit(2).truncationMode(.head)
                 }
                 .font(.footnote)
                 .textCase(nil)

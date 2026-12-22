@@ -105,6 +105,18 @@ struct IconText: View {
     }
 }
 
+/// Text that is compared or typed letter by letter: fingerprints, addresses, paths, file names.
+/// Wrapped as plain text it gets a hyphen that is not part of it. Invisible break points prevent that.
+struct ExactText: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text.map(String.init).joined(separator: "\u{200B}")).accessibilityLabel(text)
+    }
+}
+
 /// How the connection is protected, always written out and never shown by colour alone.
 struct TrustLabel: View {
     let profile: ServerProfile
@@ -114,7 +126,7 @@ struct TrustLabel: View {
             IconText(profile.protocolType == .sftp
                 ? tr("SFTP, klucz serwera sprawdzony", "SFTP, server key verified")
                 : tr("FTPS, certyfikat sprawdzony", "FTPS, certificate verified"), "lock.fill")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.quiet)
         } else {
             IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill")
                 .foregroundStyle(Color.alarm)

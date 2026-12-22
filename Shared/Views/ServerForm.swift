@@ -11,8 +11,8 @@ struct ServerForm: View {
     var body: some View {
         Form {
             Section {
-                Field(tr("Nazwa (opcjonalnie)", "Name (optional)")) {
-                    TextField(tr("Nazwa (opcjonalnie)", "Name (optional)"), text: $draft.profile.name)
+                Field(tr("Nazwa", "Name")) {
+                    TextField(tr("Nazwa", "Name"), text: $draft.profile.name, prompt: Text(tr("Opcjonalnie", "Optional")))
                 }
                 Picker(tr("Protokół", "Protocol"), selection: protocolType) {
                     ForEach(ServerProtocol.allCases) { Text($0.title).tag($0) }
@@ -29,15 +29,15 @@ struct ServerForm: View {
                     TextField("Port", value: $draft.profile.port, format: .number.grouping(.never))
                         .plainTextEntry(.number)
                 }
-                Field(tr("Folder startowy (opcjonalnie)", "Starting folder (optional)")) {
-                    TextField(tr("Folder startowy (opcjonalnie)", "Starting folder (optional)"), text: $draft.profile.startFolder, prompt: Text("/public_html"))
+                Field(tr("Folder startowy", "Starting folder")) {
+                    TextField(tr("Folder startowy", "Starting folder"), text: $draft.profile.startFolder, prompt: Text(tr("Opcjonalnie", "Optional")))
                         .plainTextEntry(.path)
                 }
             }
 
             Section {
                 Field(tr("Użytkownik", "Username")) {
-                    TextField(tr("Użytkownik", "Username"), text: $draft.profile.username)
+                    TextField(tr("Użytkownik", "Username"), text: $draft.profile.username, prompt: Text(tr("Wymagany", "Required")))
                         .plainTextEntry(.path)
                 }
                 if draft.profile.protocolType == .sftp {

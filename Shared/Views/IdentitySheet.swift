@@ -21,9 +21,9 @@ struct IdentitySheet: View {
                 Text(isKey ? tr("Odcisk klucza (\(question.identity.algorithm))", "Key fingerprint (\(question.identity.algorithm))") : tr("Odcisk certyfikatu", "Certificate fingerprint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(question.identity.fingerprint)
+                ExactText(question.identity.fingerprint)
                     .font(.callout.monospaced())
-                    .textSelection(.enabled)
+                    .contextMenu { Button(tr("Kopiuj", "Copy")) { copyText(question.identity.fingerprint) } }
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
@@ -56,6 +56,7 @@ struct IdentitySheet: View {
             .buttonStyle(.bordered)
             #if os(iOS)
             .controlSize(.large)
+            .buttonBorderShape(.roundedRectangle(radius: 12))
             #endif
         Button(question.isChange ? tr("Zaufaj nowej tożsamości", "Trust the new identity") : tr("Zaufaj i połącz", "Trust and connect"), action: trust)
             .buttonStyle(.mainAction)
@@ -99,6 +100,7 @@ extension View {
                 }
                 #if os(iOS)
                 .presentationDetents([.medium, .large])
+                .presentationBackground(Color(uiColor: .systemBackground))
                 #endif
             }
         }

@@ -5,16 +5,17 @@ struct FileRow: View {
     let symbol: String
     let isFolder: Bool
     let detail: String?
+    @ScaledMetric(relativeTo: .title3) private var symbolWidth = 30
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(isFolder ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .frame(width: 30)
+                .frame(width: symbolWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).lineLimit(2)
+                ExactText(name).lineLimit(2).truncationMode(.middle)
                 if let detail, !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(.secondary).monospacedDigit() }
             }
             Spacer(minLength: 0)

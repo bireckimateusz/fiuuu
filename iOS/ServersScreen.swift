@@ -108,12 +108,12 @@ private struct ServerRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(profile.displayName).font(.headline)
-            Text(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+            ExactText(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
             HStack(spacing: 12) {
                 if profile.protocolType.isEncrypted {
                     IconText(profile.protocolType.title, "lock.fill").foregroundStyle(.secondary)
                 } else {
-                    IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill").foregroundStyle(.red)
+                    IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill").foregroundStyle(Color.alarm)
                 }
                 if isConnected { Text(tr("Połączono", "Connected")).foregroundStyle(.secondary) }
             }
