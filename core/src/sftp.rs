@@ -1,463 +1,524 @@
 use std::borrow::Cow;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::future::Future;
+use std::io::{ErrorKind, Read, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use russh::client;
+use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
 use russh::keys::{Algorithm, HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
+use russh::MethodKind;
+use russh_sftp::client::error::Error as SftpError;
 use russh_sftp::client::SftpSession;
-use russh_sftp::protocol::{FileType, OpenFlags};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use russh_sftp::protocol::{FileAttributes, OpenFlags, StatusCode};
+use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
+use tokio::runtime::Runtime;
+use tokio::sync::Notify;
 
-use crate::{RemoteEntry, SftpAuthMethod};
+use crate::error::{local, network, refused, FiuuuError, Result};
+use crate::keys::{read_private_key, EnclaveLogin, LoginError};
+use crate::local;
+use crate::path::is_safe_name;
+use crate::session::{partial_path, Progress, MAX_DEPTH, MAX_ENTRIES};
+use crate::{
+    join_remote_path, Credential, IdentityProblem, RemoteEntry, ServerAddress, ServerIdentity,
+    TransferObserver, UploadOptions,
+};
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
-const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const LOGIN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Signing with the Secure Enclave can wait for the person holding the device.
+const HARDWARE_LOGIN_TIMEOUT: Duration = Duration::from_secs(120);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(45);
+const BUFFER: usize = 256 * 1024;
+/// Writes are sent sixteen at a time, so the end of a broken upload can have gaps.
+/// Resuming steps back over everything that may have been in flight.
+const RESUME_STEP_BACK: u64 = 16 * 256 * 1024;
+const MAX_RESOLVED_LINKS: usize = 200;
 
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    #[error("Invalid server address or path.")]
-    InvalidInput,
-    #[error("Could not reach the server: {0}")]
-    Network(String),
-    #[error("Authentication was rejected. Check the user name and password.")]
-    Authentication,
-    #[error("The private key could not be read, uses an unsupported algorithm, or has an invalid passphrase.")]
-    InvalidPrivateKey,
-    #[error("This server has not been approved yet. Fingerprint: {presented}")]
-    UnknownHostKey { presented: String },
-    #[error("The server identity changed. Expected {expected}; received {presented}.")]
-    HostKeyChanged { expected: String, presented: String },
-    #[error("The server rejected the operation: {0}")]
-    Server(String),
-    #[error("The local file could not be read or written: {0}")]
-    LocalFile(String),
+fn runtime() -> &'static Runtime {
+    static RUNTIME: OnceLock<Runtime> = OnceLock::new();
+    RUNTIME.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .thread_name("fiuuu-sftp")
+            .enable_all()
+            .build()
+            .expect("the system can start two threads")
+    })
 }
 
-struct KeyProbe {
-    expected: Option<String>,
-    accept_any_for_probe: bool,
-    seen: Arc<Mutex<Option<String>>>,
+/// Compares the server's key with the approved one before anything else is sent.
+struct HostKeyCheck {
+    trusted: Option<String>,
+    refused: Arc<Mutex<Option<ServerIdentity>>>,
 }
 
-impl client::Handler for KeyProbe {
+impl client::Handler for HostKeyCheck {
     type Error = russh::Error;
 
-    async fn check_server_key(&mut self, key: &PublicKeyOrCertificate) -> Result<bool, Self::Error> {
-        let fingerprint = key_fingerprint(key);
-        *self.seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(fingerprint.clone());
-        Ok(self.accept_any_for_probe || self.expected.as_deref() == Some(fingerprint.as_str()))
+    async fn check_server_key(&mut self, key: &PublicKeyOrCertificate) -> std::result::Result<bool, Self::Error> {
+        let (fingerprint, algorithm) = match key {
+            PublicKeyOrCertificate::PublicKey { key, .. } => (key.fingerprint(HashAlg::Sha256), key.algorithm()),
+            PublicKeyOrCertificate::Certificate(certificate) => {
+                (certificate.public_key().fingerprint(HashAlg::Sha256), certificate.algorithm())
+            }
+        };
+        let fingerprint = fingerprint.to_string();
+        if self.trusted.as_deref() == Some(fingerprint.as_str()) {
+            return Ok(true);
+        }
+        *self.refused.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(ServerIdentity {
+            fingerprint,
+            algorithm: algorithm.to_string(),
+            problem: IdentityProblem::FirstContact,
+        });
+        Ok(false)
     }
 }
 
-struct Connection {
-    handle: client::Handle<KeyProbe>,
+pub struct SftpConnection {
+    handle: client::Handle<HostKeyCheck>,
     sftp: SftpSession,
     home: String,
+    closed: AtomicBool,
+    closing: Notify,
 }
 
-impl Connection {
-    async fn close(self) {
-        let _ = self.handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
+fn ssh(error: russh::Error) -> FiuuuError {
+    match error {
+        russh::Error::IO(error) => network(&error),
+        russh::Error::NoCommonAlgo { .. } => {
+            FiuuuError::EncryptionFailed { detail: "the server only offers outdated algorithms".into() }
+        }
+        russh::Error::ConnectionTimeout | russh::Error::KeepaliveTimeout | russh::Error::InactivityTimeout => {
+            FiuuuError::TimedOut
+        }
+        _ => FiuuuError::ConnectionLost,
     }
 }
 
-fn key_fingerprint(key: &PublicKeyOrCertificate) -> String {
-    match key {
-        PublicKeyOrCertificate::PublicKey { key, .. } => key.fingerprint(HashAlg::Sha256).to_string(),
-        PublicKeyOrCertificate::Certificate(certificate) => certificate.public_key().fingerprint(HashAlg::Sha256).to_string(),
+fn sftp(error: SftpError) -> FiuuuError {
+    match error {
+        SftpError::Status(status) => match status.status_code {
+            StatusCode::NoSuchFile => FiuuuError::NotFound,
+            StatusCode::PermissionDenied => FiuuuError::PermissionDenied,
+            StatusCode::OpUnsupported => FiuuuError::Unsupported,
+            StatusCode::NoConnection | StatusCode::ConnectionLost => FiuuuError::ConnectionLost,
+            _ => refused(&status.error_message),
+        },
+        SftpError::Timeout => FiuuuError::TimedOut,
+        SftpError::IO(_) => FiuuuError::ConnectionLost,
+        other => refused(&other.to_string()),
     }
 }
 
-async fn timeout<T>(what: &str, duration: Duration, future: impl std::future::Future<Output = Result<T, russh::Error>>) -> Result<T, Error> {
-    match tokio::time::timeout(duration, future).await {
-        Ok(Ok(value)) => Ok(value),
-        Ok(Err(error)) => Err(Error::Network(format!("{what}: {error}"))),
-        Err(_) => Err(Error::Network(format!("{what}: timed out"))),
+/// The file type wraps server answers in `io::Error`.
+fn remote_io(error: std::io::Error) -> FiuuuError {
+    match error.kind() {
+        ErrorKind::PermissionDenied => FiuuuError::PermissionDenied,
+        ErrorKind::NotFound => FiuuuError::NotFound,
+        ErrorKind::Other => refused(&error.to_string()),
+        _ => network(&error),
     }
 }
 
-async fn handshake(host: &str, port: u16, expected: Option<&str>, allow_new: bool) -> Result<(client::Handle<KeyProbe>, String), Error> {
-    let host = host.trim();
-    if host.is_empty() || host.contains('\0') || port == 0 {
-        return Err(Error::InvalidInput);
-    }
+async fn within<T>(limit: Duration, work: impl Future<Output = Result<T>>) -> Result<T> {
+    tokio::time::timeout(limit, work).await.unwrap_or(Err(FiuuuError::TimedOut))
+}
 
-    let addresses: Vec<_> = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::lookup_host((host, port)))
+async fn open_socket(host: &str, port: u16) -> Result<tokio::net::TcpStream> {
+    let addresses = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::lookup_host((host, port)))
         .await
-        .map_err(|_| Error::Network("DNS lookup timed out".into()))?
-        .map_err(|error| Error::Network(format!("DNS lookup failed: {error}")))?
-        .collect();
-    if addresses.is_empty() {
-        return Err(Error::Network("DNS returned no addresses".into()));
+        .map_err(|_| FiuuuError::TimedOut)?
+        .map_err(|_| FiuuuError::HostUnreachable)?;
+    for address in addresses.take(4) {
+        if let Ok(Ok(socket)) = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect(address)).await {
+            let _ = socket.set_nodelay(true);
+            return Ok(socket);
+        }
+    }
+    Err(FiuuuError::HostUnreachable)
+}
+
+fn entry(folder: &str, name: String, metadata: &FileAttributes) -> Result<RemoteEntry> {
+    Ok(RemoteEntry {
+        path: join_remote_path(folder, &name)?,
+        name,
+        is_directory: metadata.is_dir(),
+        is_symlink: metadata.is_symlink(),
+        size: metadata.size.filter(|_| !metadata.is_dir()),
+        modified_at: metadata.mtime.map(i64::from),
+        permissions: metadata.permissions.map(|mode| mode & 0o777),
+    })
+}
+
+impl SftpConnection {
+    pub fn connect(address: &ServerAddress, credential: &Credential) -> Result<Self> {
+        runtime().block_on(Self::open(address, credential))
     }
 
-    let mut last_error = None;
-    let mut socket = None;
-    for address in addresses {
-        match tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect(address)).await {
-            Ok(Ok(stream)) => {
-                socket = Some(stream);
-                break;
+    async fn open(address: &ServerAddress, credential: &Credential) -> Result<Self> {
+        let socket = open_socket(&address.host, address.port).await?;
+        let mut config = client::Config {
+            keepalive_interval: Some(Duration::from_secs(15)),
+            keepalive_max: 3,
+            window_size: 8 * 1024 * 1024,
+            ..Default::default()
+        };
+        // Leaves out `ssh-rsa`, which signs with SHA-1.
+        config.preferred.key = Cow::Owned(
+            config.preferred.key.iter().filter(|key| !matches!(key, Algorithm::Rsa { hash: None })).cloned().collect(),
+        );
+
+        let refused_key = Arc::new(Mutex::new(None));
+        let check = HostKeyCheck { trusted: address.trusted_fingerprint.clone(), refused: refused_key.clone() };
+        let connected = within(LOGIN_TIMEOUT, async {
+            client::connect_stream(Arc::new(config), socket, check).await.map_err(ssh)
+        })
+        .await;
+        let mut handle = connected.map_err(|error| {
+            match refused_key.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).take() {
+                Some(identity) if address.trusted_fingerprint.is_some() => FiuuuError::IdentityChanged { identity },
+                Some(identity) => FiuuuError::IdentityUnknown { identity },
+                None => error,
             }
-            Ok(Err(error)) => last_error = Some(error.to_string()),
-            Err(_) => last_error = Some("connection timed out".into()),
-        }
-    }
-    let socket = socket.ok_or_else(|| Error::Network(last_error.unwrap_or_else(|| "connection failed".into())))?;
-    let _ = socket.set_nodelay(true);
+        })?;
 
-    let mut config = client::Config {
-        keepalive_interval: Some(Duration::from_secs(20)),
-        inactivity_timeout: Some(Duration::from_secs(120)),
-        ..Default::default()
-    };
-    // Keep RSA SHA-2 keys while excluding the legacy RSA/SHA-1 `ssh-rsa` signature.
-    config.preferred.key = Cow::Owned(
-        config
-            .preferred
-            .key
-            .iter()
-            .filter(|algorithm| !matches!(algorithm, Algorithm::Rsa { hash: None }))
-            .cloned()
-            .collect(),
-    );
+        let limit = match credential {
+            Credential::HardwareKey { .. } => HARDWARE_LOGIN_TIMEOUT,
+            _ => LOGIN_TIMEOUT,
+        };
+        within(limit, sign_in(&mut handle, &address.username, credential)).await?;
 
-    let seen = Arc::new(Mutex::new(None));
-    let handler = KeyProbe {
-        expected: expected.map(str::to_owned),
-        accept_any_for_probe: allow_new,
-        seen: seen.clone(),
-    };
-    let connected = timeout("SSH handshake", HANDSHAKE_TIMEOUT, client::connect_stream(Arc::new(config), socket, handler)).await;
-    match connected {
-        Ok(handle) => {
-            let fingerprint = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone().ok_or_else(|| Error::Network("the server did not present a host key".into()))?;
-            Ok((handle, fingerprint))
-        }
-        Err(error) => {
-            if let Some(presented) = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone() {
-                if let Some(expected) = expected {
-                    return Err(Error::HostKeyChanged { expected: expected.to_owned(), presented });
-                }
-                if !allow_new {
-                    return Err(Error::UnknownHostKey { presented });
-                }
-            }
-            Err(error)
-        }
-    }
-}
-
-async fn connect(
-    host: &str,
-    port: u16,
-    username: &str,
-    auth_method: SftpAuthMethod,
-    secret: &str,
-    passphrase: Option<&str>,
-    pinned: &str,
-) -> Result<Connection, Error> {
-    if username.trim().is_empty() || pinned.trim().is_empty() {
-        return Err(Error::InvalidInput);
-    }
-    let (mut handle, _) = handshake(host, port, Some(pinned), false).await?;
-    if secret.len() > 1_048_576 {
-        return Err(Error::InvalidInput);
-    }
-    let authenticated = match auth_method {
-        SftpAuthMethod::Password => tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.authenticate_password(username.to_owned(), secret))
-            .await
-            .map_err(|_| Error::Network("SSH authentication timed out".into()))?
-            .map_err(|error| Error::Network(format!("SSH authentication failed: {error}")))?
-            .success(),
-        SftpAuthMethod::PrivateKey => {
-            let key = russh::keys::decode_secret_key(secret, passphrase).map_err(|_| Error::InvalidPrivateKey)?;
-            let hash_alg = if key.algorithm().is_rsa() {
-                if key.key_data().rsa().is_none_or(|rsa| rsa.key_size() < 3072) {
-                    return Err(Error::InvalidPrivateKey);
-                }
-                match tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.best_supported_rsa_hash()).await {
-                    Ok(Ok(Some(Some(hash)))) => Some(hash),
-                    Ok(Ok(None)) => Some(HashAlg::Sha512),
-                    Ok(Ok(Some(None))) => return Err(Error::InvalidPrivateKey),
-                    Ok(Err(error)) => return Err(Error::Network(format!("Could not negotiate an RSA signature: {error}"))),
-                    Err(_) => return Err(Error::Network("RSA signature negotiation timed out".into())),
-                }
-            } else if key.algorithm() == Algorithm::Ed25519 {
-                None
-            } else {
-                return Err(Error::InvalidPrivateKey);
-            };
-            let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg);
-            tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.authenticate_publickey(username.to_owned(), key))
-                .await
-                .map_err(|_| Error::Network("SSH authentication timed out".into()))?
-                .map_err(|error| Error::Network(format!("SSH authentication failed: {error}")))?
-                .success()
-        }
-    };
-    if !authenticated {
-        return Err(Error::Authentication);
-    }
-
-    let channel = tokio::time::timeout(HANDSHAKE_TIMEOUT, handle.channel_open_session())
+        within(LOGIN_TIMEOUT, async {
+            let channel = handle.channel_open_session().await.map_err(ssh)?;
+            channel.request_subsystem(true, "sftp").await.map_err(ssh)?;
+            let session = SftpSession::new(channel.into_stream()).await.map_err(sftp)?;
+            session.set_timeout(REQUEST_TIMEOUT.as_secs());
+            let home = session.canonicalize(".").await.ok().filter(|home| home.starts_with('/'));
+            Ok((session, home.unwrap_or_else(|| "/".into())))
+        })
         .await
-        .map_err(|_| Error::Network("SFTP session timed out".into()))?
-        .map_err(|error| Error::Network(format!("SFTP session failed: {error}")))?;
-    tokio::time::timeout(HANDSHAKE_TIMEOUT, channel.request_subsystem(true, "sftp"))
-        .await
-        .map_err(|_| Error::Network("SFTP subsystem timed out".into()))?
-        .map_err(|error| Error::Network(format!("SFTP subsystem failed: {error}")))?;
-    let sftp = match tokio::time::timeout(HANDSHAKE_TIMEOUT, SftpSession::new(channel.into_stream())).await {
-        Ok(Ok(sftp)) => sftp,
-        Ok(Err(error)) => return Err(Error::Network(format!("SFTP initialization failed: {error}"))),
-        Err(_) => return Err(Error::Network("SFTP initialization timed out".into())),
-    };
-    sftp.set_timeout(REQUEST_TIMEOUT.as_secs());
-    let home = sftp.canonicalize(".").await.unwrap_or_else(|_| "/".to_owned());
-    Ok(Connection { handle, sftp, home })
-}
-
-pub async fn probe_host_key(host: &str, port: u16) -> Result<String, Error> {
-    let (handle, fingerprint) = handshake(host, port, None, true).await?;
-    let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
-    Ok(fingerprint)
-}
-
-fn remote_path(home: &str, path: &str) -> Result<String, Error> {
-    if path.contains('\0') {
-        return Err(Error::InvalidInput);
+        .map(|(sftp, home)| Self { handle, sftp, home, closed: AtomicBool::new(false), closing: Notify::new() })
     }
-    if path.starts_with('/') {
-        Ok(path.to_owned())
-    } else if path.is_empty() || path == "." {
-        Ok(home.to_owned())
-    } else if home == "/" {
-        Ok(format!("/{path}"))
-    } else {
-        Ok(format!("{}/{}", home.trim_end_matches('/'), path))
+
+    pub fn home(&self) -> &str {
+        &self.home
     }
-}
 
-fn safe_name(name: &str) -> Result<(), Error> {
-    if name.is_empty() || name == "." || name == ".." || name.contains('/') || name.contains('\0') {
-        Err(Error::InvalidInput)
-    } else {
-        Ok(())
-    }
-}
-
-fn random_token() -> Result<String, Error> {
-    use ring::rand::SecureRandom;
-    let mut bytes = [0u8; 12];
-    ring::rand::SystemRandom::new()
-        .fill(&mut bytes)
-        .map_err(|_| Error::Network("could not read secure random bytes".into()))?;
-    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
-}
-
-fn remote_parent(path: &str) -> Result<(&str, &str), Error> {
-    let (parent, name) = path.rsplit_once('/').unwrap_or(("", path));
-    safe_name(name)?;
-    Ok((parent, name))
-}
-
-pub async fn list(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<Vec<RemoteEntry>, Error> {
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let target = remote_path(&connection.home, path)?;
-    let result = async {
-        let mut directory = connection.sftp.read_dir(target.clone()).await.map_err(|error| Error::Server(error.to_string()))?;
-        let mut entries = Vec::new();
-        for item in &mut directory {
-            let metadata = item.metadata();
-            let file_type: FileType = item.file_type();
-            let permissions = metadata.permissions.map(|value| format!("{:04o}", value & 0o7777)).unwrap_or_default();
-            entries.push(RemoteEntry {
-                name: item.file_name(),
-                path: item.path(),
-                is_directory: file_type.is_dir(),
-                is_symlink: file_type.is_symlink(),
-                size: metadata.size,
-                modified_at: metadata.mtime.map(u64::from),
-                permissions,
+    pub fn disconnect(&self) {
+        if !self.closed.swap(true, Ordering::SeqCst) {
+            self.closing.notify_waiters();
+            runtime().block_on(async {
+                let goodbye = self.handle.disconnect(russh::Disconnect::ByApplication, "", "en");
+                let _ = tokio::time::timeout(Duration::from_secs(1), goodbye).await;
             });
         }
-        entries.sort_by(|left, right| left.is_directory.cmp(&right.is_directory).reverse().then_with(|| left.name.to_lowercase().cmp(&right.name.to_lowercase())));
-        Ok(entries)
     }
-    .await;
-    connection.close().await;
-    result
-}
 
-pub async fn create_directory(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<(), Error> {
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let target = remote_path(&connection.home, path)?;
-    remote_parent(&target)?;
-    let result = connection.sftp.create_dir(target).await.map_err(|error| Error::Server(error.to_string()));
-    connection.close().await;
-    result
-}
-
-pub async fn rename(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, new_name: &str, pinned: &str) -> Result<(), Error> {
-    safe_name(new_name)?;
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let source = remote_path(&connection.home, path)?;
-    let (parent, _) = remote_parent(&source)?;
-    let destination = if parent.is_empty() { format!("/{new_name}") } else { format!("{parent}/{new_name}") };
-    let result = connection.sftp.rename(source, destination).await.map_err(|error| Error::Server(error.to_string()));
-    connection.close().await;
-    result
-}
-
-pub async fn delete(host: &str, port: u16, username: &str, method: SftpAuthMethod, secret: &str, passphrase: Option<&str>, path: &str, pinned: &str) -> Result<(), Error> {
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let target = remote_path(&connection.home, path)?;
-    let result = async {
-        let metadata = connection.sftp.symlink_metadata(target.clone()).await.map_err(|error| Error::Server(error.to_string()))?;
-        if metadata.is_dir() {
-            connection.sftp.remove_dir(target).await.map_err(|error| Error::Server(error.to_string()))
-        } else {
-            connection.sftp.remove_file(target).await.map_err(|error| Error::Server(error.to_string()))
-        }
-    }
-    .await;
-    connection.close().await;
-    result
-}
-
-pub async fn upload(
-    host: &str,
-    port: u16,
-    username: &str,
-    method: SftpAuthMethod,
-    secret: &str,
-    passphrase: Option<&str>,
-    local_path: &str,
-    remote_directory: &str,
-    remote_name: &str,
-    pinned: &str,
-) -> Result<(), Error> {
-    safe_name(remote_name)?;
-    let local_path = Path::new(local_path);
-    let metadata = tokio::fs::metadata(local_path).await.map_err(|error| Error::LocalFile(error.to_string()))?;
-    if !metadata.is_file() {
-        return Err(Error::InvalidInput);
-    }
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let directory = remote_path(&connection.home, remote_directory)?;
-    let target = format!("{}/{}", directory.trim_end_matches('/'), remote_name);
-    let token = random_token()?;
-    let temporary = format!("{}/.fiuuu-{token}.partial", directory.trim_end_matches('/'));
-    let result = async {
-        if connection.sftp.try_exists(target.clone()).await.map_err(|error| Error::Server(error.to_string()))? {
-            return Err(Error::Server("A file with that name already exists.".into()));
-        }
-        let mut local = tokio::fs::File::open(local_path).await.map_err(|error| Error::LocalFile(error.to_string()))?;
-        let mut remote = connection.sftp.open_with_flags(&temporary, OpenFlags::CREATE | OpenFlags::EXCLUDE | OpenFlags::WRITE).await
-            .map_err(|error| Error::Server(error.to_string()))?;
-        let mut copied = 0u64;
-        let mut buffer = vec![0u8; 128 * 1024];
-        let transfer = async {
-            loop {
-                let count = local.read(&mut buffer).await.map_err(|error| Error::LocalFile(error.to_string()))?;
-                if count == 0 { break; }
-                remote.write_all(&buffer[..count]).await.map_err(|error| Error::Network(error.to_string()))?;
-                copied += count as u64;
+    /// Runs one operation and stops it when the session is disconnected.
+    fn run<T>(&self, work: impl Future<Output = Result<T>>) -> Result<T> {
+        runtime().block_on(async {
+            let closing = self.closing.notified();
+            tokio::pin!(closing);
+            closing.as_mut().enable();
+            if self.closed.load(Ordering::SeqCst) {
+                return Err(FiuuuError::Cancelled);
             }
-            remote.shutdown().await.map_err(|error| Error::Network(error.to_string()))?;
-            Ok::<(), Error>(())
-        };
-        match tokio::time::timeout(Duration::from_secs(60 * 60), transfer).await {
-            Ok(Ok(())) => {}
-            Ok(Err(error)) => {
-                let _ = connection.sftp.remove_file(&temporary).await;
-                return Err(error);
+            tokio::select! {
+                biased;
+                () = closing => Err(FiuuuError::Cancelled),
+                result = work => result,
             }
-            Err(_) => {
-                let _ = connection.sftp.remove_file(&temporary).await;
-                return Err(Error::Network("upload timed out".into()));
-            }
-        }
-        if copied != metadata.len() {
-            let _ = connection.sftp.remove_file(&temporary).await;
-            return Err(Error::Network("the local file changed during upload".into()));
-        }
-        match connection.sftp.rename(&temporary, &target).await {
-            Ok(()) => Ok(()),
-            Err(error) => {
-                let _ = connection.sftp.remove_file(&temporary).await;
-                Err(Error::Server(error.to_string()))
-            }
-        }
-    }
-    .await;
-    connection.close().await;
-    result
-}
-
-pub async fn download(
-    host: &str,
-    port: u16,
-    username: &str,
-    method: SftpAuthMethod,
-    secret: &str,
-    passphrase: Option<&str>,
-    remote_file_path: &str,
-    local_destination: &str,
-    pinned: &str,
-) -> Result<(), Error> {
-    let destination = Path::new(local_destination);
-    if destination.exists() || destination.file_name().is_none() {
-        return Err(Error::LocalFile("choose a new destination name".into()));
-    }
-    let parent = destination.parent().ok_or(Error::InvalidInput)?;
-    let temporary = parent.join(format!(".fiuuu-{}-partial", random_token()?));
-    let connection = connect(host, port, username, method, secret, passphrase, pinned).await?;
-    let source = remote_path(&connection.home, remote_file_path)?;
-    let result = async {
-        let metadata = connection.sftp.symlink_metadata(source.clone()).await.map_err(|error| Error::Server(error.to_string()))?;
-        if metadata.is_dir() || metadata.is_symlink() {
-            return Err(Error::InvalidInput);
-        }
-        let mut remote = connection.sftp.open(source).await.map_err(|error| Error::Server(error.to_string()))?;
-        let mut local = tokio::fs::OpenOptions::new().write(true).create_new(true).open(&temporary).await
-            .map_err(|error| Error::LocalFile(error.to_string()))?;
-        let mut copied = 0u64;
-        let mut buffer = vec![0u8; 128 * 1024];
-        let transfer = async {
-            loop {
-                let count = remote.read(&mut buffer).await.map_err(|error| Error::Network(error.to_string()))?;
-                if count == 0 { break; }
-                local.write_all(&buffer[..count]).await.map_err(|error| Error::LocalFile(error.to_string()))?;
-                copied += count as u64;
-            }
-            local.sync_all().await.map_err(|error| Error::LocalFile(error.to_string()))?;
-            Ok::<(), Error>(())
-        };
-        match tokio::time::timeout(Duration::from_secs(60 * 60), transfer).await {
-            Ok(Ok(())) => {},
-            Ok(Err(error)) => {
-                let _ = tokio::fs::remove_file(&temporary).await;
-                return Err(error);
-            }
-            Err(_) => {
-                let _ = tokio::fs::remove_file(&temporary).await;
-                return Err(Error::Network("download timed out".into()));
-            }
-        }
-        if metadata.size.is_some_and(|expected| expected != copied) {
-            let _ = tokio::fs::remove_file(&temporary).await;
-            return Err(Error::Network("the downloaded size did not match the server listing".into()));
-        }
-        tokio::fs::rename(&temporary, destination).await.map_err(|error| {
-            let _ = std::fs::remove_file(&temporary);
-            Error::LocalFile(error.to_string())
         })
     }
-    .await;
-    connection.close().await;
-    result
+
+    pub fn list(&self, folder: &str) -> Result<Vec<RemoteEntry>> {
+        self.run(self.read_folder(folder, true))
+    }
+
+    async fn read_folder(&self, folder: &str, resolve_links: bool) -> Result<Vec<RemoteEntry>> {
+        let items = self.sftp.read_dir(folder).await.map_err(sftp)?;
+        let mut entries = Vec::new();
+        let mut links = 0;
+        for item in items.take(MAX_ENTRIES) {
+            let name = item.file_name();
+            // A server must not be able to point the app outside the listed folder.
+            if !is_safe_name(&name) {
+                continue;
+            }
+            let mut found = entry(folder, name, &item.metadata())?;
+            if resolve_links && found.is_symlink && links < MAX_RESOLVED_LINKS {
+                links += 1;
+                if let Ok(target) = self.sftp.metadata(&found.path).await {
+                    found.is_directory = target.is_dir();
+                    found.size = target.size.filter(|_| !target.is_dir());
+                }
+            }
+            entries.push(found);
+        }
+        Ok(entries)
+    }
+
+    pub fn stat(&self, path: &str) -> Result<RemoteEntry> {
+        self.run(async {
+            let metadata = self.sftp.metadata(path).await.map_err(sftp)?;
+            let name = path.trim_end_matches('/').rsplit('/').next().unwrap_or_default().to_owned();
+            Ok(RemoteEntry { path: path.to_owned(), ..entry("/", if name.is_empty() { "root".into() } else { name }, &metadata)? })
+        })
+    }
+
+    pub fn create_folder(&self, path: &str) -> Result<()> {
+        self.run(async {
+            match self.sftp.create_dir(path).await {
+                Ok(()) => Ok(()),
+                // Version 3 of the protocol has no "already exists" answer.
+                Err(_) if self.sftp.symlink_metadata(path).await.is_ok() => Err(FiuuuError::AlreadyExists),
+                Err(error) => Err(sftp(error)),
+            }
+        })
+    }
+
+    pub fn rename(&self, from: &str, to: &str) -> Result<()> {
+        self.run(async {
+            if self.sftp.symlink_metadata(to).await.is_ok() {
+                return Err(FiuuuError::AlreadyExists);
+            }
+            self.sftp.rename(from, to).await.map_err(sftp)
+        })
+    }
+
+    pub fn delete(&self, target: &RemoteEntry) -> Result<()> {
+        self.run(async {
+            // Ask again without following links: the listing may be old.
+            let metadata = self.sftp.symlink_metadata(&target.path).await.map_err(sftp)?;
+            if !metadata.is_dir() || metadata.is_symlink() {
+                return self.sftp.remove_file(&target.path).await.map_err(sftp);
+            }
+            let mut pending = vec![(target.path.clone(), 0)];
+            let mut folders = Vec::new();
+            while let Some((folder, depth)) = pending.pop() {
+                if depth > MAX_DEPTH {
+                    return Err(refused("the folder is nested too deeply"));
+                }
+                for item in self.read_folder(&folder, false).await? {
+                    if item.is_directory && !item.is_symlink {
+                        pending.push((item.path, depth + 1));
+                    } else {
+                        self.sftp.remove_file(item.path).await.map_err(sftp)?;
+                    }
+                }
+                folders.push(folder);
+            }
+            for folder in folders.into_iter().rev() {
+                self.sftp.remove_dir(folder).await.map_err(sftp)?;
+            }
+            Ok(())
+        })
+    }
+
+    pub fn remove_file(&self, path: &str) -> Result<()> {
+        self.run(async { self.sftp.remove_file(path).await.map_err(sftp) })
+    }
+
+    pub fn set_permissions(&self, path: &str, mode: u32) -> Result<()> {
+        self.run(async {
+            let attributes = FileAttributes { permissions: Some(mode), ..FileAttributes::empty() };
+            self.sftp.set_metadata(path, attributes).await.map_err(sftp)
+        })
+    }
+
+    pub fn upload(
+        &self,
+        source: &str,
+        target: &str,
+        options: &UploadOptions,
+        observer: Arc<dyn TransferObserver>,
+    ) -> Result<u64> {
+        self.run(async {
+            let (mut file, total) = local::open_source(source)?;
+            let exists = self.sftp.symlink_metadata(target).await.is_ok();
+            if exists && !options.replace_existing {
+                return Err(FiuuuError::AlreadyExists);
+            }
+            let written = if options.write_directly { target.to_owned() } else { partial_path(target, &options.transfer_id)? };
+            let mut offset = 0;
+            if !options.write_directly {
+                if let Ok(metadata) = self.sftp.symlink_metadata(&written).await {
+                    if !metadata.is_regular() {
+                        return Err(FiuuuError::AlreadyExists);
+                    }
+                    let kept = metadata.size.unwrap_or(0);
+                    offset = if kept <= total { kept.saturating_sub(RESUME_STEP_BACK) } else { 0 };
+                }
+            }
+
+            let mut flags = OpenFlags::CREATE | OpenFlags::WRITE;
+            if offset == 0 {
+                flags |= OpenFlags::TRUNCATE;
+            }
+            let mut remote = self.sftp.open_with_flags(&written, flags).await.map_err(sftp)?;
+            if offset > 0 {
+                local::seek(&mut file, offset)?;
+                remote.seek(std::io::SeekFrom::Start(offset)).await.map_err(remote_io)?;
+            }
+            let mut progress = Progress::start(observer, offset, Some(total));
+            let mut buffer = vec![0; BUFFER];
+            let mut done = offset;
+            loop {
+                let count = file.read(&mut buffer).map_err(local)?;
+                if count == 0 {
+                    break;
+                }
+                remote.write_all(&buffer[..count]).await.map_err(remote_io)?;
+                done += count as u64;
+                progress.update(done);
+            }
+            remote.shutdown().await.map_err(remote_io)?;
+            if done != total {
+                return Err(FiuuuError::LocalFile { detail: "the file changed while it was being sent".into() });
+            }
+            if let Ok(metadata) = self.sftp.metadata(&written).await {
+                if metadata.size.is_some_and(|size| size != total) {
+                    let _ = self.sftp.remove_file(&written).await;
+                    return Err(FiuuuError::SizeMismatch);
+                }
+            }
+            if let Some(time) = options.modified_at.and_then(|time| u32::try_from(time).ok()) {
+                let attributes = FileAttributes { atime: Some(time), mtime: Some(time), ..FileAttributes::empty() };
+                let _ = self.sftp.set_metadata(&written, attributes).await;
+            }
+            if written != target {
+                self.put_in_place(&written, target, exists, &options.transfer_id).await?;
+            }
+            progress.finish(total);
+            Ok(done - offset)
+        })
+    }
+
+    /// Moves the finished upload to its name. The old file is kept until the new one is there.
+    async fn put_in_place(&self, partial: &str, target: &str, exists: bool, id: &str) -> Result<()> {
+        if !exists {
+            return self.sftp.rename(partial, target).await.map_err(sftp);
+        }
+        let backup = partial_path(target, id)?.replace(".part", ".old");
+        self.sftp.rename(target, &backup).await.map_err(sftp)?;
+        if let Err(error) = self.sftp.rename(partial, target).await {
+            let _ = self.sftp.rename(&backup, target).await;
+            return Err(sftp(error));
+        }
+        let _ = self.sftp.remove_file(backup).await;
+        Ok(())
+    }
+
+    pub fn download(
+        &self,
+        source: &str,
+        destination: &str,
+        resume: bool,
+        observer: Arc<dyn TransferObserver>,
+    ) -> Result<u64> {
+        self.run(async {
+            let metadata = self.sftp.metadata(source).await.map_err(sftp)?;
+            if !metadata.is_regular() {
+                return Err(FiuuuError::Unsupported);
+            }
+            let total = metadata.size;
+            let kept = if resume { local::size(destination) } else { 0 };
+            let offset = if total.is_some_and(|total| kept <= total) { kept } else { 0 };
+
+            let mut remote = self.sftp.open(source).await.map_err(sftp)?;
+            let mut file = local::open_destination(destination, offset)?;
+            if offset > 0 {
+                remote.seek(std::io::SeekFrom::Start(offset)).await.map_err(remote_io)?;
+            }
+            let mut progress = Progress::start(observer, offset, total);
+            let mut buffer = vec![0; BUFFER];
+            let mut done = offset;
+            loop {
+                let count = remote.read(&mut buffer).await.map_err(remote_io)?;
+                if count == 0 {
+                    break;
+                }
+                file.write_all(&buffer[..count]).map_err(local)?;
+                done += count as u64;
+                progress.update(done);
+            }
+            file.sync_all().map_err(local)?;
+            if total.is_some_and(|total| total != done) {
+                return Err(FiuuuError::SizeMismatch);
+            }
+            progress.finish(done);
+            Ok(done - offset)
+        })
+    }
+}
+
+async fn sign_in(handle: &mut client::Handle<HostKeyCheck>, user: &str, credential: &Credential) -> Result<()> {
+    let result = match credential {
+        Credential::Password { password } => {
+            let result = handle.authenticate_password(user, password.as_str()).await.map_err(ssh)?;
+            // Many servers ask for the same password through the interactive method only.
+            match &result {
+                AuthResult::Failure { remaining_methods, partial_success: false }
+                    if remaining_methods.contains(&MethodKind::KeyboardInteractive)
+                        && !remaining_methods.contains(&MethodKind::Password) =>
+                {
+                    return answer_password_prompt(handle, user, password).await;
+                }
+                _ => result,
+            }
+        }
+        Credential::PrivateKey { text, passphrase } => {
+            let key = read_private_key(text, passphrase.as_deref())?;
+            let hash = if key.algorithm().is_rsa() {
+                match handle.best_supported_rsa_hash().await.map_err(ssh)? {
+                    Some(Some(hash)) => Some(hash),
+                    None => Some(HashAlg::Sha512),
+                    // The server can only verify SHA-1 signatures.
+                    Some(None) => return Err(FiuuuError::KeyUnsupported),
+                }
+            } else {
+                None
+            };
+            let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash);
+            handle.authenticate_publickey(user, key).await.map_err(ssh)?
+        }
+        Credential::HardwareKey { point, signer } => {
+            let mut login = EnclaveLogin::new(point, signer.clone())?;
+            let key = login.key.clone();
+            handle.authenticate_publickey_with(user, key, None, &mut login).await.map_err(|error| match error {
+                LoginError::Signer => FiuuuError::SignerFailed,
+                LoginError::Connection => FiuuuError::ConnectionLost,
+            })?
+        }
+    };
+    if result.success() {
+        Ok(())
+    } else {
+        Err(FiuuuError::AuthenticationRejected)
+    }
+}
+
+async fn answer_password_prompt(handle: &mut client::Handle<HostKeyCheck>, user: &str, password: &str) -> Result<()> {
+    let mut answered = false;
+    let mut reply = handle.authenticate_keyboard_interactive_start(user, None).await.map_err(ssh)?;
+    for _ in 0..4 {
+        let answers = match reply {
+            KeyboardInteractiveAuthResponse::Success => return Ok(()),
+            KeyboardInteractiveAuthResponse::Failure { .. } => break,
+            KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. } => match prompts.as_slice() {
+                [] => Vec::new(),
+                // Only a hidden prompt is a password prompt, and it gets one answer.
+                [prompt] if !prompt.echo && !answered => {
+                    answered = true;
+                    vec![password.to_owned()]
+                }
+                _ => break,
+            },
+        };
+        reply = handle.authenticate_keyboard_interactive_respond(answers).await.map_err(ssh)?;
+    }
+    Err(FiuuuError::AuthenticationRejected)
 }

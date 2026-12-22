@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
-  <title id="title">Fiuuu file route mark</title>
-  <rect width="1024" height="1024" rx="230" fill="#1F1F1F"/>
-  <rect x="40" y="40" width="944" height="944" rx="205" fill="none" stroke="#3A3A3A" stroke-width="2"/>
-  <path d="M368 739V285H682M368 473H560" fill="none" stroke="#FAFAF9" stroke-width="82" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M546 473H664" fill="none" stroke="#F5B83D" stroke-width="82" stroke-linecap="square"/>
-  <path d="M631 419L685 473L631 527" fill="none" stroke="#F5B83D" stroke-width="58" stroke-linecap="square" stroke-linejoin="miter"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" rx="230" fill="#F5B83D"/><path fill="#1F1F1F" d="M272 424H406V618A106 106 0 0 0 618 618V424H752V618A240 240 0 0 1 272 618Z"/><rect x="406" y="166" width="212" height="141.3" fill="#1F1F1F"/></svg>

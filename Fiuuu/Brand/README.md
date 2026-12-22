@@ -1,5 +1,5 @@
 # Fiuuu mark
 
-`FiuuuMark.svg` is original vector artwork authored for this project. The squared ink field and warm amber are shared with Finishot; the open F and outbound stroke are Fiuuu's own route mark. It does not reuse Finishot's icon.
+The letter "u" is a tray, and a 3:2 frame has just left it. The frame is the same one that dots the "i" in Finishot. Its width equals the opening of the "u"; keep that relation when redrawing.
 
-The SVG is the source of truth. Raster exports for the App Store icon should be rendered from this file and must preserve its 1024 × 1024 viewBox.
+Ink `#1F1F1F` on amber `#F5B83D` is the only colour version, in light and dark appearance alike. The tinted icon is grey because the system colours it.

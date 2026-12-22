@@ -1,6 +1,6 @@
 [package]
 name = "fiuuu-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 
@@ -11,17 +11,28 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [[bin]]
 name = "uniffi-bindgen"
 path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
 
 [dependencies]
+base64 = "0.22"
+ring = "0.17"
 russh = { version = "=0.64.1", default-features = false, features = ["ring", "rsa"] }
 russh-sftp = "=3.0.1"
-ring = "0.17"
-tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
-zeroize = { version = "1", features = ["alloc"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+socket2 = "0.6"
+suppaftp = { version = "=12.1.1", default-features = false, features = ["deprecated", "no-log", "rustls-ring"] }
 thiserror = "2"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 uniffi = "=0.32.2"
+zeroize = { version = "1", features = ["alloc"] }
 
 [profile.release]
 lto = true
 codegen-units = 1
-panic = "abort"
+# A hostile server must not be able to take the whole app down through a parser panic.
+panic = "unwind"
+strip = "debuginfo"
