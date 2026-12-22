@@ -26,7 +26,7 @@ jobs:
   # Code from dependencies runs only here, on a machine that never sees the signing key.
   core:
     name: Transfer core
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,7 +53,7 @@ jobs:
         include:
           - { name: iPhone and iPad, scheme: Fiuuu, destination: "generic/platform=iOS" }
           - { name: Mac, scheme: FiuuuMac, destination: "generic/platform=macOS" }
-    runs-on: macos-26
+    runs-on: macos-26-intel
     environment: app-store
     timeout-minutes: 60
     steps:

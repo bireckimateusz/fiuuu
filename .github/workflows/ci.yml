@@ -125,6 +125,8 @@ jobs:
       - name: Tests
         run: |
           cp "$RUNNER_TEMP"/demo/mac/Ekstraklasa/* ~/Downloads/ # the only folder a sandboxed app sees without asking
+          # Drawing the icons in Recent Items hangs on these machines, and every search for a control looks there.
+          osascript -e 'tell application "System Events" to tell appearance preferences to set properties to {recent applications limit:0, recent documents limit:0, recent servers limit:0}' || true
           xcodebuild test -project Fiuuu.xcodeproj -scheme FiuuuMac -derivedDataPath build -resultBundlePath result.xcresult \
             -destination 'platform=macOS' CODE_SIGN_IDENTITY=- MAC_ENTITLEMENTS=Mac/Test.entitlements | Tests/ci-filter.sh
       - name: What the build said

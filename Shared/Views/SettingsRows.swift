@@ -13,7 +13,7 @@ struct SettingsRows: View {
                 .disabled(!AppLock.isPossible)
         } footer: {
             Text(AppLock.isPossible
-                ? tr("Po minucie poza aplikacją Fiuuu poprosi o Face ID, Touch ID albo kod urządzenia.", "After a minute away, Fiuuu asks for Face ID, Touch ID or the device passcode.")
+                ? unlockNote
                 : tr("Najpierw ustaw kod w ustawieniach urządzenia.", "Set a passcode in the device settings first.")).footer()
         }
 
@@ -54,6 +54,12 @@ struct SettingsRows: View {
         do { try work() } catch { problem = explain(error) }
     }
 }
+
+#if os(macOS)
+private let unlockNote = tr("Po minucie poza aplikacją Fiuuu poprosi o Touch ID albo hasło do Maca.", "After a minute away, Fiuuu asks for Touch ID or your Mac password.")
+#else
+private let unlockNote = tr("Po minucie poza aplikacją Fiuuu poprosi o Face ID, Touch ID albo kod urządzenia.", "After a minute away, Fiuuu asks for Face ID, Touch ID or the device passcode.")
+#endif
 
 enum FinishotOffer {
     /// The $9 discount page exists but is switched off until it passes a test purchase,

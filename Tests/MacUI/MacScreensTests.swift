@@ -25,15 +25,24 @@ final class MacScreensTests: XCTestCase {
         add(picture)
     }
 
-    private func text(_ value: String) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "value == %@ OR label == %@", value, value)).firstMatch
+    /// Only the windows. Looking at the whole app opens the Apple menu, and drawing the icons
+    /// in its Recent Items hangs on GitHub's Intel Macs, which crash Apple's own Spotlight the same way.
+    private func find(_ type: XCUIElement.ElementType, _ format: String, _ value: String) -> XCUIElement {
+        app.children(matching: .window).descendants(matching: type).matching(NSPredicate(format: format, value, value)).firstMatch
+    }
+
+    private func text(_ value: String) -> XCUIElement { find(.staticText, "value == %@ OR label == %@", value) }
+    private func button(_ title: String) -> XCUIElement { find(.button, "title == %@ OR label == %@", title) }
+
+    private func press(_ key: String, _ modifiers: XCUIElement.KeyModifierFlags = []) {
+        app.children(matching: .window).firstMatch.typeKey(key, modifierFlags: modifiers)
     }
 
     func test1UnknownServer() {
         start(trusted: false)
         XCTAssertTrue(text("Czy to właściwy serwer?").waitForExistence(timeout: 20))
         shoot("mac 1 tozsamosc")
-        app.buttons["Zaufaj i połącz"].click()
+        button("Zaufaj i połącz").click()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
         shoot("mac 2 polaczono")
     }
@@ -41,10 +50,10 @@ final class MacScreensTests: XCTestCase {
     func test2SiteManagerAndSettings() {
         start()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
-        app.typeKey("s", modifierFlags: [.command, .shift])
-        XCTAssertTrue(app.windows["Menedżer serwerów"].waitForExistence(timeout: 10))
+        press("s", [.command, .shift])
+        XCTAssertTrue(app.children(matching: .window)["Menedżer serwerów"].waitForExistence(timeout: 10))
         shoot("mac 3 menedzer")
-        app.typeKey(",", modifierFlags: .command)
+        press(",", .command)
         XCTAssertTrue(text("Blokuj aplikację").waitForExistence(timeout: 10))
         shoot("mac 4 ustawienia")
     }
@@ -52,34 +61,35 @@ final class MacScreensTests: XCTestCase {
     func test3ConnectFromTheManagerUsesTheOpenWindow() {
         start()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
-        app.typeKey("d", modifierFlags: .command)
+        press("d", .command)
         XCTAssertTrue(text("Brak połączenia z serwerem").waitForExistence(timeout: 10))
-        app.typeKey("s", modifierFlags: [.command, .shift])
-        let manager = app.windows["Menedżer serwerów"]
-        XCTAssertTrue(manager.waitForExistence(timeout: 10))
-        manager.buttons["Połącz"].click()
+        press("s", [.command, .shift])
+        XCTAssertTrue(button("Połącz").waitForExistence(timeout: 10))
+        button("Połącz").click()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
-        XCTAssertEqual(app.windows.count, 1)
+        XCTAssertEqual(app.children(matching: .window).count, 1)
     }
 
     func test4DropOnFolder() {
         start()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        // Once on a row of the list, once on a folder in the tree.
         text("BIR_5101.jpg").press(forDuration: 0.6, thenDragTo: text("archiwum"))
-        let sent = app.staticTexts.matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "/archiwum/BIR_5101.jpg", "/archiwum/BIR_5101.jpg")).firstMatch
-        XCTAssertTrue(sent.waitForExistence(timeout: 20))
+        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/archiwum/BIR_5101.jpg").waitForExistence(timeout: 20))
+        text("BIR_5102.jpg").press(forDuration: 0.6, thenDragTo: button("mecze"))
+        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/mecze/BIR_5102.jpg").waitForExistence(timeout: 20))
         shoot("mac 5 upuszczono")
     }
 
     func test5Keyboard() {
         start()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
-        app.tables.staticTexts.matching(NSPredicate(format: "value == 'archiwum'")).firstMatch.click()
-        app.typeKey(XCUIKeyboardKey.F2.rawValue, modifierFlags: [])
-        XCTAssertTrue(app.buttons["Zmień nazwę"].waitForExistence(timeout: 10))
+        text("archiwum").click()
+        press(XCUIKeyboardKey.F2.rawValue)
+        XCTAssertTrue(button("Zmień nazwę").waitForExistence(timeout: 10))
         shoot("mac 6 zmiana nazwy")
-        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
-        app.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        press(XCUIKeyboardKey.escape.rawValue)
+        press(XCUIKeyboardKey.return.rawValue)
         XCTAssertTrue(text("2025").waitForExistence(timeout: 10))
     }
 }
