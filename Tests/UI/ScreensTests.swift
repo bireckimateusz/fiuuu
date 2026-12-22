@@ -1,6 +1,7 @@
 import XCTest
 
 /// Walks through the app on a real SFTP server and keeps a picture of every screen.
+/// The long waits and presses are for GitHub's Intel Macs, which can stand still for half a minute.
 @MainActor
 final class ScreensTests: XCTestCase {
     private var app: XCUIApplication!
@@ -33,7 +34,7 @@ final class ScreensTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
-    private func wait(_ text: String, _ seconds: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) {
+    private func wait(_ text: String, _ seconds: TimeInterval = 90, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(find(text).waitForExistence(timeout: seconds), "no \(text)", file: file, line: line)
     }
 
@@ -45,7 +46,7 @@ final class ScreensTests: XCTestCase {
     private func type(_ text: String, into field: XCUIElement) {
         for _ in 1...3 {
             field.tap()
-            if app.keyboards.firstMatch.waitForExistence(timeout: 5) { break }
+            if app.keyboards.firstMatch.waitForExistence(timeout: 20) { break }
         }
         field.typeText(text)
     }
@@ -92,7 +93,7 @@ final class ScreensTests: XCTestCase {
         start()
         openMatch()
         shoot("06 folder meczu")
-        find("BIR_4041.jpg").press(forDuration: 1.2)
+        find("BIR_4041.jpg").press(forDuration: 3)
         wait("Kopiuj ścieżkę")
         shoot("07 menu pliku")
         app.buttons["Pobierz"].firstMatch.tap()
@@ -113,16 +114,16 @@ final class ScreensTests: XCTestCase {
         openMatch()
         find("opisy.txt").tap()
         let editor = app.textViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 15))
+        XCTAssertTrue(editor.waitForExistence(timeout: 90))
         type("\"a\" -- b\n", into: editor)
         let typed = editor.value as? String ?? ""
         XCTAssertTrue(typed.contains("\"a\" -- b"), "the editor changed what was typed: \(typed)")
         shoot("11 edytor")
         app.buttons["Zapisz"].tap()
         let save = app.buttons["Zapisz"]
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        XCTAssertTrue(save.waitForExistence(timeout: 90))
         expectation(for: NSPredicate(format: "enabled == false"), evaluatedWith: save)
-        waitForExpectations(timeout: 15)
+        waitForExpectations(timeout: 90)
         app.buttons["Zamknij"].tap()
         wait("BIR_4041.jpg")
     }
@@ -134,16 +135,16 @@ final class ScreensTests: XCTestCase {
         app.buttons["Więcej"].firstMatch.tap()
         app.buttons["Nowy folder"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForExistence(timeout: 90))
         field.typeText("test-ui")
         app.alerts.buttons["Utwórz"].tap()
         wait("test-ui")
-        find("test-ui").press(forDuration: 1.2)
+        find("test-ui").press(forDuration: 3)
         app.buttons["Usuń"].firstMatch.tap()
         wait("tego nie da się cofnąć")
         shoot("12 usuwanie")
         app.alerts.buttons["Usuń"].tap()
-        XCTAssertTrue(find("test-ui").waitForNonExistence(timeout: 15))
+        XCTAssertTrue(find("test-ui").waitForNonExistence(timeout: 90))
         app.buttons["Więcej"].firstMatch.tap()
         app.buttons["Rozłącz"].tap()
         wait("Rozłączono")
@@ -165,7 +166,7 @@ final class ScreensTests: XCTestCase {
     func test7PlainFTPWarning() {
         start(polish: false)
         wait("Old hosting")
-        find("Old hosting").press(forDuration: 1.2)
+        find("Old hosting").press(forDuration: 3)
         app.buttons["Edit"].firstMatch.tap()
         wait("FTP is not encrypted")
         shoot("16 plain ftp")
@@ -177,7 +178,7 @@ final class ScreensTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         start()
         openMatch()
-        wait("Tu trafiają pliki pobrane")
+        wait("Pliki na urządzeniu")
         shoot("17 dwa panele")
         app.buttons["mecze"].firstMatch.tap()
         wait("Legia - Lech")

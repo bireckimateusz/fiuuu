@@ -40,65 +40,65 @@ final class MacScreensTests: XCTestCase {
 
     func test1UnknownServer() {
         start(trusted: false)
-        XCTAssertTrue(text("Czy to właściwy serwer?").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("Czy to właściwy serwer?").waitForExistence(timeout: 60))
         shoot("mac 1 tozsamosc")
         button("Zaufaj i połącz").click()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         shoot("mac 2 polaczono")
     }
 
     func test2SiteManagerAndSettings() {
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         press("s", [.command, .shift])
-        XCTAssertTrue(app.children(matching: .window)["Menedżer serwerów"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.children(matching: .window)["Menedżer serwerów"].waitForExistence(timeout: 60))
         shoot("mac 3 menedzer")
         press(",", .command)
-        XCTAssertTrue(text("Blokuj aplikację").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("Blokuj aplikację").waitForExistence(timeout: 60))
         shoot("mac 4 ustawienia")
     }
 
     func test3ConnectFromTheManagerUsesTheOpenWindow() {
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         press("d", .command)
-        XCTAssertTrue(text("Brak połączenia z serwerem").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("Brak połączenia z serwerem").waitForExistence(timeout: 60))
         press("s", [.command, .shift])
-        XCTAssertTrue(button("Połącz").waitForExistence(timeout: 10))
+        XCTAssertTrue(button("Połącz").waitForExistence(timeout: 60))
         button("Połącz").click()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         XCTAssertEqual(app.children(matching: .window).count, 1)
     }
 
     func test4DropOnFolder() {
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         // Once on a row of the list, once on a folder in the tree.
         text("BIR_5101.jpg").press(forDuration: 0.6, thenDragTo: text("archiwum"))
-        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/archiwum/BIR_5101.jpg").waitForExistence(timeout: 20))
+        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/archiwum/BIR_5101.jpg").waitForExistence(timeout: 60))
         text("BIR_5102.jpg").press(forDuration: 0.6, thenDragTo: button("mecze"))
-        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/mecze/BIR_5102.jpg").waitForExistence(timeout: 20))
+        XCTAssertTrue(find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", "/mecze/BIR_5102.jpg").waitForExistence(timeout: 60))
         shoot("mac 5 upuszczono")
     }
 
     func test5EnterOpensTheFolder() {
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         text("archiwum").click()
         press(XCUIKeyboardKey.return.rawValue)
-        XCTAssertTrue(text("2025").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("2025").waitForExistence(timeout: 60))
     }
 
     func test6EditorKeepsQuotesAndDashes() {
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         text("public_html").click()
         press(XCUIKeyboardKey.return.rawValue)
-        XCTAssertTrue(text("index.html").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("index.html").waitForExistence(timeout: 60))
         text("index.html").click()
         press("e", .command)
         let editor = app.children(matching: .window).descendants(matching: .textView).firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 15))
+        XCTAssertTrue(editor.waitForExistence(timeout: 60))
         editor.click()
         editor.typeText("\"a\" -- b ")
         let typed = editor.value as? String ?? ""
@@ -106,17 +106,17 @@ final class MacScreensTests: XCTestCase {
         shoot("mac 6 edytor")
         button("Zapisz").click()
         expectation(for: NSPredicate(format: "enabled == false"), evaluatedWith: button("Zapisz"))
-        waitForExpectations(timeout: 15)
+        waitForExpectations(timeout: 60)
     }
 
     func test7Rename() {
         // The dialog shows the app icon, and on GitHub's Intel Macs icons can take minutes.
         XCTExpectFailure("Slow icons on GitHub's Macs", strict: false)
         start()
-        XCTAssertTrue(text("public_html").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
         text("archiwum").click()
         press(XCUIKeyboardKey.F2.rawValue)
-        XCTAssertTrue(button("Zmień nazwę").waitForExistence(timeout: 10))
+        XCTAssertTrue(button("Zmień nazwę").waitForExistence(timeout: 60))
         shoot("mac 7 zmiana nazwy")
     }
 }

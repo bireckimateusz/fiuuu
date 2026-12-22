@@ -10,14 +10,23 @@ favourite = [d for d in found if d["name"].endswith("Pro") or "13-inch" in d["na
 chosen = (favourite or found)[0]
 print(chosen["name"], file=sys.stderr)
 print(chosen["udid"])' "$1")
+sudo mdutil -a -i off >/dev/null 2>&1 || true # nobody searches on this Mac
 xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl ui "$device" appearance "$2"
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
+# A fresh simulator starts hundreds of processes. Until they are done the machine stands still
+# for minutes and every test runs out of time.
+for minute in $(seq 1 20); do
+  load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+  echo "load $load after $minute min: $(ps -Aro pcpu=,comm= | head -4 | sed 's|/.*/||' | xargs)"
+  [ "$load" -gt $((2 * $(sysctl -n hw.ncpu))) ] || break
+  sleep 60
+done
 only=(); [ "$1" = iPhone ] || only=(-only-testing:FiuuuUITests)
 status=0
 xcodebuild test-without-building -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build -resultBundlePath "result-$1.xcresult" \
-  -destination "id=$device" "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
+  -destination "id=$device" -parallel-testing-enabled NO "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
 mkdir -p "screens/$1"
 xcrun xcresulttool export attachments --path "result-$1.xcresult" --output-path "screens/$1"
 cp ~/Library/Logs/DiagnosticReports/Fiuuu* "screens/$1" 2>/dev/null || true
