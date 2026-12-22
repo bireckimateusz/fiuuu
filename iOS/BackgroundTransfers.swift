@@ -9,12 +9,10 @@ final class BackgroundTransfers {
     private let queue: TransferQueue
     private var allowance = UIBackgroundTaskIdentifier.invalid
     private var hasSystemTask = false
+    private var wasStopped = false
 
     init(queue: TransferQueue) {
         self.queue = queue
-        #if compiler(>=6.2)
-        if #available(iOS 26, *) { register() }
-        #endif
     }
 
     func enter() {
@@ -55,21 +53,20 @@ final class BackgroundTransfers {
 #if compiler(>=6.2)
 @available(iOS 26, *)
 extension BackgroundTransfers {
-    private var prefix: String { "\(Bundle.main.bundleIdentifier ?? "").transfer" }
-
-    private func register() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: "\(prefix).*", using: .main) { [weak self] task in
+    private func requestSystemTask() {
+        guard !hasSystemTask, UIApplication.shared.applicationState == .active else { return }
+        // iOS ends the app if a task starts under a name that has no handler, and the wildcard
+        // from Info.plist does not count as one. So each request registers its own name first.
+        let name = "\(Bundle.main.bundleIdentifier ?? "").transfer.\(UUID().uuidString)"
+        let isRegistered = BGTaskScheduler.shared.register(forTaskWithIdentifier: name, using: .main) { [weak self] task in
             MainActor.assumeIsolated {
                 guard let self, let task = task as? BGContinuedProcessingTask else { return task.setTaskCompleted(success: false) }
                 self.follow(task)
             }
         }
-    }
-
-    private func requestSystemTask() {
-        guard !hasSystemTask, UIApplication.shared.applicationState == .active else { return }
+        guard isRegistered else { return }
         let request = BGContinuedProcessingTaskRequest(
-            identifier: "\(prefix).\(UUID().uuidString)",
+            identifier: name,
             title: tr("Transfer plików", "Transferring files"),
             subtitle: fileCount(queue.activeCount)
         )
@@ -80,10 +77,11 @@ extension BackgroundTransfers {
 
     private func follow(_ task: BGContinuedProcessingTask) {
         hasSystemTask = true
-        var wasStopped = false
-        task.expirationHandler = { [weak self] in
+        wasStopped = false
+        // The system calls this on a thread of its choice.
+        task.expirationHandler = { @Sendable [weak self] in
             Task { @MainActor in
-                wasStopped = true
+                self?.wasStopped = true
                 self?.queue.pauseAll()
             }
         }

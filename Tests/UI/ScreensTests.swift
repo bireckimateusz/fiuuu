@@ -99,7 +99,8 @@ final class ScreensTests: XCTestCase {
         find("opisy.txt").tap()
         let editor = app.textViews.firstMatch
         XCTAssertTrue(editor.waitForExistence(timeout: 15))
-        editor.tap()
+        // A slow simulator loses a tap that comes while the sheet is still moving.
+        for _ in 1...3 where !app.keyboards.firstMatch.waitForExistence(timeout: 5) { editor.tap() }
         editor.typeText("x")
         shoot("11 edytor")
         app.buttons["Zapisz"].tap()

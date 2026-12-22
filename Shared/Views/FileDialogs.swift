@@ -123,6 +123,7 @@ struct RemoteTextEditor: View {
                     TextEditor(text: $text)
                         .font(.body.monospaced())
                         .plainTextEntry(.path)
+                        .padding(.horizontal, 12)
                 } else if let problem {
                     ContentUnavailableView(tr("Nie można edytować pliku", "The file cannot be edited"), systemImage: "doc.badge.ellipsis", description: Text(problem))
                 } else {

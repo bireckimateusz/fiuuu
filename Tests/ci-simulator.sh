@@ -20,4 +20,5 @@ xcodebuild test-without-building -project Fiuuu.xcodeproj -scheme Fiuuu -derived
   -destination "id=$device" "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
 mkdir -p "screens/$1"
 xcrun xcresulttool export attachments --path "result-$1.xcresult" --output-path "screens/$1"
+cp ~/Library/Logs/DiagnosticReports/Fiuuu* "screens/$1" 2>/dev/null || true
 exit $status
