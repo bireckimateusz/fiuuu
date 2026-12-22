@@ -36,7 +36,7 @@ struct RootView: View {
             ServersScreen(app: app, showTransfers: { tab = .transfers })
                 .tabItem { Label(tr("Serwery", "Servers"), systemImage: "server.rack") }
                 .tag(AppTab.servers)
-            NavigationStack { DeviceFolder(app: app, folder: AppFolders.documents) }
+            DownloadsScreen(app: app)
                 .tabItem { Label(tr("Pobrane", "Downloads"), systemImage: "folder") }
                 .tag(AppTab.device)
             TransfersScreen(queue: app.queue)

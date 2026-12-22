@@ -163,4 +163,16 @@ final class ScreensTests: XCTestCase {
         wait("FTP is not encrypted")
         shoot("16 plain ftp")
     }
+
+    func test8FilesOnThisDeviceBesideTheServer() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only a wide iPad has room for it")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        openMatch()
+        wait("Tu trafiają pliki pobrane")
+        shoot("17 dwa panele")
+        app.buttons["mecze"].firstMatch.tap()
+        wait("Legia - Lech")
+    }
 }

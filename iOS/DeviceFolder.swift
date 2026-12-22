@@ -1,12 +1,52 @@
 import QuickLook
 import SwiftUI
 
+/// The Downloads tab.
+struct DownloadsScreen: View {
+    let app: AppModel
+
+    var body: some View {
+        NavigationStack {
+            DeviceFolder(app: app, folder: AppFolders.documents)
+                .navigationTitle(tr("Pobrane", "Downloads"))
+                .navigationDestination(for: URL.self) {
+                    DeviceFolder(app: app, folder: $0)
+                        .navigationTitle($0.lastPathComponent)
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+        }
+    }
+}
+
+/// The same files beside an open server on a wide iPad.
+struct DevicePane: View {
+    let app: AppModel
+    @State private var path: [URL] = []
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                if !path.isEmpty {
+                    Button(tr("Wróć", "Back"), systemImage: "chevron.left") { path.removeLast() }
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                Text(path.last?.lastPathComponent ?? tr("Pobrane", "Downloads")).font(.headline).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44)
+            .padding(.leading, path.isEmpty ? 16 : 4)
+            DeviceFolder(app: app, folder: path.last ?? AppFolders.documents, openInPane: { path.append($0) }).id(path.last)
+        }
+    }
+}
+
 /// Files downloaded to this device. The same folder is visible in the Files app.
 struct DeviceFolder: View {
     let app: AppModel
     let folder: URL
-    /// Shown beside a server, where a large title would take over the screen.
-    var isPane = false
+    /// Set beside a server, where the navigation belongs to the server's folders.
+    var openInPane: ((URL) -> Void)?
     @State private var entries: [LocalEntry] = []
     @State private var previewed: URL?
     @State private var renamed: LocalEntry?
@@ -14,8 +54,6 @@ struct DeviceFolder: View {
     @State private var name = ""
     @State private var problem: String?
     @State private var plan: TransferPlan?
-
-    private var isTop: Bool { folder == AppFolders.documents }
 
     var body: some View {
         List {
@@ -41,9 +79,6 @@ struct DeviceFolder: View {
                 ContentUnavailableView(tr("Brak plików", "No files"), systemImage: "arrow.down.circle", description: Text(tr("Tu trafiają pliki pobrane z serwerów. Znajdziesz je też w aplikacji Pliki.", "Files downloaded from your servers appear here. They are also in the Files app.")))
             }
         }
-        .navigationTitle(isTop ? tr("Pobrane", "Downloads") : folder.lastPathComponent)
-        .navigationBarTitleDisplayMode(isTop && !isPane ? .automatic : .inline)
-        .navigationDestination(for: URL.self) { DeviceFolder(app: app, folder: $0, isPane: isPane) }
         .refreshable { reload() }
         .onAppear(perform: reload)
         .onChange(of: app.queue.activeCount) { reload() }
@@ -68,7 +103,12 @@ struct DeviceFolder: View {
     @ViewBuilder private func row(_ entry: LocalEntry) -> some View {
         let detail = [entry.size?.fileSize, entry.modified?.formatted(date: .abbreviated, time: .shortened)].compactMap { $0 }.joined(separator: ", ")
         if entry.isDirectory {
-            NavigationLink(value: entry.url) { FileRow(name: entry.name, symbol: "folder.fill", isFolder: true, detail: detail) }
+            let label = FileRow(name: entry.name, symbol: "folder.fill", isFolder: true, detail: detail)
+            if let openInPane {
+                Button { openInPane(entry.url) } label: { label }.buttonStyle(.plain)
+            } else {
+                NavigationLink(value: entry.url) { label }
+            }
         } else {
             Button { previewed = entry.url } label: { FileRow(name: entry.name, symbol: fileSymbol(entry.name), isFolder: false, detail: detail) }
                 .buttonStyle(.plain)

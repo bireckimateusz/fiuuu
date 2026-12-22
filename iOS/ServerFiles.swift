@@ -8,29 +8,18 @@ struct ServerFiles: View {
     let showTransfers: () -> Void
     @State private var path: [String] = []
     @AppStorage("showsDevicePane") private var showsDevicePane = true
+    @State private var available = 0.0
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        GeometryReader { geometry in
-            HStack(spacing: 0) {
-                if hasTwoPanes(geometry.size.width) {
-                    NavigationStack { DeviceFolder(app: app, folder: AppFolders.documents, isPane: true) }
-                    Divider()
-                }
-                NavigationStack(path: $path) {
-                    content
-                        .navigationDestination(for: String.self) { folder($0) }
-                        .toolbar {
-                            if width == .regular, geometry.size.width >= 640 {
-                                ToolbarItem(placement: .topBarLeading) {
-                                    Toggle(tr("Pliki na urządzeniu", "Files on this device"), systemImage: "rectangle.split.2x1", isOn: $showsDevicePane)
-                                }
-                            }
-                        }
-                }
-            }
+        NavigationStack(path: $path) {
+            content.navigationDestination(for: String.self) { folder($0) }
         }
+        .inspector(isPresented: Binding(get: { hasRoomForPane && showsDevicePane }, set: { if hasRoomForPane { showsDevicePane = $0 } })) {
+            DevicePane(app: app).inspectorColumnWidth(min: 280, ideal: 360, max: 480)
+        }
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { available = $0 }
         .safeAreaInset(edge: .bottom) { ActiveTransferRow(queue: app.queue, open: showTransfers) }
         .identityQuestion(for: browser)
         .task { await browser.connect() }
@@ -39,9 +28,8 @@ struct ServerFiles: View {
         }
     }
 
-    private func hasTwoPanes(_ available: CGFloat) -> Bool {
-        width == .regular && showsDevicePane && available >= 640
-    }
+    /// The server keeps at least as much room as the files on this device.
+    private var hasRoomForPane: Bool { width == .regular && available >= 800 }
 
     @ViewBuilder private var content: some View {
         switch browser.phase {
@@ -69,7 +57,7 @@ struct ServerFiles: View {
     }
 
     private func folder(_ folder: String) -> some View {
-        RemoteFolder(app: app, browser: browser, folder: folder, isTop: folder == browser.startFolder, open: { path.append($0) }, replacePath: { path = [$0] })
+        RemoteFolder(app: app, browser: browser, folder: folder, isTop: folder == browser.startFolder, replacePath: { path = [$0] }, devicePane: hasRoomForPane ? $showsDevicePane : nil)
     }
 }
 

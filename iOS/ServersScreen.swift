@@ -28,7 +28,7 @@ struct ServersScreen: View {
             if let profile = app.library.profile(selection) {
                 ServerFiles(app: app, browser: app.browser(for: profile), edit: { draft = ServerDraft(profile) }, showTransfers: showTransfers)
                     .id(profile)
-            } else {
+            } else if !app.library.profiles.isEmpty {
                 ContentUnavailableView(tr("Wybierz serwer", "Choose a server"), systemImage: "server.rack")
             }
         }
@@ -107,15 +107,16 @@ private struct ServerRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(profile.displayName).font(.headline)
-            ExactText(profile.address).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+            // Fixed colours: a selected row would otherwise turn dark blue on grey.
+            Text(profile.displayName).font(.headline).foregroundStyle(Color.primary)
+            ExactText(profile.address).font(.subheadline).foregroundStyle(Color.quiet).lineLimit(3)
             HStack(spacing: 12) {
                 if profile.protocolType.isEncrypted {
-                    IconText(profile.protocolType.title, "lock.fill").foregroundStyle(.secondary)
+                    IconText(profile.protocolType.title, "lock.fill").foregroundStyle(Color.quiet)
                 } else {
                     IconText(tr("FTP bez szyfrowania", "FTP, not encrypted"), "exclamationmark.triangle.fill").foregroundStyle(Color.alarm)
                 }
-                if isConnected { Text(tr("Połączono", "Connected")).foregroundStyle(.secondary) }
+                if isConnected { Text(tr("Połączono", "Connected")).foregroundStyle(Color.quiet) }
             }
             .font(.footnote)
         }

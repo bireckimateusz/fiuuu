@@ -32,8 +32,9 @@ struct RemoteFolder: View {
     let browser: RemoteBrowser
     let folder: String
     let isTop: Bool
-    let open: (String) -> Void
     let replacePath: (String) -> Void
+    /// Only where there is room for the files on this device.
+    let devicePane: Binding<Bool>?
 
     @Environment(\.horizontalSizeClass) private var width
     @AppStorage("fileOrder") private var order = FileOrder.name
@@ -234,6 +235,9 @@ struct RemoteFolder: View {
                     }
                     Divider()
                     Button(tr("Rozłącz", "Disconnect"), systemImage: "xmark.circle") { browser.disconnect() }
+                }
+                if let devicePane {
+                    Toggle(tr("Pliki na urządzeniu", "Files on this device"), systemImage: "sidebar.trailing", isOn: devicePane)
                 }
             }
         }
