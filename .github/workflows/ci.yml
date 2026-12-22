@@ -86,13 +86,14 @@ jobs:
       - name: Demo server
         run: Tests/ci-prepare.sh
       - name: Build
+        id: build
         run: |
           xcodebuild build-for-testing -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build \
             -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- | Tests/ci-filter.sh
       - name: Tests on an iPhone
         run: Tests/ci-simulator.sh iPhone light
       - name: Screens on an iPad in dark mode
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: Tests/ci-simulator.sh iPad dark
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

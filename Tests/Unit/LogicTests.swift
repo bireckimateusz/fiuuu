@@ -33,7 +33,7 @@ final class LogicTests: XCTestCase {
         let profile = ServerProfile(host: "a.example.com", username: "anna")
         try library.save(profile, secrets: NewSecrets(password: "secret"))
         try library.remove(profile)
-        XCTAssertNil(try secrets.read(.password, for: profile.id))
+        XCTAssertNil(try secrets.read(.password, for: profile.id, in: .device))
         XCTAssertTrue(library.profiles.isEmpty)
     }
 
