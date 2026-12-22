@@ -8,6 +8,12 @@ enum Demo {
     static func make() -> (ServerLibrary, TransferQueue, ActivityLog) {
         let library = ServerLibrary(file: nil, secrets: MemoryStore())
         let log = ActivityLog()
+        #if os(iOS)
+        // Files from an earlier test would bring up the question about replacing them.
+        for file in (try? FileManager.default.contentsOfDirectory(at: AppFolders.documents, includingPropertiesForKeys: nil)) ?? [] {
+            try? FileManager.default.removeItem(at: file)
+        }
+        #endif
         if !CommandLine.arguments.contains("-empty") {
             let address = UserDefaults.standard.string(forKey: "demo-server")?.split(separator: ":") ?? []
             let host = address.first.map(String.init) ?? "127.0.0.1"
