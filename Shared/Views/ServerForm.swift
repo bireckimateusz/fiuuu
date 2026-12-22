@@ -252,7 +252,7 @@ extension View {
         #if os(iOS)
         autocorrectionDisabled()
             .textInputAutocapitalization(.never)
-            .keyboardType(kind == .address ? .URL : kind == .number ? .numberPad : .asciiCapable)
+            .keyboardType(kind == .address ? .URL : kind == .number ? .numberPad : .default)
         #else
         autocorrectionDisabled()
         #endif

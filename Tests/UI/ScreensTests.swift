@@ -41,6 +41,15 @@ final class ScreensTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.tap()
     }
 
+    /// A slow simulator loses a tap that comes while a sheet is still moving.
+    private func type(_ text: String, into field: XCUIElement) {
+        for _ in 1...3 {
+            field.tap()
+            if app.keyboards.firstMatch.waitForExistence(timeout: 5) { break }
+        }
+        field.typeText(text)
+    }
+
     private func openMatch() {
         find("Agencja Sport").tap()
         wait("public_html")
@@ -59,6 +68,12 @@ final class ScreensTests: XCTestCase {
         shoot("02 nowy serwer")
         app.buttons["Zapisz"].tap()
         wait("Wpisz adres serwera.")
+        app.alerts.buttons.firstMatch.tap()
+        type("nas.local", into: app.textFields["Host"])
+        type("łucja", into: app.textFields["Użytkownik"])
+        type("tajne", into: app.secureTextFields["Hasło"])
+        app.buttons["Zapisz"].tap()
+        wait("nas.local")
     }
 
     func test2UnknownServerAsksBeforeSendingThePassword() {
@@ -99,9 +114,7 @@ final class ScreensTests: XCTestCase {
         find("opisy.txt").tap()
         let editor = app.textViews.firstMatch
         XCTAssertTrue(editor.waitForExistence(timeout: 15))
-        // A slow simulator loses a tap that comes while the sheet is still moving.
-        for _ in 1...3 where !app.keyboards.firstMatch.waitForExistence(timeout: 5) { editor.tap() }
-        editor.typeText("x")
+        type("x", into: editor)
         shoot("11 edytor")
         app.buttons["Zapisz"].tap()
         let save = app.buttons["Zapisz"]

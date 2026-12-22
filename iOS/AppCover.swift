@@ -31,6 +31,11 @@ struct AppCover: ViewModifier {
     }
 }
 
+/// Without this the cover takes the keyboard when the app starts and does not give it back.
+private final class CoverUIWindow: UIWindow {
+    override var canBecomeKey: Bool { false }
+}
+
 @MainActor
 private final class CoverWindow {
     weak var scene: UIWindowScene?
@@ -43,10 +48,11 @@ private final class CoverWindow {
         guard cover != .none else {
             window?.isHidden = true
             window = nil
+            if scene.keyWindow == nil { scene.windows.first { !$0.isHidden }?.makeKey() }
             return
         }
         if cover == .lockScreen { scene.windows.forEach { $0.endEditing(true) } }
-        let window = window ?? UIWindow(windowScene: scene)
+        let window = window ?? CoverUIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
         window.rootViewController = cover == .lockScreen
             ? UIHostingController(rootView: LockScreen(lock: lock))
