@@ -37,7 +37,7 @@ struct TransferRow: View {
                 Label(transfer.name.shown, systemImage: transfer.direction == .upload ? "arrow.up" : "arrow.down").lineLimit(1).truncationMode(.middle)
                 Text(transfer.serverName).font(.footnote).foregroundStyle(.secondary)
                 if transfer.state == .running || transfer.state == .paused { ProgressView(value: transfer.fraction ?? 0) }
-                Text(status).font(.footnote).monospacedDigit().foregroundStyle(isFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                Text(status).font(.footnote).monospacedDigit().foregroundStyle(isFailed ? AnyShapeStyle(Color.alarm) : AnyShapeStyle(.secondary))
             }
             .accessibilityElement(children: .combine)
             switch transfer.state {

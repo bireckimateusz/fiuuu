@@ -49,7 +49,7 @@ struct ShareScreen: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(profile.displayName)
-                            Text(profile.address).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            ExactText(profile.address).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                 }
