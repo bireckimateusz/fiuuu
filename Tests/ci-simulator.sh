@@ -24,10 +24,24 @@ for minute in $(seq 1 20); do
   sleep 60
 done
 only=(); [ "$1" = iPhone ] || only=(-only-testing:FiuuuUITests)
+run() {
+  local result=$1; shift
+  xcodebuild test-without-building -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build -resultBundlePath "$result" \
+    -destination "id=$device" -parallel-testing-enabled NO "$@" | Tests/ci-filter.sh
+}
 status=0
-# One more try, because the test tool itself gives up when the machine stands still.
-xcodebuild test-without-building -project Fiuuu.xcodeproj -scheme Fiuuu -derivedDataPath build -resultBundlePath "result-$1.xcresult" \
-  -destination "id=$device" -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 "${only[@]+"${only[@]}"}" | Tests/ci-filter.sh || status=$?
+run "result-$1.xcresult" "${only[@]+"${only[@]}"}" || status=$?
+failed=$(sed -nE 's|^[[:space:]]+([A-Za-z]+Tests)\.(test[A-Za-z0-9]+)\(\)$|\1/\2|p' xcodebuild.log | sort -u)
+# The screen tests get one more try, because the machine sometimes fails to start the app at all.
+if [ "$status" != 0 ] && [ -n "$failed" ] && ! grep -qv '^ScreensTests/' <<< "$failed"; then
+  echo "Second try: $(xargs <<< "$failed")"
+  again=()
+  for test in $failed; do again+=("-only-testing:FiuuuUITests/$test"); done
+  status=0
+  run "result-$1-again.xcresult" "${again[@]}" || status=$?
+  mkdir -p "screens/$1-again"
+  xcrun xcresulttool export attachments --path "result-$1-again.xcresult" --output-path "screens/$1-again"
+fi
 mkdir -p "screens/$1"
 xcrun xcresulttool export attachments --path "result-$1.xcresult" --output-path "screens/$1"
 cp ~/Library/Logs/DiagnosticReports/Fiuuu* "screens/$1" 2>/dev/null || true
