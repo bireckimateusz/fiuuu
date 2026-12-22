@@ -52,6 +52,13 @@ pub struct Server {
     pub keys: Folder,
 }
 
+impl Server {
+    /// Lets a running transfer end the server.
+    pub fn process_id(&self) -> u32 {
+        self.process.id()
+    }
+}
+
 impl Drop for Server {
     fn drop(&mut self) {
         let _ = self.process.kill();

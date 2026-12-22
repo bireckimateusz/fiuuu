@@ -168,13 +168,17 @@ fn sftp(error: SftpError) -> FiuuuError {
             _ => refused(&status.error_message),
         },
         SftpError::Timeout => FiuuuError::TimedOut,
-        SftpError::IO(_) => FiuuuError::ConnectionLost,
-        other => refused(&other.to_string()),
+        SftpError::Limited(detail) => refused(&detail),
+        // The library reports a closed session as "unexpected behavior".
+        SftpError::IO(_) | SftpError::UnexpectedPacket | SftpError::UnexpectedBehavior(_) => FiuuuError::ConnectionLost,
     }
 }
 
 /// The file type wraps server answers in `io::Error`.
 fn remote_io(error: std::io::Error) -> FiuuuError {
+    if let Some(answer) = error.get_ref().and_then(|inner| inner.downcast_ref::<SftpError>()) {
+        return sftp(answer.clone());
+    }
     match error.kind() {
         ErrorKind::PermissionDenied => FiuuuError::PermissionDenied,
         ErrorKind::NotFound => FiuuuError::NotFound,

@@ -201,6 +201,49 @@ fn continues_a_broken_upload() {
     }
 }
 
+/// The app connects again after `ConnectionLost`, so a dead server must not look like a refusal.
+#[test]
+fn a_dead_server_is_a_lost_connection() {
+    struct Kill(u32);
+    impl TransferObserver for Kill {
+        fn progress(&self, transferred: u64, _: Option<u64>) {
+            if transferred > 0 {
+                let _ = std::process::Command::new("kill").args(["-9", &self.0.to_string()]).status();
+            }
+        }
+    }
+    for protocol in [TransferProtocol::Sftp, TransferProtocol::FtpsExplicit, TransferProtocol::Ftp] {
+        for step in ["list", "upload", "download"] {
+            let server = match protocol {
+                TransferProtocol::Sftp => password_sftp("password"),
+                TransferProtocol::Ftp => ftp("plain"),
+                _ => ftp("explicit"),
+            };
+            let session = server.sign_in(protocol, "anna", password);
+            session.list("/").unwrap();
+            let files = Folder::new();
+            let big = |folder: &Folder| fs::File::create(folder.path("big")).unwrap().set_len(1 << 30).unwrap();
+            let kill = Arc::new(Kill(server.process_id()));
+            let result = match step {
+                "list" => {
+                    kill.progress(1, None);
+                    std::thread::sleep(Duration::from_millis(300));
+                    session.list("/").map(|_| ())
+                }
+                "upload" => {
+                    big(&files);
+                    session.upload(&files.text("big"), "/big", options("k1"), kill).map(|_| ())
+                }
+                _ => {
+                    big(&server.root);
+                    session.download("/big", &files.text("big"), false, kill).map(|_| ())
+                }
+            };
+            assert_eq!(result, Err(FiuuuError::ConnectionLost), "{protocol:?} {step}");
+        }
+    }
+}
+
 #[test]
 fn disconnect_stops_a_running_transfer() {
     let ftp_server = ftp("explicit");
