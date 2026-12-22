@@ -13,11 +13,15 @@ struct ServerFiles: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        NavigationStack(path: $path) {
-            content.navigationDestination(for: String.self) { folder($0) }
-        }
-        .inspector(isPresented: Binding(get: { hasRoomForPane && showsDevicePane }, set: { if hasRoomForPane { showsDevicePane = $0 } })) {
-            DevicePane(app: app).inspectorColumnWidth(min: 280, ideal: 360, max: 480)
+        // Not an `inspector`: that one disappears when a folder opens.
+        HStack(spacing: 0) {
+            NavigationStack(path: $path) {
+                content.navigationDestination(for: String.self) { folder($0) }
+            }
+            if hasRoomForPane, showsDevicePane {
+                Divider()
+                DevicePane(app: app).frame(width: min(420, available * 0.4))
+            }
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { available = $0 }
         .safeAreaInset(edge: .bottom) { ActiveTransferRow(queue: app.queue, open: showTransfers) }

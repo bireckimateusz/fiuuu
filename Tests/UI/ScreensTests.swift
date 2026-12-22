@@ -178,8 +178,11 @@ final class ScreensTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         start()
         openMatch()
-        wait("Pliki na urządzeniu")
+        let pane = app.descendants(matching: .any)["DevicePane"]
+        XCTAssertTrue(pane.waitForExistence(timeout: 90))
         shoot("17 dwa panele")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Pliki na urządzeniu'")).firstMatch.tap()
+        XCTAssertTrue(pane.waitForNonExistence(timeout: 90))
         app.buttons["mecze"].firstMatch.tap()
         wait("Legia - Lech")
     }

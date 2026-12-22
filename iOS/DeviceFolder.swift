@@ -32,6 +32,8 @@ struct DevicePane: View {
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 Text(path.last?.lastPathComponent ?? tr("Pobrane", "Downloads")).font(.headline).lineLimit(1).truncationMode(.middle)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("DevicePane")
                 Spacer(minLength: 0)
             }
             .frame(minHeight: 44)
