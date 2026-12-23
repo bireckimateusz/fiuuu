@@ -37,7 +37,7 @@ struct SettingsRows: View {
 
         Section {
             LabeledContent(tr("Wersja", "Version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-            Link(tr("Prywatność", "Privacy"), destination: URL(string: "https://github.com/bireckimateusz/fiuuu/blob/main/PRIVACY.md")!)
+            Link(tr("Prywatność", "Privacy"), destination: URL(string: tr("https://finishot.win/pl/fiuuu/prywatnosc/", "https://finishot.win/fiuuu/privacy/"))!)
         } footer: {
             Text(tr("Fiuuu łączy się tylko z Twoimi serwerami i, jeśli chcesz, z Twoim iCloud. Nie zbiera żadnych danych.", "Fiuuu connects only to your servers and, if you want, to your iCloud. It collects no data.")).footer()
         }
