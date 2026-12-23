@@ -16,13 +16,18 @@ def openssl(*arguments, data=None):
     return subprocess.run(["openssl", *arguments], input=data, capture_output=True)
 
 
-# Pasting can lose the line breaks or add spaces, and Xcode then cannot read the key.
-body = re.sub(r"-----[A-Z ]+-----|\\n|\s", "", os.environ["KEY"])
-path = sys.argv[1]
-with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
-    file.write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n")
-if openssl("pkey", "-in", path, "-noout").returncode:
+# A pasted key can lose its line breaks or have something after it, such as a second copy. OpenSSL reads
+# the first key and skips the rest, but Xcode refuses the file, so OpenSSL writes that one key out again.
+text = os.environ["KEY"].replace("\\n", "\n")
+framed = re.search(r"-----BEGIN [A-Z ]+-----(.*?)(?:-----|$)", text, re.S)
+body = re.sub(r"\s", "", framed[1] if framed else text)
+pasted = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
+clean = openssl("pkcs8", "-topk8", "-nocrypt", data=pasted.encode())
+if clean.returncode or not clean.stdout.startswith(b"-----BEGIN PRIVATE KEY-----"):
     stop("APPLE_API_KEY_P8 is not a private key. Paste the whole text of the AuthKey_….p8 file.")
+path = sys.argv[1]
+with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as file:
+    file.write(clean.stdout)
 if sys.argv[2:] != ["check"]:
     sys.exit()
 
