@@ -90,8 +90,9 @@ final class MacScreensTests: XCTestCase {
         XCTAssertTrue(contains("/public_html/BIR_5107.jpg").waitForExistence(timeout: 60), "dropped on a file")
         belowTheList(of: "BIR_5115.jpg")
         XCTAssertTrue(contains("/public_html/BIR_5115.jpg").waitForExistence(timeout: 60), "dropped below the files")
-        text("index.html").press(forDuration: 0.6, thenDragTo: text("BIR_5101.jpg"))
-        XCTAssertTrue(contains("Pobieranie /public_html/index.html").waitForExistence(timeout: 60), "dropped on this Mac")
+        // A folder no other test looks for, because the copy stays in Downloads.
+        text("css").press(forDuration: 0.6, thenDragTo: text("BIR_5101.jpg"))
+        XCTAssertTrue(contains("Pobieranie /public_html/css/site.css").waitForExistence(timeout: 60), "dropped on this Mac")
         shoot("mac 8 upuszczono na liste")
     }
 
