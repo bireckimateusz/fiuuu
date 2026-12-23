@@ -209,7 +209,8 @@ final class ScreensTests: XCTestCase {
     }
 
     private func drag(_ name: String, from source: XCUIElement, to place: XCUIElement, in list: XCUIElement? = nil) {
-        row(name, in: source).press(forDuration: 1.5, thenDragTo: place, withVelocity: .slow, thenHoldForDuration: 1)
+        // The app follows the finger seconds late here, and a file let go before it is lifted goes nowhere.
+        row(name, in: source).press(forDuration: 3, thenDragTo: place, withVelocity: XCUIGestureVelocity(rawValue: 300), thenHoldForDuration: 8)
         XCTAssertTrue(row(name, in: list ?? place).waitForExistence(timeout: 90), "\(name) did not arrive")
     }
 }

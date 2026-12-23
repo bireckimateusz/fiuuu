@@ -20,8 +20,11 @@ final class LogicTests: XCTestCase {
         var profile = ServerProfile(host: "example.com", port: 21, username: "anna", protocolType: .ftpsExplicit)
         try library.save(profile, secrets: NewSecrets(password: "test"))
         XCTAssertNoThrow(try library.credential(for: profile))
+        XCTAssertFalse(library.hasSecretForAnotherPlace(.password, for: profile))
         profile.protocolType = .ftp
         XCTAssertThrowsError(try library.credential(for: profile))
+        XCTAssertTrue(library.hasSecretForAnotherPlace(.password, for: profile), "the form has to say why it asks again")
+        XCTAssertFalse(library.hasSecretForAnotherPlace(.password, for: ServerProfile()))
         profile.protocolType = .ftpsExplicit
         profile.username = "piotr"
         XCTAssertThrowsError(try library.credential(for: profile))

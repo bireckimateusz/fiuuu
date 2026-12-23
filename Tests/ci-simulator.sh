@@ -28,7 +28,8 @@ mkdir -p "screens/$1"
 (
   samples=0
   while sleep 20; do
-    echo "$(date -u +%T) load $(sysctl -n vm.loadavg | awk '{print $2}'): $(ps -Aro pcpu=,comm= | head -5 | sed 's|/.*/||' | xargs)"
+    sudo pkill -STOP -x mediaanalysisd || true # it looks for faces in the pictures the tests download
+    echo "$(date -u +%T) load $(sysctl -n vm.loadavg | awk '{print $2}'): $(ps -Aro pcpu=,comm= 2>/dev/null | head -5 | sed 's|/.*/||' | xargs)"
     for app in $(pgrep -x Fiuuu); do
       busy=$(ps -o pcpu= -p "$app" | awk '{print int($1)}') || true
       if [ "${busy:-0}" -gt 80 ] && [ "$samples" -lt 6 ]; then
