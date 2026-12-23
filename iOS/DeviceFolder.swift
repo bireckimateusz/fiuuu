@@ -76,6 +76,7 @@ struct DeviceFolder: View {
             }
         }
         .listStyle(.plain)
+        .accessibilityIdentifier("DeviceFiles")
         .overlay {
             if entries.isEmpty {
                 ContentUnavailableView(tr("Brak plików", "No files"), systemImage: "arrow.down.circle", description: Text(tr("Tu trafiają pliki pobrane z serwerów. Znajdziesz je też w aplikacji Pliki.", "Files downloaded from your servers appear here. They are also in the Files app.")))

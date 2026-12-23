@@ -191,16 +191,25 @@ final class ScreensTests: XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only a wide iPad has room for it")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        start()
+        start("-showsDevicePane", "YES") // the test before this one hides it, and the app remembers
         openMatch()
-        let pane = app.descendants(matching: .any)["DevicePane"]
-        XCTAssertTrue(pane.waitForExistence(timeout: 90))
-        // The first one lands in an empty folder, the second on another file.
-        for name in ["BIR_4044.jpg", "BIR_4063.jpg"] {
-            find(name).press(forDuration: 1.5, thenDragTo: pane)
-            let copy = pane.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-            XCTAssertTrue(copy.waitForExistence(timeout: 90), "\(name) did not arrive")
-        }
-        shoot("18 przeciagniete")
+        let device = app.collectionViews["DeviceFiles"], server = app.collectionViews["ServerFiles"]
+        XCTAssertTrue(device.waitForExistence(timeout: 90))
+        drag("BIR_4044.jpg", from: server, to: device)
+        shoot("18 do pustego folderu")
+        drag("BIR_4063.jpg", from: server, to: row("BIR_4044.jpg", in: device), in: device)
+        app.buttons["mecze"].firstMatch.tap()
+        wait("Raków - Jagiellonia")
+        drag("BIR_4063.jpg", from: device, to: server)
+        shoot("19 na serwer")
+    }
+
+    private func row(_ name: String, in list: XCUIElement) -> XCUIElement {
+        list.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+    }
+
+    private func drag(_ name: String, from source: XCUIElement, to place: XCUIElement, in list: XCUIElement? = nil) {
+        row(name, in: source).press(forDuration: 1.5, thenDragTo: place, withVelocity: .slow, thenHoldForDuration: 1)
+        XCTAssertTrue(row(name, in: list ?? place).waitForExistence(timeout: 90), "\(name) did not arrive")
     }
 }

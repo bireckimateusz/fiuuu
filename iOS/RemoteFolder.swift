@@ -97,6 +97,7 @@ struct RemoteFolder: View {
             }
         }
         .listStyle(.plain)
+        .accessibilityIdentifier("ServerFiles")
         .environment(\.editMode, $editMode)
         .overlay { emptyState }
         .overlay(alignment: .bottom) { workingNote }

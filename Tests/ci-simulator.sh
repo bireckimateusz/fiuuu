@@ -23,6 +23,22 @@ for minute in $(seq 1 20); do
   [ "$load" -gt $((2 * $(sysctl -n hw.ncpu))) ] || break
   sleep 60
 done
+# Tells a standing machine from a standing app when a test runs out of time.
+mkdir -p "screens/$1"
+(
+  samples=0
+  while sleep 20; do
+    echo "$(date -u +%T) load $(sysctl -n vm.loadavg | awk '{print $2}'): $(ps -Aro pcpu=,comm= | head -5 | sed 's|/.*/||' | xargs)"
+    for app in $(pgrep -x Fiuuu); do
+      busy=$(ps -o pcpu= -p "$app" | awk '{print int($1)}') || true
+      if [ "${busy:-0}" -gt 80 ] && [ "$samples" -lt 6 ]; then
+        samples=$((samples + 1))
+        sample "$app" 2 -file "screens/$1/busy-$samples.txt" >/dev/null 2>&1 || true
+      fi
+    done
+  done
+) > "screens/$1/machine.txt" 2>&1 &
+trap "kill $! 2>/dev/null || true" EXIT
 only=(); [ "$1" = iPhone ] || only=(-only-testing:FiuuuUITests)
 run() {
   local result=$1; shift
