@@ -31,12 +31,12 @@ run() {
 }
 status=0
 run "result-$1.xcresult" "${only[@]+"${only[@]}"}" || status=$?
-failed=$(sed -nE 's|^[[:space:]]+([A-Za-z]+Tests)\.(test[A-Za-z0-9]+)\(\)$|\1/\2|p' xcodebuild.log | sort -u)
+failed=$(sed -nE "s|^Test Case '-\[([A-Za-z]+)\.([A-Za-z]+) (test[A-Za-z0-9]+)\]' failed.*|\1/\2/\3|p" xcodebuild.log | sort -u)
 # The screen tests get one more try, because the machine sometimes fails to start the app at all.
-if [ "$status" != 0 ] && [ -n "$failed" ] && ! grep -qv '^ScreensTests/' <<< "$failed"; then
+if [ "$status" != 0 ] && [ -n "$failed" ] && ! grep -qv '^FiuuuUITests/' <<< "$failed"; then
   echo "Second try: $(xargs <<< "$failed")"
   again=()
-  for test in $failed; do again+=("-only-testing:FiuuuUITests/$test"); done
+  for test in $failed; do again+=("-only-testing:$test"); done
   status=0
   run "result-$1-again.xcresult" "${again[@]}" || status=$?
   mkdir -p "screens/$1-again"
