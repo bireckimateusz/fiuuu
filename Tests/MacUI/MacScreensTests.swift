@@ -81,6 +81,46 @@ final class MacScreensTests: XCTestCase {
         shoot("mac 5 upuszczono")
     }
 
+    /// Most people drop a file anywhere on the list, on another file or below the last one.
+    func test4DropOnTheList() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
+        open("public_html", showing: "index.html")
+        text("BIR_5107.jpg").press(forDuration: 0.6, thenDragTo: text("index.html"))
+        XCTAssertTrue(contains("/public_html/BIR_5107.jpg").waitForExistence(timeout: 60), "dropped on a file")
+        belowTheList(of: "BIR_5115.jpg")
+        XCTAssertTrue(contains("/public_html/BIR_5115.jpg").waitForExistence(timeout: 60), "dropped below the files")
+        text("index.html").press(forDuration: 0.6, thenDragTo: text("BIR_5101.jpg"))
+        XCTAssertTrue(contains("Pobieranie /public_html/index.html").waitForExistence(timeout: 60), "dropped on this Mac")
+        shoot("mac 8 upuszczono na liste")
+    }
+
+    func test4DropInAnEmptyFolder() {
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
+        open("archiwum", showing: "2025")
+        text("2025").click()
+        press(XCUIKeyboardKey.return.rawValue)
+        XCTAssertTrue(find(.textField, "value == %@ OR value == %@", "/archiwum/2025").waitForExistence(timeout: 60))
+        belowTheList(of: "BIR_5102.jpg")
+        XCTAssertTrue(contains("/archiwum/2025/BIR_5102.jpg").waitForExistence(timeout: 60))
+    }
+
+    private func open(_ folder: String, showing file: String) {
+        text(folder).click()
+        press(XCUIKeyboardKey.return.rawValue)
+        XCTAssertTrue(text(file).waitForExistence(timeout: 60))
+    }
+
+    private func contains(_ value: String) -> XCUIElement { find(.staticText, "value CONTAINS %@ OR label CONTAINS %@", value) }
+
+    /// Drags a file from this Mac to the empty part of the server's list. Only that list has permissions.
+    private func belowTheList(of file: String) {
+        let heading = find(.any, "title == %@ OR label == %@", "Uprawnienia")
+        let place = heading.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 120))
+        text(file).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.6, thenDragTo: place)
+    }
+
     func test5EnterOpensTheFolder() {
         start()
         XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))

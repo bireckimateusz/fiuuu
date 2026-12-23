@@ -209,6 +209,20 @@ private struct TreeRow<Dropped: Transferable>: View {
     }
 }
 
+/// Takes files dropped on an empty folder. A table takes a drop only through its rows, and here it has none.
+private struct EmptyDropArea<Dropped: Transferable, Menu: View>: View {
+    let drop: ([Dropped]) -> Bool
+    @ViewBuilder let menu: Menu
+
+    var body: some View {
+        Color.clear
+            .contentShape(.rect)
+            .dropDestination(for: Dropped.self) { dropped, _ in drop(dropped) }
+            .contextMenu { menu }
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - This Mac
 
 struct LocalPane: View {
@@ -272,7 +286,9 @@ struct LocalPane: View {
     private func receive(_ drags: [RemoteDrag], in folder: URL? = nil) -> Bool {
         // The other window's server is not this one's.
         guard let server = window.browser?.profile.id, drags.allSatisfy({ $0.serverID == server }) else { return false }
-        window.download(drags.flatMap(\.entries), to: folder)
+        // Every dragged row carries the whole selection.
+        var seen: Set<String> = []
+        window.download(drags.flatMap(\.entries).filter { seen.insert($0.path).inserted }, to: folder)
         return true
     }
 
@@ -303,6 +319,7 @@ struct LocalPane: View {
                     TableRow(entry).itemProvider { NSItemProvider(object: entry.url as NSURL) }
                 }
             }
+            .dropDestination(for: RemoteDrag.self) { _ = receive($1) }
         }
         .contextMenu(forSelectionType: URL.self) { urls in
             menu(for: urls)
@@ -315,7 +332,11 @@ struct LocalPane: View {
             }
         }
         .onDeleteCommand { trashed = selected.map(\.url) }
-        .dropDestination(for: RemoteDrag.self) { drags, _ in receive(drags) }
+        .overlay {
+            if window.localEntries.isEmpty, window.localProblem == nil {
+                EmptyDropArea { receive($0) } menu: { menu(for: []) }
+            }
+        }
         .overlay {
             if let problem = window.localProblem {
                 ContentUnavailableView {
@@ -562,6 +583,7 @@ struct RemotePane: View {
                     TableRow(entry).draggable(drag)
                 }
             }
+            .dropDestination(for: URL.self) { window.upload($1.filter(\.isFileURL)) }
         }
         .contextMenu(forSelectionType: String.self) { paths in
             menu(for: window.remoteEntries.filter { paths.contains($0.path) })
@@ -574,7 +596,11 @@ struct RemotePane: View {
             }
         }
         .onDeleteCommand { deleted = window.selectedRemote }
-        .dropDestination(for: URL.self) { urls, _ in window.upload(urls.filter(\.isFileURL)) }
+        .overlay {
+            if window.remoteEntries.isEmpty {
+                EmptyDropArea { window.upload($0.filter(\.isFileURL)) } menu: { menu(for: []) }
+            }
+        }
         .overlay {
             if browser.loading.contains(window.remotePath), window.remoteEntries.isEmpty { ProgressView() }
         }

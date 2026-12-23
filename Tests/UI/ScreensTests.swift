@@ -186,4 +186,21 @@ final class ScreensTests: XCTestCase {
         app.buttons["mecze"].firstMatch.tap()
         wait("Legia - Lech")
     }
+
+    func test9DragBetweenTheServerAndThisDevice() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only a wide iPad has room for it")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        start()
+        openMatch()
+        let pane = app.descendants(matching: .any)["DevicePane"]
+        XCTAssertTrue(pane.waitForExistence(timeout: 90))
+        // The first one lands in an empty folder, the second on another file.
+        for name in ["BIR_4044.jpg", "BIR_4063.jpg"] {
+            find(name).press(forDuration: 1.5, thenDragTo: pane)
+            let copy = pane.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            XCTAssertTrue(copy.waitForExistence(timeout: 90), "\(name) did not arrive")
+        }
+        shoot("18 przeciagniete")
+    }
 }
