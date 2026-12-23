@@ -65,10 +65,13 @@ def ask(what, **query):
         stop(f"Apple answered {error.code} to {what}. The key may need the Admin role, or an agreement waits to be accepted.")
 
 
-ids = {item["attributes"]["identifier"] for item in ask("bundleIds", **{"filter[identifier]": APP, "limit": 200})}
-missing = [name for name in (APP, APP + ".Share") if name not in ids]
-if missing:
-    stop("Not registered under Identifiers: " + ", ".join(missing))
+found = {item["attributes"]["identifier"]: item["id"] for item in ask("bundleIds", **{"filter[identifier]": APP, "limit": 200})}
+for name, needed in ((APP, {"APP_GROUPS", "ICLOUD"}), (APP + ".Share", {"APP_GROUPS"})):
+    if name not in found:
+        stop(f"{name} is not registered under Identifiers.")
+    missing = needed - {item["attributes"]["capabilityType"] for item in ask(f"bundleIds/{found[name]}/bundleIdCapabilities")}
+    if missing:
+        print(f"::warning::{name} has no {', '.join(sorted(missing))} under Identifiers. Xcode will try to add it.")
 if not any(item["attributes"]["bundleId"] == APP for item in ask("apps", **{"filter[bundleId]": APP})):
     stop(f"There is no app with the bundle ID {APP} in App Store Connect yet (Apps, New App).")
 print("The key works, and the app is there.")
