@@ -23,9 +23,28 @@ concurrency:
   group: testflight
 
 jobs:
+  # A wrong key shows up here, in a minute, instead of after the build.
+  key:
+    name: Key
+    runs-on: ubuntu-latest
+    environment: app-store
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask Apple whether the key works
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: python3 .github/app-store-key.py "$RUNNER_TEMP/AuthKey.p8" check
+
   # Code from dependencies runs only here, on a machine that never sees the signing key.
   core:
     name: Transfer core
+    needs: key
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
@@ -78,7 +97,8 @@ jobs:
         run: |
           key="$RUNNER_TEMP/AuthKey.p8"
           trap 'rm -f "$key"' EXIT
-          (umask 077; printf '%s' "$KEY" > "$key")
+          python3 .github/app-store-key.py "$key"
+          for name in TEAM KEY_ID ISSUER; do printf -v "$name" %s "$(tr -d '[:space:]' <<< "${!name}")"; done
           signing=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           /usr/libexec/PlistBuddy -c 'Add :method string app-store-connect' -c 'Add :destination string upload' \
             -c 'Add :signingStyle string automatic' -c "Add :teamID string $TEAM" "$RUNNER_TEMP/export.plist"
