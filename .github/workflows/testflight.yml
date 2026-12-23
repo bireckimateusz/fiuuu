@@ -11,11 +11,19 @@ name: TestFlight
 #   which cloud signing needs)
 on:
   workflow_dispatch:
+    inputs:
+      run:
+        description: "Send what an earlier run built (its number from the address); empty builds anew"
+        required: false
+      apps:
+        description: "What to send: Fiuuu (iPhone and iPad), FiuuuMac"
+        default: "Fiuuu FiuuuMac"
   push:
     tags: ["testflight-*"]
 
 permissions:
   contents: read
+  actions: read
 
 defaults:
   run:
@@ -28,6 +36,7 @@ jobs:
   # Code from dependencies runs only here, on a machine that never sees the signing key.
   core:
     name: Transfer core
+    if: ${{ !inputs.run }}
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
@@ -91,6 +100,7 @@ jobs:
   upload:
     name: Upload
     needs: archive
+    if: ${{ !cancelled() && (needs.archive.result == 'success' || inputs.run) }}
     runs-on: macos-26-intel
     environment: app-store
     timeout-minutes: 60
@@ -107,26 +117,21 @@ jobs:
           pattern: Fiuuu*
           merge-multiple: true
           path: archives
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Sign and send
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.APPLE_API_KEY }}
           ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPS: ${{ inputs.apps || 'Fiuuu FiuuuMac' }}
         run: |
-          key="$RUNNER_TEMP/AuthKey.p8"
-          trap 'rm -f "$key"' EXIT
-          python3 .github/app-store-key.py "$key" check
+          export KEY_FILE="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          python3 .github/app-store-key.py "$KEY_FILE" check
           for name in TEAM KEY_ID ISSUER; do printf -v "$name" %s "$(tr -d '[:space:]' <<< "${!name}")"; done
-          /usr/libexec/PlistBuddy -c 'Add :method string app-store-connect' -c 'Add :destination string upload' \
-            -c 'Add :signingStyle string automatic' -c "Add :teamID string $TEAM" "$RUNNER_TEMP/export.plist"
           failed=
           # One after the other, so the two do not ask Apple for the same certificate at once.
-          for app in Fiuuu FiuuuMac; do
-            tar -xzf "archives/$app.tgz" -C "$RUNNER_TEMP"
-            .github/sign-archive.sh "$RUNNER_TEMP/$app.xcarchive" "$TEAM"
-            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/$app.xcarchive" -exportPath "$RUNNER_TEMP/export-$app" \
-              -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
-              -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" || failed="$failed $app"
-          done
+          for app in $APPS; do .github/send-app.sh "$app" || failed="$failed $app"; done
           if [ -n "$failed" ]; then echo "::error::Not sent:$failed"; exit 1; fi
