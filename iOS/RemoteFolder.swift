@@ -84,7 +84,7 @@ struct RemoteFolder: View {
                             Button(tr("Pobierz", "Download")) { download([entry]) }.tint(.blue)
                         }
                         .contextMenu { menu(for: entry) }
-                        .draggable(RemoteDrag([entry], from: browser.profile))
+                        .modifier(DragToDevice(item: devicePane == nil ? nil : RemoteDrag([entry], from: browser.profile)))
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
@@ -311,6 +311,15 @@ struct RemoteFolder: View {
                 problem = Problem(tr("Nie pobrano", "Not downloaded"), error)
             }
         }
+    }
+}
+
+/// A file from the server can only be dropped on the files of this device, so without them there is no dragging.
+private struct DragToDevice: ViewModifier {
+    let item: RemoteDrag?
+
+    func body(content: Content) -> some View {
+        if let item { content.draggable(item) } else { content }
     }
 }
 
