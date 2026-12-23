@@ -21,8 +21,8 @@ for try in 1 2 3 4; do
   details=$(sed -nE 's/.*Created bundle at path "([^"]+)".*/\1/p' "$log" | tail -1)
   if [ -d "$details" ]; then
     echo "What Apple said (try $try):"
-    grep -rhoE '(resultString|userString|NSLocalizedDescription|NSLocalizedRecoverySuggestion|NSLocalizedFailureReason|"(status|code|title|detail)"|statusCode|Status Code|httpCode)[^,;}]{0,250}' "$details" |
-      sed -E 's/[^ "]+@[^ "]+/(address)/g; s/[A-Za-z0-9_-]{40,}/(token)/g' | sort | uniq -c | sort -rn | head -25
+    grep -rhoE '(resultString|userString|NSLocalizedDescription|NSLocalizedRecoverySuggestion|NSLocalizedFailureReason|"(status|code|title|detail)"|statusCode|Status Code|httpCode)[^,;}]{0,250}|(GET|POST|PATCH|DELETE)? ?https://[a-z0-9.]*apple.com/[A-Za-z0-9/_.-]*|[^"]{0,80}(app|application) group[^"]{0,120}' "$details" |
+      sed -E 's/[^ "]+@[^ "]+/(address)/g; s/[A-Za-z0-9_-]{40,}/(token)/g' | sort | uniq -c | sort -rn | head -40
   fi
   # Only a refused login, a lost connection or a hang (142) is worth another try.
   [ "$code" = 142 ] || grep -q "Authentication failed\|timed out\|network connection" "$log" || exit 1
