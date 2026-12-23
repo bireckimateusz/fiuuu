@@ -1,0 +1,14 @@
+.DS_Store
+.impeccable/
+sources/
+DerivedData/
+.build/
+core/target/
+core/build/
+*.xcuserstate
+xcuserdata/
+build/
+build-release/
+*.xcresult
+screens/
+xcodebuild.log

@@ -1,22 +1,42 @@
 # Fiuuu
 
-Fiuuu is a native iPhone and iPad file-client project. The intended App Store price is a one-time $9 purchase. It has no subscription or in-app paywall.
+A file client for SFTP, FTPS and FTP on the Mac, iPhone and iPad. One purchase, no subscription, no account.
 
-Open `Fiuuu.xcodeproj` in Xcode 16 or newer and run the **Fiuuu** target on iOS/iPadOS 18 or newer.
+On the Mac it is laid out like FileZilla: quick connect and a log at the top, your files on the left, the server on the right, the transfer queue at the bottom. On the iPhone and iPad it also adds "Send to a server" to the share sheet.
 
-## In this build
+## Help
 
-- Four native sections: Servers, Files, Transfers, and Settings. Files is the first screen.
-- Saved SFTP, FTPS, and explicitly enabled FTP server profiles. There is no five-server cap.
-- Passwords stored in Keychain; server profiles do not contain passwords.
-- Files imported from the Files app are copied into protected app storage and can be previewed or shared.
-- Finishot's $9 lifetime referral offer is shown as pending. The app links to Finishot but does not claim that a coupon is active.
-- Original Fiuuu mark, 1024-pixel app icon, and an interactive HTML layout preview in `Preview/index.html`.
+**The app asks whether this is the right server.** Every SSH server has a key, and its fingerprint is like a face. Compare the one on screen with the one from your administrator or hosting panel. Fiuuu remembers it and warns you if it changes. Your password is sent only after you approve.
 
-## Still to implement
+**FTPS fails with "no encryption".** The server offers only plain FTP. Ask for SFTP or FTPS. If there is no other way, choose FTP in the server details and confirm that you accept a connection anyone on the network can read.
 
-This project is not ready for sale yet. The remote connection engine is not wired into the app: SFTP/FTPS/FTP browsing, uploads, downloads, server-side file operations, host-key and certificate trust flows, real transfer queue controls, CloudKit profile sync, and the iOS share extension remain outstanding. The UI does not report a sample transfer as a real one.
+**An agency server rejects uploads.** Fiuuu first writes to a temporary name and then renames, so nobody picks up half a photo. Some accounts are not allowed to rename. Turn on "The server does not allow renaming" for that server.
 
-The separate Finishot checkout is in [draft PR #1](https://github.com/bireckimateusz/finishot-web/pull/1). It stays disabled until the $9 USD one-time `FIUUU9` discount is created for the $169 lifetime product in Creem and verified in a test checkout.
+**Moving from FileZilla.** In FileZilla choose File, Export and save the Site Manager entries. In Fiuuu choose Import From FileZilla. Delete the exported file afterwards, because the passwords in it are readable.
 
-`Preview/index.html` uses sample server and transfer data to show the intended layout. It is not a running client.
+**Signing in with this device's key.** Choose "This device's key" in the server details, copy the public key and add it as a line in `~/.ssh/authorized_keys` on the server.
+
+Found a problem? [Open an issue](https://github.com/bireckimateusz/fiuuu/issues). Please leave out addresses and passwords.
+
+See also: [Privacy](PRIVACY.md), [Security](SECURITY.md).
+
+## Building
+
+You need Xcode 26, [rustup](https://rustup.rs) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+| Folder | What is in it |
+| --- | --- |
+| `core` | Protocols and transfers in Rust |
+| `Shared` | Models, keychain, queue, sync and views used on every device |
+| `Mac`, `iOS`, `ShareExtension` | The apps |
+| `Tests` | Unit and interface tests, with a demo server |
+
+`project.yml` is the source of `Fiuuu.xcodeproj`; run `xcodegen` after changing it. After changing the public part of the core, run `core/regenerate-bindings.sh`.
+
+Core tests need Python packages from `core/tests/servers/requirements.txt`:
+
+```sh
+cd core && FIUUU_TEST_PYTHON=/path/to/venv/bin/python cargo test
+```
+
+Every push runs the core tests, vsftpd and ProFTPD, a check for known vulnerabilities, and the interface tests on simulators and a Mac.

@@ -1,0 +1,2 @@
+NSFaceIDUsageDescription = "Fiuuu uses Face ID to keep your servers locked.";
+NSLocalNetworkUsageDescription = "Fiuuu connects to servers and NAS devices on your network when you add them.";
