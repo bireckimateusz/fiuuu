@@ -1,15 +1,20 @@
 name: TestFlight
 
 # Builds, signs and uploads the iPhone, iPad and Mac app to App Store Connect.
-# Everything is built without the signing key. The owner then approves one job, "Upload",
-# which signs and sends both apps.
-# Start it from the Actions tab, or push a tag that begins with "testflight-".
+# Runs by itself once the checks of a change merged to main have passed. It can also be started
+# from the Actions tab, or by pushing a tag that begins with "testflight-".
+# Everything is built without the signing key; only the last job, "Upload", gets it. The app-store
+# environment gives the key to main and to those tags, and to nothing else.
 #
 # Secrets, entered by the owner in Settings, Environments, app-store:
 #   APPLE_TEAM_ID, APPLE_API_KEY (key ID), APPLE_API_ISSUER,
 #   APPLE_API_KEY_P8 (the whole text of the .p8 file; a team key with the Admin role,
 #   which cloud signing needs)
 on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       run:
@@ -36,12 +41,16 @@ jobs:
   # Code from dependencies runs only here, on a machine that never sees the signing key.
   core:
     name: Transfer core
-    if: ${{ !inputs.run }}
+    # A pull request can come from a branch called main too, so only pushes count.
+    if: >-
+      ${{ !inputs.run && (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - name: Build
         run: |
@@ -70,6 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -107,6 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - name: Newest Xcode
         run: |
