@@ -195,22 +195,33 @@ final class ScreensTests: XCTestCase {
         openMatch()
         let device = app.collectionViews["DeviceFiles"], server = app.collectionViews["ServerFiles"]
         XCTAssertTrue(device.waitForExistence(timeout: 90))
-        drag("BIR_4044.jpg", from: server, to: device)
-        shoot("18 do pustego folderu")
-        drag("BIR_4063.jpg", from: server, to: row("BIR_4044.jpg", in: device), in: device)
+        drag("BIR_4044.jpg", from: server, to: spot(0.5, in: device), of: device, "an empty folder here")
+        drag("BIR_4063.jpg", from: server, to: row("BIR_4044.jpg", in: device).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)), of: device, "another file here")
+        drag("BIR_4071.jpg", from: server, to: spot(0.8, in: device), of: device, "below the files here")
+        shoot("18 przeciagniete z serwera")
         app.buttons["mecze"].firstMatch.tap()
         wait("Raków - Jagiellonia")
-        drag("BIR_4063.jpg", from: device, to: server)
-        shoot("19 na serwer")
+        row("Raków - Jagiellonia", in: server).tap()
+        wait("Folder jest pusty")
+        drag("BIR_4044.jpg", from: device, to: spot(0.5, in: server), of: server, "an empty folder on the server")
+        app.buttons["mecze"].firstMatch.tap()
+        wait("Legia - Lech")
+        drag("BIR_4044.jpg", from: device, to: spot(0.8, in: server), of: server, "below the files on the server")
+        shoot("19 przeciagniete na serwer")
+    }
+
+    private func spot(_ down: Double, in list: XCUIElement) -> XCUICoordinate {
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: down))
     }
 
     private func row(_ name: String, in list: XCUIElement) -> XCUIElement {
         list.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
     }
 
-    private func drag(_ name: String, from source: XCUIElement, to place: XCUIElement, in list: XCUIElement? = nil) {
+    private func drag(_ name: String, from source: XCUIElement, to place: XCUICoordinate, of list: XCUIElement, _ what: String) {
         // The app follows the finger seconds late here, and a file let go before it is lifted goes nowhere.
-        row(name, in: source).press(forDuration: 3, thenDragTo: place, withVelocity: XCUIGestureVelocity(rawValue: 300), thenHoldForDuration: 8)
-        XCTAssertTrue(row(name, in: list ?? place).waitForExistence(timeout: 90), "\(name) did not arrive")
+        row(name, in: source).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5))
+            .press(forDuration: 3, thenDragTo: place, withVelocity: XCUIGestureVelocity(rawValue: 300), thenHoldForDuration: 6)
+        XCTAssertTrue(row(name, in: list).waitForExistence(timeout: 90), "\(name) did not arrive: \(what)")
     }
 }
