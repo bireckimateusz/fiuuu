@@ -18,6 +18,7 @@ xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --
 # A fresh simulator starts hundreds of processes. Until they are done the machine stands still
 # for minutes and every test runs out of time.
 for minute in $(seq 1 20); do
+  sudo pkill -STOP -x mediaanalysisd || true # it looks for faces in pictures and never finishes here
   load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
   echo "load $load after $minute min: $(ps -Aro pcpu=,comm= | head -4 | sed 's|/.*/||' | xargs)"
   [ "$load" -gt $((2 * $(sysctl -n hw.ncpu))) ] || break
@@ -28,7 +29,7 @@ mkdir -p "screens/$1"
 (
   samples=0
   while sleep 20; do
-    sudo pkill -STOP -x mediaanalysisd || true # it looks for faces in the pictures the tests download
+    sudo pkill -STOP -x mediaanalysisd || true
     echo "$(date -u +%T) load $(sysctl -n vm.loadavg | awk '{print $2}'): $(ps -Aro pcpu=,comm= 2>/dev/null | head -5 | sed 's|/.*/||' | xargs)"
     for app in $(pgrep -x Fiuuu); do
       busy=$(ps -o pcpu= -p "$app" | awk '{print int($1)}') || true

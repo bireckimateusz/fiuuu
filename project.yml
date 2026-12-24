@@ -188,9 +188,12 @@ schemes:
         Fiuuu: all
     test:
       targets: [FiuuuTests, FiuuuUITests]
+      # Filming the screen takes half of the processor of GitHub's Macs.
+      preferredScreenCaptureFormat: screenshots
   FiuuuMac:
     build:
       targets:
         FiuuuMac: all
     test:
       targets: [FiuuuMacUITests]
+      preferredScreenCaptureFormat: screenshots
