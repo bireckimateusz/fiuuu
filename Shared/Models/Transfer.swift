@@ -33,6 +33,11 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
         return min(1, Double(transferred) / Double(total))
     }
 
+    func hasSameTarget(as other: Transfer) -> Bool {
+        guard direction == other.direction else { return false }
+        return direction == .upload ? serverID == other.serverID && remotePath == other.remotePath : local == other.local
+    }
+
     var isActive: Bool { state == .waiting || state == .running }
     var isFailed: Bool { if case .failed = state { true } else { false } }
     var isFinished: Bool { state == .done || isFailed }

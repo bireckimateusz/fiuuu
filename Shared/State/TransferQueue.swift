@@ -169,6 +169,8 @@ final class TransferQueue {
         for transfer in transfers where transfer.state == .waiting && tasks[transfer.id] == nil {
             let busy = transfers.lazy.filter { $0.serverID == transfer.serverID && self.tasks[$0.id] != nil }.count
             guard busy < perServer else { continue }
+            // Two uploads of one file at once would both find its name free.
+            guard !transfers.contains(where: { $0.hasSameTarget(as: transfer) && tasks[$0.id] != nil }) else { continue }
             tasks[transfer.id] = Task { await run(transfer.id) }
         }
         if tasks.isEmpty { closeSpare() }

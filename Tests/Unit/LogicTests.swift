@@ -113,6 +113,18 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(replacing.blocked.isEmpty)
     }
 
+    func testUploadsToOneFileTakeTurns() {
+        let first = UUID(), second = UUID()
+        let transfer = { (server: UUID, path: String, local: String, direction: Transfer.Direction) in
+            Transfer(serverID: server, serverName: "a", direction: direction, remotePath: path, local: LocalFile(URL(filePath: local)))
+        }
+        let upload = transfer(first, "/x/a.jpg", "/tmp/a.jpg", .upload)
+        XCTAssertTrue(upload.hasSameTarget(as: transfer(first, "/x/a.jpg", "/other/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(second, "/x/a.jpg", "/tmp/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(first, "/x/b.jpg", "/tmp/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(first, "/x/a.jpg", "/tmp/a.jpg", .download)))
+    }
+
     func testNewerDeviceWinsAndDeletionsStay() {
         var old = SavedServers(), new = SavedServers()
         var profile = ServerProfile(name: "Stara", host: "a", username: "b")

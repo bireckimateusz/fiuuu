@@ -201,6 +201,35 @@ fn continues_a_broken_upload() {
     }
 }
 
+/// The name is free when the upload starts and taken when it ends.
+#[test]
+fn a_file_that_appears_during_an_upload_is_not_replaced() {
+    struct Rival(std::path::PathBuf);
+    impl TransferObserver for Rival {
+        // The first report comes after the name was checked, before anything is sent.
+        fn progress(&self, _: u64, _: Option<u64>) {
+            fs::write(&self.0, b"theirs").unwrap();
+        }
+    }
+    let (sftp_server, ftp_server, list_only) = (password_sftp("password"), ftp("plain"), ftp("list-only"));
+    for (server, protocol) in
+        [(&sftp_server, TransferProtocol::Sftp), (&ftp_server, TransferProtocol::Ftp), (&list_only, TransferProtocol::Ftp)]
+    {
+        let session = server.sign_in(protocol, "anna", password);
+        let files = Folder::new();
+        let source = files.write("source", &noise(2_000_000));
+        let there = server.root.path("index.php");
+        let rival = Arc::new(Rival(there.clone()));
+        assert_eq!(session.upload(&source, "/index.php", options("r1"), rival), Err(FiuuuError::AlreadyExists), "{protocol:?}");
+        assert_eq!(fs::read(&there).unwrap(), b"theirs", "{protocol:?}");
+
+        let replace = UploadOptions { replace_existing: true, ..options("r1") };
+        session.upload(&source, "/index.php", replace, Arc::new(Watcher::default())).unwrap();
+        assert!(fs::read(&there).unwrap() == noise(2_000_000), "{protocol:?}");
+        assert_eq!(fs::read_dir(server.root.path("")).unwrap().count(), 1, "{protocol:?} left something behind");
+    }
+}
+
 /// The app connects again after `ConnectionLost`, so a dead server must not look like a refusal.
 #[test]
 fn a_dead_server_is_a_lost_connection() {
