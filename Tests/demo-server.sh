@@ -5,11 +5,12 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 root="$1"
 mkdir -p "$root/server/mecze/2026-12-20 Legia - Lech" "$root/server/mecze/2026-12-13 Raków - Jagiellonia" \
-  "$root/server/archiwum/2025" "$root/server/public_html/css" "$root/mac/Ekstraklasa"
+  "$root/server/archiwum/2025" "$root/server/archiwum/2024" "$root/server/public_html/css" "$root/mac/Ekstraklasa"
 match="$root/server/mecze/2026-12-20 Legia - Lech"
 for number in 4041 4044 4052 4063 4071; do head -c $((number * 700)) /dev/urandom > "$match/BIR_$number.jpg"; done
 for number in 5101 5102 5107 5115; do head -c $((number * 500)) /dev/urandom > "$root/mac/Ekstraklasa/BIR_$number.jpg"; done
 printf 'BIR_4041.jpg  81. minuta, gol na 2:1\nBIR_4052.jpg  radość po bramce\n' > "$match/opisy.txt"
+echo 'starsza wersja' > "$root/server/archiwum/2024/BIR_5115.jpg"
 echo '<h1>Mecze</h1>' > "$root/server/public_html/index.html"
 echo 'Options -Indexes' > "$root/server/public_html/.htaccess"
 echo 'body { margin: 0 }' > "$root/server/public_html/css/site.css"

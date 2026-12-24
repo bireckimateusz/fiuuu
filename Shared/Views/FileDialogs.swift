@@ -22,6 +22,22 @@ struct ConflictDialog: ViewModifier {
     }
 }
 
+/// Asks about uploads that found their name taken only when their turn came.
+struct ReplaceQuestion: ViewModifier {
+    @Bindable var queue: TransferQueue
+
+    func body(content: Content) -> some View {
+        let blocked = queue.blocked
+        content.alert(tr("Już istnieje: \(fileCount(blocked.count))", "\(fileCount(blocked.count)) already \(blocked.count == 1 ? "exists" : "exist")"), isPresented: $queue.asksToReplace) {
+            Button(tr("Zastąp", "Replace"), role: .destructive) { queue.replaceExisting() }
+            Button(tr("Pomiń istniejące", "Skip Existing")) { queue.skipExisting() }
+            Button(tr("Zdecyduję później", "Decide Later"), role: .cancel) {}
+        } message: {
+            Text(blocked.prefix(3).map(\.name.shown).joined(separator: ", ") + (blocked.count > 3 ? "…" : ""))
+        }
+    }
+}
+
 extension View {
     func conflictDialog(_ plan: Binding<TransferPlan?>, queue: TransferQueue) -> some View {
         modifier(ConflictDialog(plan: plan, queue: queue))

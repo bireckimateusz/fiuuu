@@ -160,4 +160,19 @@ final class MacScreensTests: XCTestCase {
         XCTAssertTrue(button("Zmień nazwę").waitForExistence(timeout: 60))
         shoot("mac 7 zmiana nazwy")
     }
+
+    func test8ReplaceAFile() {
+        XCTExpectFailure("Slow icons on GitHub's Macs", strict: false)
+        start()
+        XCTAssertTrue(text("public_html").waitForExistence(timeout: 60))
+        open("archiwum", showing: "2024")
+        text("2024").click()
+        press(XCUIKeyboardKey.return.rawValue)
+        XCTAssertTrue(find(.textField, "value == %@ OR value == %@", "/archiwum/2024").waitForExistence(timeout: 60))
+        belowTheList(of: "BIR_5115.jpg")
+        XCTAssertTrue(button("Zastąp").waitForExistence(timeout: 60), "the app did not ask")
+        shoot("mac 9 zastepowanie")
+        button("Zastąp").click()
+        XCTAssertTrue(contains("/archiwum/2024/BIR_5115.jpg").waitForExistence(timeout: 60), "the file was not sent")
+    }
 }

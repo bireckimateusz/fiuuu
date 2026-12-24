@@ -27,6 +27,9 @@ struct TransfersScreen: View {
                                 for transfer in queue.transfers where transfer.state == .done { queue.remove(transfer.id) }
                             }
                             .disabled(!queue.transfers.contains { $0.state == .done })
+                            if !queue.blocked.isEmpty {
+                                Button(tr("Zastąp istniejące…", "Replace Existing…"), systemImage: "arrow.triangle.2.circlepath") { queue.asksToReplace = true }
+                            }
                             Button(tr("Usuń nieudane z listy", "Clear Failed"), systemImage: "xmark") { queue.clearFailed() }.disabled(queue.failedCount == 0)
                         }
                     }

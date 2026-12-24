@@ -45,6 +45,7 @@ struct MainWindow: View {
         .focusedSceneValue(\.mainWindow, window)
         .identityQuestion(for: window.browser)
         .conflictDialog($window.plan, queue: app.queue)
+        .modifier(ReplaceQuestion(queue: app.queue))
         .problemAlert($window.problem)
         .problemAlert(Binding(get: { window.browser?.problem }, set: { window.browser?.problem = $0 }))
         .onChange(of: window.browser?.phase) { window.didConnect() }
