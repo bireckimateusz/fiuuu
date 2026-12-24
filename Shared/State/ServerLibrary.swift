@@ -179,6 +179,16 @@ final class ServerLibrary {
         (try? read(kind, for: profile)) != nil
     }
 
+    /// True when a secret is saved, but for another protocol, address or user than `profile` has now.
+    func hasSecretForAnotherPlace(_ kind: SecretKind, for profile: ServerProfile) -> Bool {
+        do {
+            _ = try read(kind, for: profile)
+            return false
+        } catch {
+            return error as? AppError == .addressChanged
+        }
+    }
+
     func trustedFingerprint(for profile: ServerProfile) throws -> String? {
         do {
             return try read(.identity, for: profile)

@@ -103,6 +103,8 @@ struct ServerForm: View {
 
     private var secretNote: String {
         switch draft.method {
+        case .password where draft.password.isEmpty && library.hasSecretForAnotherPlace(.password, for: draft.profile):
+            tr("Zapisane hasło jest dla poprzedniego protokołu, adresu lub użytkownika. Wpisz je jeszcze raz, żeby użyć go tutaj.", "The saved password is for the previous protocol, address or username. Enter it again to use it here.")
         case .password, .privateKey:
             tr("Fiuuu trzyma hasła i klucze tylko w pęku kluczy Apple.", "Fiuuu keeps passwords and keys only in the Apple keychain.")
         case .deviceKey:

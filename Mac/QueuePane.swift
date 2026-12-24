@@ -48,6 +48,7 @@ struct QueuePane: View {
                     Button(tr("Wstrzymaj wszystko", "Pause All")) { queue.pauseAll() }.disabled(queue.activeCount == 0)
                     Button(tr("Wznów wszystko", "Resume All")) { queue.resumeAll() }.disabled(!shown.contains { $0.state == .paused })
                 case .failed:
+                    if !queue.blocked.isEmpty { Button(tr("Zastąp istniejące…", "Replace Existing…")) { queue.asksToReplace = true } }
                     Button(tr("Ponów wszystkie", "Retry All")) { for transfer in shown { queue.resume(transfer.id) } }.disabled(shown.isEmpty)
                 case .done:
                     Button(tr("Wyczyść", "Clear")) { for transfer in shown { queue.remove(transfer.id) } }.disabled(shown.isEmpty)

@@ -53,6 +53,7 @@ struct RootView: View {
             .tabItem { Label(tr("Ustawienia", "Settings"), systemImage: "gearshape") }
             .tag(AppTab.settings)
         }
+        .modifier(ReplaceQuestion(queue: app.queue))
         #if DEBUG
         .onAppear { if let start = UserDefaults.standard.string(forKey: "demo-tab").flatMap(AppTab.init) { tab = start } }
         #endif

@@ -62,6 +62,9 @@ struct RemoteFolder: View {
         return search.isEmpty ? all : all.filter { $0.name.localizedStandardContains(search) }
     }
 
+    /// The folder itself has nothing in it, as opposed to a search that found nothing.
+    private var isEmpty: Bool { search.isEmpty && browser.listings[folder]?.isEmpty == true }
+
     var body: some View {
         // Outside of selecting, a selection would swallow the taps that open folders.
         List(selection: editMode.isEditing ? $selection : nil) {
@@ -77,6 +80,14 @@ struct RemoteFolder: View {
                 .selectionDisabled()
             }
             Section {
+                if isEmpty {
+                    emptyState
+                        .emptyFolderRow()
+                        .dropDestination(for: URL.self) { urls, _ in
+                            send { try OutgoingFiles.copy(urls) }
+                            return true
+                        }
+                }
                 ForEach(entries) { entry in
                     row(entry)
                         .swipeActions {
@@ -86,6 +97,7 @@ struct RemoteFolder: View {
                         .contextMenu { menu(for: entry) }
                         .modifier(DragToDevice(item: devicePane == nil ? nil : RemoteDrag([entry], from: browser.profile)))
                 }
+                .dropDestination(for: URL.self) { urls, _ in send { try OutgoingFiles.copy(urls) } }
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
                     TrustLabel(profile: browser.profile)
@@ -97,8 +109,9 @@ struct RemoteFolder: View {
             }
         }
         .listStyle(.plain)
+        .accessibilityIdentifier("ServerFiles")
         .environment(\.editMode, $editMode)
-        .overlay { emptyState }
+        .overlay { if !isEmpty { emptyState } }
         .overlay(alignment: .bottom) { workingNote }
         .searchable(text: $search, prompt: tr("Szukaj w tym folderze", "Search this folder"))
         .refreshable { await browser.load(folder, refresh: true) }
@@ -107,10 +120,6 @@ struct RemoteFolder: View {
         .navigationTitle(editMode.isEditing ? tr("Zaznaczono: \(selection.count)", "\(selection.count) Selected") : isTop ? browser.profile.displayName : (folder as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(isTop && width == .compact ? .automatic : .inline)
         .toolbar { toolbar }
-        .dropDestination(for: URL.self) { urls, _ in
-            send { try OutgoingFiles.copy(urls) }
-            return true
-        }
         .photosPicker(isPresented: $isPickingPhotos, selection: $photos, preferredItemEncoding: .current)
         .onChange(of: photos) { _, chosen in
             guard !chosen.isEmpty else { return }

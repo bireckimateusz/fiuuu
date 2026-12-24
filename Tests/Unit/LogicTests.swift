@@ -20,8 +20,11 @@ final class LogicTests: XCTestCase {
         var profile = ServerProfile(host: "example.com", port: 21, username: "anna", protocolType: .ftpsExplicit)
         try library.save(profile, secrets: NewSecrets(password: "test"))
         XCTAssertNoThrow(try library.credential(for: profile))
+        XCTAssertFalse(library.hasSecretForAnotherPlace(.password, for: profile))
         profile.protocolType = .ftp
         XCTAssertThrowsError(try library.credential(for: profile))
+        XCTAssertTrue(library.hasSecretForAnotherPlace(.password, for: profile), "the form has to say why it asks again")
+        XCTAssertFalse(library.hasSecretForAnotherPlace(.password, for: ServerProfile()))
         profile.protocolType = .ftpsExplicit
         profile.username = "piotr"
         XCTAssertThrowsError(try library.credential(for: profile))
@@ -79,8 +82,47 @@ final class LogicTests: XCTestCase {
         }
         let plan = TransferPlan(server: server, direction: .upload, items: [item("a.jpg", true), item("a 2.jpg", false)])
         XCTAssertEqual(plan.transfers(.keepBoth).map(\.remotePath), ["/x/a 3.jpg", "/x/a 2.jpg"])
+        let known = TransferPlan(server: server, direction: .upload, items: [item("a.jpg", true)], taken: ["/x/a.jpg", "/x/a 2.jpg"])
+        XCTAssertEqual(known.transfers(.keepBoth).map(\.remotePath), ["/x/a 3.jpg"], "the second copy is already on the server")
         XCTAssertEqual(plan.transfers(.skip).map(\.remotePath), ["/x/a 2.jpg"])
         XCTAssertEqual(plan.transfers(.replace).map(\.replacesExisting), [true, false])
+    }
+
+    func testUploadsThatFoundTheirNameTakenCanReplaceOrBeSkipped() throws {
+        let transfer = { (name: String, isNameTaken: Bool?) in
+            var transfer = Transfer(serverID: UUID(), serverName: "a", direction: .upload, remotePath: "/x/\(name)", local: LocalFile(URL(filePath: "/tmp/\(name)")))
+            transfer.state = .failed("x")
+            transfer.isNameTaken = isNameTaken
+            return transfer
+        }
+        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        // A queue saved by an older version has no such field, which is what nil leaves behind.
+        try JSONEncoder().encode([transfer("a.jpg", true), transfer("b.jpg", nil)]).write(to: file)
+        let queue = { TransferQueue(library: self.library(), log: ActivityLog(), file: file) }
+
+        let skipping = queue()
+        XCTAssertEqual(skipping.blocked.map(\.name), ["a.jpg"])
+        skipping.skipExisting()
+        XCTAssertEqual(skipping.transfers.map(\.name), ["b.jpg"], "other failures stay")
+
+        try JSONEncoder().encode([transfer("a.jpg", true), transfer("b.jpg", nil)]).write(to: file)
+        let replacing = queue()
+        replacing.replaceExisting()
+        XCTAssertEqual(replacing.transfers.map(\.replacesExisting), [true, false])
+        XCTAssertTrue(replacing.blocked.isEmpty)
+    }
+
+    func testUploadsToOneFileTakeTurns() {
+        let first = UUID(), second = UUID()
+        let transfer = { (server: UUID, path: String, local: String, direction: Transfer.Direction) in
+            Transfer(serverID: server, serverName: "a", direction: direction, remotePath: path, local: LocalFile(URL(filePath: local)))
+        }
+        let upload = transfer(first, "/x/a.jpg", "/tmp/a.jpg", .upload)
+        XCTAssertTrue(upload.hasSameTarget(as: transfer(first, "/x/a.jpg", "/other/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(second, "/x/a.jpg", "/tmp/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(first, "/x/b.jpg", "/tmp/a.jpg", .upload)))
+        XCTAssertFalse(upload.hasSameTarget(as: transfer(first, "/x/a.jpg", "/tmp/a.jpg", .download)))
     }
 
     func testNewerDeviceWinsAndDeletionsStay() {

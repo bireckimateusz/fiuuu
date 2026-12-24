@@ -18,6 +18,8 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
     /// Time of the source file, given to the copy.
     var modifiedAt: Int64?
     var replacesExisting = false
+    /// The upload stopped because its name was taken after all. Optional, because older saved queues lack it.
+    var isNameTaken: Bool?
     var transferred: UInt64 = 0
     var state = State.waiting
     /// Names the partial file. A changed source gets a new one, so old bytes are never mixed in.
@@ -29,6 +31,11 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
     var fraction: Double? {
         guard let total, total > 0 else { return state == .done ? 1 : nil }
         return min(1, Double(transferred) / Double(total))
+    }
+
+    func hasSameTarget(as other: Transfer) -> Bool {
+        guard direction == other.direction else { return false }
+        return direction == .upload ? serverID == other.serverID && remotePath == other.remotePath : local == other.local
     }
 
     var isActive: Bool { state == .waiting || state == .running }

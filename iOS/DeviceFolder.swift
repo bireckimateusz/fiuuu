@@ -59,6 +59,14 @@ struct DeviceFolder: View {
 
     var body: some View {
         List {
+            if entries.isEmpty {
+                ContentUnavailableView(tr("Brak plików", "No files"), systemImage: "arrow.down.circle", description: Text(tr("Tu trafiają pliki pobrane z serwerów. Znajdziesz je też w aplikacji Pliki.", "Files downloaded from your servers appear here. They are also in the Files app.")))
+                    .emptyFolderRow()
+                    .dropDestination(for: RemoteDrag.self) { drags, _ in
+                        download(drags)
+                        return true
+                    }
+            }
             ForEach(entries) { entry in
                 row(entry)
                     .swipeActions {
@@ -74,22 +82,15 @@ struct DeviceFolder: View {
                     }
                     .draggable(entry.url)
             }
+            .dropDestination(for: RemoteDrag.self) { drags, _ in download(drags) }
         }
         .listStyle(.plain)
-        .overlay {
-            if entries.isEmpty {
-                ContentUnavailableView(tr("Brak plików", "No files"), systemImage: "arrow.down.circle", description: Text(tr("Tu trafiają pliki pobrane z serwerów. Znajdziesz je też w aplikacji Pliki.", "Files downloaded from your servers appear here. They are also in the Files app.")))
-            }
-        }
+        .accessibilityIdentifier("DeviceFiles")
         .refreshable { reload() }
         .onAppear(perform: reload)
         .onChange(of: app.queue.activeCount) { reload() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in reload() }
         .quickLookPreview($previewed)
-        .dropDestination(for: RemoteDrag.self) { drags, _ in
-            download(drags)
-            return true
-        }
         .conflictDialog($plan, queue: app.queue)
         .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed] in
             guard let renamed else { return }
@@ -137,5 +138,18 @@ struct DeviceFolder: View {
                 problem = Problem(tr("Nie pobrano", "Not downloaded"), error)
             }
         }
+    }
+}
+
+extension View {
+    /// What an empty folder shows, as a row. A list takes drops only through its rows: one around it or
+    /// over it never gets them. The height is fixed, because a row that asks for its list's height
+    /// sends UIKit into an endless layout.
+    func emptyFolderRow() -> some View {
+        frame(maxWidth: .infinity, minHeight: 600)
+            .contentShape(.rect)
+            .buttonStyle(.borderless)
+            .listRowSeparator(.hidden)
+            .selectionDisabled()
     }
 }

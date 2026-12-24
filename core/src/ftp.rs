@@ -488,6 +488,10 @@ impl FtpSession {
     /// Moves the finished upload to its name. The old file is kept until the new one is there.
     fn put_in_place(&mut self, partial: &str, target: &str, exists: bool, id: &str) -> Result<()> {
         if !exists {
+            // Someone may have put a file there while this one was on its way, and many servers would replace it.
+            if self.exists(target)? {
+                return Err(FiuuuError::AlreadyExists);
+            }
             return self.client.rename(partial, target).map_err(failure);
         }
         let backup = partial_path(target, id)?.replace(".part", ".old");

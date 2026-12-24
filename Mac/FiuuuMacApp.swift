@@ -58,7 +58,7 @@ struct MainCommands: Commands {
             item(tr("Usuń…", "Delete…"), pane?.delete).keyboardShortcut(.delete)
         }
         CommandGroup(replacing: .help) {
-            Link(tr("Pomoc Fiuuu", "Fiuuu Help"), destination: URL(string: "https://github.com/bireckimateusz/fiuuu#readme")!)
+            Link(tr("Pomoc Fiuuu", "Fiuuu Help"), destination: URL(string: tr("https://finishot.win/pl/fiuuu/", "https://finishot.win/fiuuu/"))!)
         }
         CommandMenu(tr("Serwer", "Server")) {
             Button(tr("Odśwież", "Refresh")) { window?.refresh() }

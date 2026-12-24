@@ -17,12 +17,14 @@ struct TransferPlan: Identifiable, Sendable {
     let server: ServerProfile
     let direction: Transfer.Direction
     var items: [Item] = []
+    /// Paths already used on the server in the folders this plan writes to.
+    var taken: Set<String> = []
 
     var conflicts: [Item] { items.filter(\.isTaken) }
 
-    /// Turns the plan into queue entries. `taken` holds the names already used in each folder.
+    /// Turns the plan into queue entries. Keeping both picks names that are free on both sides.
     func transfers(_ choice: ConflictChoice) -> [Transfer] {
-        var used = Set(items.map { direction == .upload ? $0.remotePath : $0.local.path })
+        var used = taken.union(items.map { direction == .upload ? $0.remotePath : $0.local.path })
         return items.compactMap { item in
             var (remote, local) = (item.remotePath, item.local)
             if item.isTaken {
@@ -64,7 +66,7 @@ extension RemoteBrowser {
     func planUpload(_ sources: [URL], to folder: String) async throws -> TransferPlan {
         let found = try await Task.detached { try Self.localFiles(sources) }.value
         let (server, items) = (profile, found)
-        let planned = try await perform(tr("Przygotowanie wysyłania: \(fileCount(found.files.count))", "Preparing to upload \(fileCount(found.files.count))")) { session in
+        let (planned, names) = try await perform(tr("Przygotowanie wysyłania: \(fileCount(found.files.count))", "Preparing to upload \(fileCount(found.files.count))")) { session in
             var taken: [String: Set<String>] = [folder: Set(try session.list(folder: folder).map(\.name))]
             for path in items.folders {
                 let remote = TransferPlan.join(folder, path)
@@ -75,13 +77,14 @@ extension RemoteBrowser {
                     taken[remote] = Set(try session.list(folder: remote).map(\.name))
                 }
             }
-            return items.files.map { file in
+            let planned = items.files.map { file in
                 let remote = TransferPlan.join(folder, file.path)
                 let isTaken = taken[remoteParent(path: remote)]?.contains((remote as NSString).lastPathComponent) ?? false
                 return TransferPlan.Item(remotePath: remote, local: file.url, size: file.facts.size, modifiedAt: file.facts.modifiedAt, isTaken: isTaken)
             }
+            return (planned, Set(taken.flatMap { folder, names in names.map { TransferPlan.join(folder, $0) } }))
         }
-        return TransferPlan(server: server, direction: .upload, items: planned)
+        return TransferPlan(server: server, direction: .upload, items: planned, taken: names)
     }
 
     private struct LocalFiles: Sendable {

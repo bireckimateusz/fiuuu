@@ -474,6 +474,10 @@ impl SftpConnection {
     /// Moves the finished upload to its name. The old file is kept until the new one is there.
     async fn put_in_place(&self, partial: &str, target: &str, exists: bool, id: &str) -> Result<()> {
         if !exists {
+            // Someone may have put a file there while this one was on its way.
+            if self.sftp.symlink_metadata(target).await.is_ok() {
+                return Err(FiuuuError::AlreadyExists);
+            }
             return self.sftp.rename(partial, target).await.map_err(sftp);
         }
         let backup = partial_path(target, id)?.replace(".part", ".old");

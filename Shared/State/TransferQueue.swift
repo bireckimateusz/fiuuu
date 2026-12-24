@@ -12,6 +12,9 @@ final class TransferQueue {
     /// Bumped when an upload finishes, so open folders can refresh.
     private(set) var changedFolders: [String: Int] = [:]
 
+    /// An upload found its name taken when its turn came, and the user has not been asked yet.
+    var asksToReplace = false
+
     @ObservationIgnored private let library: ServerLibrary
     @ObservationIgnored private let log: ActivityLog
     @ObservationIgnored private let file: URL?
@@ -45,6 +48,9 @@ final class TransferQueue {
     var unfinishedCount: Int { transfers.lazy.filter { $0.state != .done }.count }
     var failedCount: Int { transfers.lazy.filter (\.isFailed).count }
 
+    /// Uploads that wait for the user to say whether they may replace a file.
+    var blocked: [Transfer] { transfers.filter { $0.isFailed && $0.isNameTaken == true } }
+
     /// The transfer shown under the file list.
     var current: Transfer? {
         transfers.first { $0.state == .running } ?? transfers.first { $0.state == .waiting }
@@ -77,6 +83,23 @@ final class TransferQueue {
         guard update(id, { if !$0.isActive, $0.state != .done { $0.state = .waiting } }) else { return }
         save()
         pump()
+    }
+
+    /// Sends the blocked uploads again, this time over the files on the server.
+    func replaceExisting() {
+        for id in blocked.map(\.id) {
+            update(id) {
+                $0.replacesExisting = true
+                $0.isNameTaken = nil
+                $0.state = .waiting
+            }
+        }
+        save()
+        pump()
+    }
+
+    func skipExisting() {
+        for id in blocked.map(\.id) { remove(id) }
     }
 
     func pauseAll() {
@@ -146,6 +169,8 @@ final class TransferQueue {
         for transfer in transfers where transfer.state == .waiting && tasks[transfer.id] == nil {
             let busy = transfers.lazy.filter { $0.serverID == transfer.serverID && self.tasks[$0.id] != nil }.count
             guard busy < perServer else { continue }
+            // Two uploads of one file at once would both find its name free.
+            guard !transfers.contains(where: { $0.hasSameTarget(as: transfer) && tasks[$0.id] != nil }) else { continue }
             tasks[transfer.id] = Task { await run(transfer.id) }
         }
         if tasks.isEmpty { closeSpare() }
@@ -178,7 +203,12 @@ final class TransferQueue {
                 // Progress since the last break earns a fresh set of attempts.
                 if now.transferred > transfer.transferred { attempt = 0 }
                 guard error.isTemporary, attempt < retryDelays.count else {
-                    update(id) { $0.state = .failed(explain(error)) }
+                    let isNameTaken = transfer.direction == .upload && (error as? FiuuuError) == .AlreadyExists
+                    update(id) {
+                        $0.state = .failed(explain(error))
+                        $0.isNameTaken = isNameTaken
+                    }
+                    if isNameTaken { asksToReplace = true }
                     log.add(.error, transfer.serverName, "\(transfer.name): \(explain(error))")
                     return
                 }
