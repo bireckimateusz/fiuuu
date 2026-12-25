@@ -1,48 +1,6 @@
 import SwiftUI
 
-/// Asks what to do with files that already exist, once for the whole selection.
-struct ConflictDialog: ViewModifier {
-    @Binding var plan: TransferPlan?
-    let queue: TransferQueue
-
-    func body(content: Content) -> some View {
-        content.alert(title, isPresented: .present($plan), presenting: plan) { plan in
-            Button(tr("Zastąp", "Replace"), role: .destructive) { queue.add(plan.transfers(.replace)) }
-            Button(tr("Zachowaj oba", "Keep Both")) { queue.add(plan.transfers(.keepBoth)) }
-            Button(tr("Pomiń istniejące", "Skip Existing")) { queue.add(plan.transfers(.skip)) }
-            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
-        } message: { plan in
-            Text(plan.conflicts.prefix(3).map { ($0.remotePath as NSString).lastPathComponent.shown }.joined(separator: ", ") + (plan.conflicts.count > 3 ? "…" : ""))
-        }
-    }
-
-    private var title: String {
-        let number = plan?.conflicts.count ?? 0
-        return tr("Już istnieje: \(fileCount(number))", "\(fileCount(number)) already \(number == 1 ? "exists" : "exist")")
-    }
-}
-
-/// Asks about uploads that found their name taken only when their turn came.
-struct ReplaceQuestion: ViewModifier {
-    @Bindable var queue: TransferQueue
-
-    func body(content: Content) -> some View {
-        let blocked = queue.blocked
-        content.alert(tr("Już istnieje: \(fileCount(blocked.count))", "\(fileCount(blocked.count)) already \(blocked.count == 1 ? "exists" : "exist")"), isPresented: $queue.asksToReplace) {
-            Button(tr("Zastąp", "Replace"), role: .destructive) { queue.replaceExisting() }
-            Button(tr("Pomiń istniejące", "Skip Existing")) { queue.skipExisting() }
-            Button(tr("Zdecyduję później", "Decide Later"), role: .cancel) {}
-        } message: {
-            Text(blocked.prefix(3).map(\.name.shown).joined(separator: ", ") + (blocked.count > 3 ? "…" : ""))
-        }
-    }
-}
-
 extension View {
-    func conflictDialog(_ plan: Binding<TransferPlan?>, queue: TransferQueue) -> some View {
-        modifier(ConflictDialog(plan: plan, queue: queue))
-    }
-
     /// Asks for one name, for a new folder or a renamed item.
     func nameDialog(_ title: String, isPresented: Binding<Bool>, name: Binding<String>, action: String, perform: @escaping () -> Void) -> some View {
         alert(title, isPresented: isPresented) {
@@ -50,15 +8,6 @@ extension View {
             Button(tr("Anuluj", "Cancel"), role: .cancel) {}
             Button(action, action: perform)
         }
-    }
-}
-
-extension TransferQueue {
-    /// Starts at once when nothing is in the way; otherwise hands the plan back for a question.
-    func addOrAsk(_ plan: TransferPlan) -> TransferPlan? {
-        guard plan.conflicts.isEmpty else { return plan }
-        add(plan.transfers(.skip))
-        return nil
     }
 }
 

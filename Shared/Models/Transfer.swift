@@ -12,7 +12,8 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
     let serverID: UUID
     let serverName: String
     let direction: Direction
-    let remotePath: String
+    /// Changes when the user keeps both files and this one gets a number.
+    var remotePath: String
     var local: LocalFile
     var total: UInt64?
     /// Time of the source file, given to the copy.
@@ -20,6 +21,10 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
     var replacesExisting = false
     /// The upload stopped because its name was taken after all. Optional, because older saved queues lack it.
     var isNameTaken: Bool?
+    /// What the user wants when the name turns out to be taken. Nil means ask.
+    var whenTaken: ExistingFileAction?
+    /// The file that took the name, for the question.
+    var existing: FileVersion?
     var transferred: UInt64 = 0
     var state = State.waiting
     /// Names the partial file. A changed source gets a new one, so old bytes are never mixed in.
@@ -27,6 +32,8 @@ struct Transfer: Codable, Identifiable, Equatable, Sendable {
 
     var name: String { (remotePath as NSString).lastPathComponent }
     var folder: String { remoteParent(path: remotePath) }
+    var version: FileVersion { FileVersion(size: total, modifiedAt: modifiedAt) }
+    var existingFile: ExistingFile { ExistingFile(id: id.uuidString, name: name, folder: folder, new: version, old: existing ?? FileVersion()) }
 
     var fraction: Double? {
         guard let total, total > 0 else { return state == .done ? 1 : nil }

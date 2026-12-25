@@ -170,9 +170,9 @@ final class MacScreensTests: XCTestCase {
         press(XCUIKeyboardKey.return.rawValue)
         XCTAssertTrue(find(.textField, "value == %@ OR value == %@", "/archiwum/2024").waitForExistence(timeout: 60))
         belowTheList(of: "BIR_5115.jpg")
-        XCTAssertTrue(button("Zastąp").waitForExistence(timeout: 60), "the app did not ask")
+        XCTAssertTrue(button("Zastosuj").waitForExistence(timeout: 60), "the app did not ask")
         shoot("mac 9 zastepowanie")
-        button("Zastąp").click()
+        button("Zastosuj").click()
         XCTAssertTrue(contains("/archiwum/2024/BIR_5115.jpg").waitForExistence(timeout: 60), "the file was not sent")
     }
 }

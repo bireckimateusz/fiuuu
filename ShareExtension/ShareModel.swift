@@ -16,7 +16,7 @@ final class ShareModel {
     var plan: TransferPlan?
     var problem: Problem?
     /// Files the user left out because the server already has them.
-    private(set) var skipped = 0
+    var skipped: Int { queue.skippedCount }
     private(set) var isPreparing = false
 
     let library = ServerLibrary()
@@ -86,16 +86,15 @@ final class ShareModel {
         defer { isPreparing = false }
         do {
             let plan = try await browser.planUpload(files, to: folder)
-            if plan.conflicts.isEmpty { start(plan, .skip) } else { self.plan = plan }
+            let always = ExistingFileAction.always(.upload)
+            if plan.conflicts.isEmpty || always != nil { start(plan, always) } else { self.plan = plan }
         } catch {
             problem = Problem(tr("Nie wysłano", "Not uploaded"), error)
         }
     }
 
-    func start(_ plan: TransferPlan, _ choice: ConflictChoice) {
-        let transfers = plan.transfers(choice)
-        skipped = plan.items.count - transfers.count
-        queue.add(transfers)
+    func start(_ plan: TransferPlan, _ action: ExistingFileAction?) {
+        queue.add(plan, action)
         phase = .sending
     }
 

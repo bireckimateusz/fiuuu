@@ -1,8 +1,5 @@
 import Foundation
 
-/// What to do with files whose names are already taken.
-enum ConflictChoice { case replace, keepBoth, skip }
-
 /// Files found for a transfer, before the user settles conflicts and it enters the queue.
 struct TransferPlan: Identifiable, Sendable {
     struct Item: Sendable {
@@ -10,7 +7,11 @@ struct TransferPlan: Identifiable, Sendable {
         let local: URL
         let size: UInt64?
         let modifiedAt: Int64?
-        let isTaken: Bool
+        /// The file that has this name now.
+        let existing: FileVersion?
+
+        var isTaken: Bool { existing != nil }
+        var version: FileVersion { FileVersion(size: size, modifiedAt: modifiedAt) }
     }
 
     let id = UUID()
@@ -22,13 +23,31 @@ struct TransferPlan: Identifiable, Sendable {
 
     var conflicts: [Item] { items.filter(\.isTaken) }
 
+    var existingFiles: [ExistingFile] {
+        conflicts.map { item in
+            let path = direction == .upload ? item.remotePath : item.local.path
+            return ExistingFile(id: path, name: (path as NSString).lastPathComponent, folder: (path as NSString).deletingLastPathComponent, new: item.version, old: item.existing ?? FileVersion())
+        }
+    }
+
+    /// Adds a plan for the same server, so that one answer settles both.
+    mutating func merge(_ other: TransferPlan) -> Bool {
+        guard other.server.id == server.id, other.direction == direction else { return false }
+        let target = { (item: Item) in other.direction == .upload ? item.remotePath : item.local.path }
+        let new = Set(other.items.map(target))
+        items = items.filter { !new.contains(target($0)) } + other.items
+        taken.formUnion(other.taken)
+        return true
+    }
+
     /// Turns the plan into queue entries. Keeping both picks names that are free on both sides.
-    func transfers(_ choice: ConflictChoice) -> [Transfer] {
+    func transfers(_ action: ExistingFileAction?) -> [Transfer] {
         var used = taken.union(items.map { direction == .upload ? $0.remotePath : $0.local.path })
         return items.compactMap { item in
             var (remote, local) = (item.remotePath, item.local)
-            if item.isTaken {
-                switch choice {
+            let outcome = item.existing.map { (action ?? .skip).outcome(new: item.version, old: $0) }
+            if let outcome {
+                switch outcome {
                 case .skip: return nil
                 case .replace: break
                 case .keepBoth where direction == .upload:
@@ -49,7 +68,7 @@ struct TransferPlan: Identifiable, Sendable {
             return Transfer(
                 serverID: server.id, serverName: server.displayName, direction: direction, remotePath: remote,
                 local: LocalFile(local), total: item.size, modifiedAt: item.modifiedAt,
-                replacesExisting: item.isTaken && choice == .replace
+                replacesExisting: outcome == .replace, whenTaken: action
             )
         }
     }
@@ -67,22 +86,25 @@ extension RemoteBrowser {
         let found = try await Task.detached { try Self.localFiles(sources) }.value
         let (server, items) = (profile, found)
         let (planned, names) = try await perform(tr("Przygotowanie wysyłania: \(fileCount(found.files.count))", "Preparing to upload \(fileCount(found.files.count))")) { session in
-            var taken: [String: Set<String>] = [folder: Set(try session.list(folder: folder).map(\.name))]
+            let versions = { (folder: String) in
+                Dictionary(try session.list(folder: folder).map { ($0.name, FileVersion(size: $0.size, modifiedAt: $0.modifiedAt)) }, uniquingKeysWith: { first, _ in first })
+            }
+            var taken = [folder: try versions(folder)]
             for path in items.folders {
                 let remote = TransferPlan.join(folder, path)
                 do {
                     try session.createFolder(path: remote)
-                    taken[remote] = []
+                    taken[remote] = [:]
                 } catch FiuuuError.AlreadyExists {
-                    taken[remote] = Set(try session.list(folder: remote).map(\.name))
+                    taken[remote] = try versions(remote)
                 }
             }
             let planned = items.files.map { file in
                 let remote = TransferPlan.join(folder, file.path)
-                let isTaken = taken[remoteParent(path: remote)]?.contains((remote as NSString).lastPathComponent) ?? false
-                return TransferPlan.Item(remotePath: remote, local: file.url, size: file.facts.size, modifiedAt: file.facts.modifiedAt, isTaken: isTaken)
+                let existing = taken[remoteParent(path: remote)]?[(remote as NSString).lastPathComponent]
+                return TransferPlan.Item(remotePath: remote, local: file.url, size: file.facts.size, modifiedAt: file.facts.modifiedAt, existing: existing)
             }
-            return (planned, Set(taken.flatMap { folder, names in names.map { TransferPlan.join(folder, $0) } }))
+            return (planned, Set(taken.flatMap { folder, names in names.keys.map { TransferPlan.join(folder, $0) } }))
         }
         return TransferPlan(server: server, direction: .upload, items: planned, taken: names)
     }
@@ -117,6 +139,12 @@ extension RemoteBrowser {
         FiuuuError.LocalFile(detail: tr("wybrano ponad \(maxItems) plików naraz", "more than \(maxItems) files were chosen at once"))
     }
 
+    nonisolated private static func version(of file: URL) -> FileVersion? {
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        let facts = try? FileFacts(file)
+        return FileVersion(size: facts?.size, modifiedAt: facts?.modifiedAt)
+    }
+
     /// Lists what a download would fetch into `folder` on this device.
     func planDownload(_ entries: [RemoteEntry], to folder: URL) async throws -> TransferPlan {
         let server = profile
@@ -134,7 +162,7 @@ extension RemoteBrowser {
                     try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
                     pending += try session.list(folder: entry.path).map { ($0, local, depth + 1) }.reversed()
                 } else {
-                    items.append(.init(remotePath: entry.path, local: local, size: entry.size, modifiedAt: entry.modifiedAt, isTaken: FileManager.default.fileExists(atPath: local.path)))
+                    items.append(.init(remotePath: entry.path, local: local, size: entry.size, modifiedAt: entry.modifiedAt, existing: Self.version(of: local)))
                 }
                 guard items.count + folders <= Self.maxItems else { throw Self.tooMany }
             }

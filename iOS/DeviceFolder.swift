@@ -55,7 +55,7 @@ struct DeviceFolder: View {
     @State private var deleted: LocalEntry?
     @State private var name = ""
     @State private var problem: Problem?
-    @State private var plan: TransferPlan?
+    @State private var plans: [TransferPlan] = []
 
     var body: some View {
         List {
@@ -91,7 +91,7 @@ struct DeviceFolder: View {
         .onChange(of: app.queue.activeCount) { reload() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in reload() }
         .quickLookPreview($previewed)
-        .conflictDialog($plan, queue: app.queue)
+        .conflictDialog($plans, queue: app.queue)
         .nameDialog(tr("Zmień nazwę", "Rename"), isPresented: .present($renamed), name: $name, action: tr("Zmień nazwę", "Rename")) { [renamed] in
             guard let renamed else { return }
             attempt(tr("Nie zmieniono nazwy", "Not renamed")) { try FileManager.default.moveItem(at: renamed.url, to: folder.appending(path: name)) }
@@ -132,7 +132,7 @@ struct DeviceFolder: View {
             do {
                 for drag in drags {
                     guard let profile = app.library.profile(drag.serverID) else { continue }
-                    plan = app.queue.addOrAsk(try await app.browser(for: profile).planDownload(drag.entries, to: folder))
+                    app.queue.addOrAsk(try await app.browser(for: profile).planDownload(drag.entries, to: folder), &plans)
                 }
             } catch {
                 problem = Problem(tr("Nie pobrano", "Not downloaded"), error)

@@ -30,6 +30,8 @@ struct SettingsRows: View {
             Text(tr("Lista serwerów przechodzi przez Twój iCloud, a hasła przez pęk kluczy iCloud, który jest szyfrowany od końca do końca. Włącz to na każdym urządzeniu. Klucz urządzenia nigdy go nie opuszcza.", "The server list travels through your iCloud, and passwords through iCloud Keychain, which is end-to-end encrypted. Turn this on on every device. A device key never leaves its device.")).footer()
         }
 
+        ExistingFilesSettings()
+
         Section(tr("Dla fotografów sportowych", "For sports photographers")) {
             Text(tr("Finishot opisuje zdjęcia z meczu i wysyła je do agencji. Zrobiła go ta sama osoba co Fiuuu.", "Finishot captions match photos and sends them to agencies. It is made by the same person as Fiuuu."))
             Link(tr("Zobacz finishot.win", "See finishot.win"), destination: FinishotOffer.link)

@@ -52,7 +52,7 @@ struct RemoteFolder: View {
     @State private var permissions: RemoteEntry?
     @State private var edited: RemoteEntry?
     @State private var previewed: RemoteEntry?
-    @State private var plan: TransferPlan?
+    @State private var plans: [TransferPlan] = []
     /// What the app is doing for the user right now, for example deleting.
     @State private var working: String?
     @State private var problem: Problem?
@@ -131,7 +131,7 @@ struct RemoteFolder: View {
             send { try OutgoingFiles.copy(urls) }
         }
         .modifier(dialogs)
-        .conflictDialog($plan, queue: app.queue)
+        .conflictDialog($plans, queue: app.queue)
         .sheet(item: $permissions) { entry in PermissionsEditor(entry: entry) { mode in Task { await browser.setPermissions(mode, for: entry) } } }
         .sheet(item: $edited) { RemoteTextEditor(browser: browser, entry: $0) }
         .sheet(item: $previewed) { RemotePreview(library: app.library, profile: browser.profile, entry: $0) }
@@ -303,7 +303,7 @@ struct RemoteFolder: View {
         during(tr("Przygotowywanie plików…", "Preparing files…")) {
             do {
                 let urls = try await files()
-                plan = app.queue.addOrAsk(try await browser.planUpload(urls, to: folder))
+                app.queue.addOrAsk(try await browser.planUpload(urls, to: folder), &plans)
             } catch {
                 problem = Problem(tr("Nie wysłano", "Not uploaded"), error)
             }
@@ -313,7 +313,7 @@ struct RemoteFolder: View {
     private func download(_ entries: [RemoteEntry]) {
         during(tr("Przygotowywanie pobierania…", "Preparing the download…")) {
             do {
-                plan = app.queue.addOrAsk(try await browser.planDownload(entries, to: AppFolders.documents))
+                app.queue.addOrAsk(try await browser.planDownload(entries, to: AppFolders.documents), &plans)
                 editMode = .inactive
                 selection = []
             } catch {
