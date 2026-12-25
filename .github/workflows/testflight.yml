@@ -38,6 +38,23 @@ concurrency:
   group: testflight
 
 jobs:
+  # GitHub's Macs lose their network or stand still now and then. Without this, one such moment
+  # would keep a version from TestFlight until somebody pressed a button.
+  again:
+    name: Repeat failed checks
+    if: >-
+      ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.run_attempt < 3 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh run rerun "$RUN" --failed --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+
   # Code from dependencies runs only here, on a machine that never sees the signing key.
   core:
     name: Transfer core
