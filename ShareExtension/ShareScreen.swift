@@ -29,12 +29,13 @@ struct ShareScreen: View {
         }
         .modifier(LockCover(lock: model.lock))
         .task { await model.collect() }
-        .alert(tr("Pliki o tych nazwach już tam są", "Files with these names are already there"), isPresented: .present($model.plan), presenting: model.plan) { plan in
-            Button(tr("Zastąp", "Replace"), role: .destructive) { model.start(plan, .replace) }
-            Button(tr("Zachowaj oba", "Keep Both")) { model.start(plan, .keepBoth) }
-            Button(tr("Pomiń istniejące", "Skip Existing")) { model.start(plan, .skip) }
-            Button(tr("Anuluj", "Cancel"), role: .cancel) {}
+        .sheet(item: $model.plan) { plan in
+            ExistingFilesSheet(direction: .upload, files: plan.existingFiles) { model.plan = nil } decide: { action in
+                model.plan = nil
+                model.start(plan, action)
+            }
         }
+        .modifier(ReplaceQuestion(queue: model.queue))
         .alert(tr("Przerwać wysyłanie?", "Stop sending?"), isPresented: $asksToStop) {
             Button(tr("Przerwij wysyłanie", "Stop Sending"), role: .destructive, action: end)
             Button(tr("Wysyłaj dalej", "Keep Sending"), role: .cancel) {}

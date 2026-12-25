@@ -78,7 +78,7 @@ final class LogicTests: XCTestCase {
     func testKeepingBothFilesPicksFreeNames() {
         let server = ServerProfile(host: "a", username: "b")
         let item = { (name: String, taken: Bool) in
-            TransferPlan.Item(remotePath: "/x/\(name)", local: URL(filePath: "/tmp/\(name)"), size: 1, modifiedAt: 1, isTaken: taken)
+            TransferPlan.Item(remotePath: "/x/\(name)", local: URL(filePath: "/tmp/\(name)"), size: 1, modifiedAt: 1, existing: taken ? FileVersion(size: 1, modifiedAt: 1) : nil)
         }
         let plan = TransferPlan(server: server, direction: .upload, items: [item("a.jpg", true), item("a 2.jpg", false)])
         XCTAssertEqual(plan.transfers(.keepBoth).map(\.remotePath), ["/x/a 3.jpg", "/x/a 2.jpg"])
@@ -103,14 +103,63 @@ final class LogicTests: XCTestCase {
 
         let skipping = queue()
         XCTAssertEqual(skipping.blocked.map(\.name), ["a.jpg"])
-        skipping.skipExisting()
-        XCTAssertEqual(skipping.transfers.map(\.name), ["b.jpg"], "other failures stay")
+        skipping.settleExisting(.skip)
+        XCTAssertEqual(skipping.transfers.map(\.whenTaken), [.skip, nil], "other failures stay as they are")
+        XCTAssertEqual(skipping.transfers.map(\.isFailed), [false, true])
 
         try JSONEncoder().encode([transfer("a.jpg", true), transfer("b.jpg", nil)]).write(to: file)
         let replacing = queue()
-        replacing.replaceExisting()
-        XCTAssertEqual(replacing.transfers.map(\.replacesExisting), [true, false])
+        replacing.settleExisting(.replace)
+        XCTAssertEqual(replacing.transfers.map(\.whenTaken), [.replace, nil])
         XCTAssertTrue(replacing.blocked.isEmpty)
+    }
+
+    func testOneAnswerCoversTheWholeQueue() {
+        let queue = TransferQueue(library: library(), log: ActivityLog(), file: nil)
+        let transfer = { (name: String, state: Transfer.State, direction: Transfer.Direction) in
+            var transfer = Transfer(serverID: UUID(), serverName: "a", direction: direction, remotePath: "/x/\(name)", local: LocalFile(URL(filePath: "/tmp/\(name)")))
+            transfer.state = state
+            transfer.isNameTaken = state == .failed("x")
+            return transfer
+        }
+        queue.add([transfer("a.jpg", .failed("x"), .upload), transfer("b.jpg", .paused, .upload), transfer("c.jpg", .paused, .download)])
+        XCTAssertEqual(queue.undecidedCount, 1)
+        queue.settleExisting(.replaceIfNewer)
+        XCTAssertEqual(queue.transfers.map(\.whenTaken), [.replaceIfNewer, .replaceIfNewer, nil])
+        XCTAssertEqual(queue.undecidedCount, 0)
+    }
+
+    func testConditionsForReplacing() {
+        let old = FileVersion(size: 10, modifiedAt: 100)
+        let outcome = { (action: ExistingFileAction, size: UInt64?, time: Int64?) in action.outcome(new: FileVersion(size: size, modifiedAt: time), old: old) }
+        XCTAssertEqual(outcome(.replaceIfNewer, 10, 101), .replace)
+        XCTAssertEqual(outcome(.replaceIfNewer, 11, 100), .skip)
+        XCTAssertEqual(outcome(.replaceIfDifferentSize, 11, 1), .replace)
+        XCTAssertEqual(outcome(.replaceIfDifferentSize, 10, 200), .skip)
+        XCTAssertEqual(outcome(.replaceIfDifferentSizeOrNewer, 10, 200), .replace)
+        XCTAssertEqual(outcome(.replaceIfDifferentSizeOrNewer, 10, 100), .skip)
+        XCTAssertEqual(ExistingFileAction.replaceIfNewer.outcome(new: old, old: FileVersion()), .replace, "a server without dates must not hold back a file")
+    }
+
+    func testPlansForOneServerShareTheQuestion() {
+        defer { ExistingFileAction.setAlways(nil, .upload) }
+        let queue = TransferQueue(library: library(), log: ActivityLog(), file: nil)
+        queue.suspend()
+        let server = ServerProfile(host: "a", username: "b")
+        let plan = { (server: ServerProfile, name: String) in
+            TransferPlan(server: server, direction: .upload, items: [.init(remotePath: "/x/\(name)", local: URL(filePath: "/tmp/\(name)"), size: 1, modifiedAt: 1, existing: FileVersion())])
+        }
+        var waiting: [TransferPlan] = []
+        for name in ["a.jpg", "b.jpg", "a.jpg"] { queue.addOrAsk(plan(server, name), &waiting) }
+        XCTAssertEqual(waiting.map(\.conflicts.count), [2])
+        queue.addOrAsk(plan(ServerProfile(host: "c", username: "d"), "a.jpg"), &waiting)
+        XCTAssertEqual(waiting.count, 2)
+        XCTAssertTrue(queue.transfers.isEmpty)
+
+        ExistingFileAction.setAlways(.replace, .upload)
+        queue.addOrAsk(plan(server, "c.jpg"), &waiting)
+        XCTAssertEqual(waiting.count, 2, "answered for good, so no question")
+        XCTAssertEqual(queue.transfers.map(\.replacesExisting), [true])
     }
 
     func testUploadsToOneFileTakeTurns() {

@@ -13,7 +13,8 @@ final class WindowModel {
     var localEntries: [LocalEntry] = []
     var localSelection: Set<URL> = []
     var localProblem: String?
-    var plan: TransferPlan?
+    /// Transfers that wait for an answer about existing files.
+    var plans: [TransferPlan] = []
     var problem: Problem?
     var isPreparing = false
 
@@ -135,7 +136,7 @@ final class WindowModel {
         Task {
             defer { isPreparing = false }
             do {
-                plan = app.queue.addOrAsk(try await make())
+                app.queue.addOrAsk(try await make(), &plans)
                 reloadLocal()
             } catch {
                 problem = Problem(failure, error)

@@ -13,7 +13,9 @@ final class TransferQueue {
     private(set) var changedFolders: [String: Int] = [:]
 
     /// An upload found its name taken when its turn came, and the user has not been asked yet.
-    var asksToReplace = false
+    var asksAboutExisting = false
+    /// Files left out because the user did not want to replace the ones already there.
+    private(set) var skippedCount = 0
 
     @ObservationIgnored private let library: ServerLibrary
     @ObservationIgnored private let log: ActivityLog
@@ -23,6 +25,8 @@ final class TransferQueue {
     @ObservationIgnored private var spare: [UUID: [Connection]] = [:]
     @ObservationIgnored private var samples: [UUID: (time: Date, bytes: UInt64)] = [:]
     @ObservationIgnored private(set) var isSuspended = false
+    /// The user put the question off, so it waits until there is new work.
+    @ObservationIgnored private var isQuestionPostponed = false
 
     private let perServer = 2
     private let retryDelays: [Double] = [2, 5, 15, 30, 60]
@@ -51,6 +55,9 @@ final class TransferQueue {
     /// Uploads that wait for the user to say whether they may replace a file.
     var blocked: [Transfer] { transfers.filter { $0.isFailed && $0.isNameTaken == true } }
 
+    /// Uploads that would have to ask if their name turned out to be taken.
+    var undecidedCount: Int { transfers.lazy.filter { $0.direction == .upload && !$0.isFinished && $0.whenTaken == nil }.count }
+
     /// The transfer shown under the file list.
     var current: Transfer? {
         transfers.first { $0.state == .running } ?? transfers.first { $0.state == .waiting }
@@ -64,7 +71,29 @@ final class TransferQueue {
         }
     }
 
+    /// Starts at once when nothing is in the way or the user has answered for good.
+    /// Otherwise the plan joins those that wait for an answer.
+    func addOrAsk(_ plan: TransferPlan, _ waiting: inout [TransferPlan]) {
+        let always = ExistingFileAction.always(plan.direction)
+        if plan.conflicts.isEmpty || always != nil { return add(plan, always) }
+        for index in waiting.indices where waiting[index].merge(plan) { return }
+        waiting.append(plan)
+    }
+
+    func add(_ plan: TransferPlan, _ action: ExistingFileAction?) {
+        let new = plan.transfers(action)
+        noteSkipped(plan.items.count - new.count, plan.server.displayName)
+        add(new)
+    }
+
+    private func noteSkipped(_ number: Int, _ server: String) {
+        guard number > 0 else { return }
+        skippedCount += number
+        log.add(.status, server, tr("Pominięto istniejące: \(fileCount(number))", "Skipped existing: \(fileCount(number))"))
+    }
+
     func add(_ new: [Transfer]) {
+        isQuestionPostponed = false
         transfers.append(contentsOf: new)
         save()
         pump()
@@ -81,25 +110,31 @@ final class TransferQueue {
 
     func resume(_ id: UUID) {
         guard update(id, { if !$0.isActive, $0.state != .done { $0.state = .waiting } }) else { return }
+        isQuestionPostponed = false
         save()
         pump()
     }
 
-    /// Sends the blocked uploads again, this time over the files on the server.
-    func replaceExisting() {
-        for id in blocked.map(\.id) {
-            update(id) {
-                $0.replacesExisting = true
-                $0.isNameTaken = nil
-                $0.state = .waiting
+    /// Settles the blocked uploads, and every other upload in the queue that has no answer yet.
+    func settleExisting(_ action: ExistingFileAction) {
+        asksAboutExisting = false
+        let settled = Set(blocked.map(\.id))
+        for index in transfers.indices where transfers[index].direction == .upload {
+            if settled.contains(transfers[index].id) {
+                transfers[index].whenTaken = action
+                transfers[index].isNameTaken = nil
+                transfers[index].state = .waiting
+            } else if !transfers[index].isFinished, transfers[index].whenTaken == nil {
+                transfers[index].whenTaken = action
             }
         }
         save()
         pump()
     }
 
-    func skipExisting() {
-        for id in blocked.map(\.id) { remove(id) }
+    func decideLater() {
+        asksAboutExisting = false
+        isQuestionPostponed = true
     }
 
     func pauseAll() {
@@ -193,6 +228,10 @@ final class TransferQueue {
                 try await attemptTransfer(transfer)
                 finish(id)
                 return
+            } catch is SkippedUpload {
+                noteSkipped(1, transfer.serverName)
+                remove(id)
+                return
             } catch {
                 if let connection = active.removeValue(forKey: id) { connection.close() }
                 guard let now = transfers.first(where: { $0.id == id }), now.state == .running else { return }
@@ -203,12 +242,12 @@ final class TransferQueue {
                 // Progress since the last break earns a fresh set of attempts.
                 if now.transferred > transfer.transferred { attempt = 0 }
                 guard error.isTemporary, attempt < retryDelays.count else {
-                    let isNameTaken = transfer.direction == .upload && (error as? FiuuuError) == .AlreadyExists
+                    let isNameTaken = now.direction == .upload && !now.replacesExisting && (error as? FiuuuError) == .AlreadyExists
                     update(id) {
                         $0.state = .failed(explain(error))
                         $0.isNameTaken = isNameTaken
                     }
-                    if isNameTaken { asksToReplace = true }
+                    if isNameTaken, !isQuestionPostponed { asksAboutExisting = true }
                     log.add(.error, transfer.serverName, "\(transfer.name): \(explain(error))")
                     return
                 }
@@ -242,12 +281,21 @@ final class TransferQueue {
         let reporter = Reporter { [weak self] done, total in
             Task { @MainActor in self?.report(transfer.id, done, total) }
         }
-        switch transfer.direction {
-        case .upload: try await upload(transfer, profile, connection, reporter)
-        case .download: try await download(transfer, connection, reporter)
+        let release = {
+            self.active[transfer.id] = nil
+            self.spare[profile.id, default: []].append(connection)
         }
-        active[transfer.id] = nil
-        spare[profile.id, default: []].append(connection)
+        do {
+            switch transfer.direction {
+            case .upload: try await upload(transfer, profile, connection, reporter)
+            case .download: try await download(transfer, connection, reporter)
+            }
+        } catch where !Task.isCancelled && (error is SkippedUpload || (error as? FiuuuError) == .AlreadyExists) {
+            // Nothing is wrong with the connection, and the next file may need the same answer.
+            release()
+            throw error
+        }
+        release()
     }
 
     private func upload(_ transfer: Transfer, _ profile: ServerProfile, _ connection: Connection, _ reporter: Reporter) async throws {
@@ -264,16 +312,54 @@ final class TransferQueue {
             $0.total = transfer.total
             $0.modifiedAt = transfer.modifiedAt
         }
-        let options = UploadOptions(
-            transferId: transfer.partialID,
-            replaceExisting: transfer.replacesExisting,
-            writeDirectly: profile.writesDirectly,
-            modifiedAt: transfer.modifiedAt
-        )
-        let target = transfer.remotePath
-        _ = try await connection.run {
-            try $0.upload(localPath: source.path, remotePath: target, options: options, observer: reporter)
+        while true {
+            let options = UploadOptions(
+                transferId: transfer.partialID,
+                replaceExisting: transfer.replacesExisting,
+                writeDirectly: profile.writesDirectly,
+                modifiedAt: transfer.modifiedAt
+            )
+            let target = transfer.remotePath
+            do {
+                _ = try await connection.run {
+                    try $0.upload(localPath: source.path, remotePath: target, options: options, observer: reporter)
+                }
+                return
+            } catch FiuuuError.AlreadyExists where !transfer.replacesExisting {
+                transfer = try await settle(transfer, connection)
+            }
         }
+    }
+
+    /// The name is taken after all. Follows the user's answer, or fails so that the question appears.
+    private func settle(_ transfer: Transfer, _ connection: Connection) async throws -> Transfer {
+        var transfer = transfer
+        let (target, id) = (transfer.remotePath, transfer.partialID)
+        let found = try? await connection.run { try $0.stat(path: target) }
+        let existing = FileVersion(size: found?.size, modifiedAt: found?.modifiedAt)
+        update(transfer.id) { $0.existing = existing }
+        // Read now, because the answer may have come while the file was on its way.
+        guard let now = transfers.first(where: { $0.id == transfer.id }),
+              let action = now.whenTaken ?? .always(.upload) else { throw FiuuuError.AlreadyExists }
+        switch action.outcome(new: transfer.version, old: existing) {
+        case .replace:
+            transfer.replacesExisting = true
+        case .skip:
+            throw SkippedUpload()
+        case .keepBoth:
+            // The part already sent belongs to the old name.
+            _ = try? await connection.run { try $0.discardPartial(remotePath: target, transferId: id) }
+            let folder = transfer.folder
+            var used = Set(try await connection.run { try $0.list(folder: folder) }.map(\.name))
+            used.insert(transfer.name)
+            used.formUnion(transfers.filter { $0.serverID == transfer.serverID && $0.folder == folder && $0.id != transfer.id && !$0.isFinished }.map(\.name))
+            transfer.remotePath = TransferPlan.join(folder, AppFolders.freeName(transfer.name) { used.contains($0) })
+        }
+        update(transfer.id) {
+            $0.replacesExisting = transfer.replacesExisting
+            $0.remotePath = transfer.remotePath
+        }
+        return transfer
     }
 
     private func download(_ transfer: Transfer, _ connection: Connection, _ reporter: Reporter) async throws {
@@ -389,6 +475,9 @@ final class TransferQueue {
         try? JSONEncoder().encode(unfinished).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
+
+/// The user chose to leave the file on the server as it is.
+private struct SkippedUpload: Error {}
 
 struct FileFacts {
     let size: UInt64

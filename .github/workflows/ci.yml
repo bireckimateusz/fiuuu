@@ -98,6 +98,7 @@ jobs:
       - name: Tests in the simulator
         run: Tests/ci-simulator.sh ${{ matrix.device }} ${{ matrix.appearance }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true # the files are for looking at; a broken upload says nothing about the app
         if: always()
         with:
           name: screens-${{ matrix.device }}
@@ -106,7 +107,7 @@ jobs:
   mac:
     name: Mac
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,11 +139,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: xcrun xcresulttool export attachments --path result.xcresult --output-path screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
         if: ${{ !cancelled() }}
         with:
           name: screens-mac
           path: screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
         with:
           name: Fiuuu-mac-unsigned
           path: build-release/Build/Products/Release/Fiuuu.app

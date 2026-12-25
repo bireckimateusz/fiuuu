@@ -186,7 +186,7 @@ struct MacSettings: View {
     var body: some View {
         Form { SettingsRows(app: app) }
             .formStyle(.grouped)
-            .frame(width: 480)
+            .frame(width: 520)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
